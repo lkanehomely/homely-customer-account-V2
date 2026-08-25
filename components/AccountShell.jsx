@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { C, FONT, FONT_SERIF, RADIUS } from "@/lib/theme";
+import Logo from "@/components/brand/Logo";
+import { C, FONT, RADIUS } from "@/lib/theme";
 import { isSignedIn, getCurrentUser, signOut } from "@/lib/data/auth";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { UNREAD } from "@/lib/data/messages";
@@ -63,8 +64,8 @@ export default function AccountShell({ children }) {
       {/* Sidebar */}
       <aside className="hm-sidebar">
         <div style={{ padding: "22px 22px 18px" }}>
-          <Link href="/account" style={{ textDecoration: "none" }}>
-            <span style={{ fontFamily: FONT_SERIF, fontSize: 24, fontWeight: 600, color: C.coral, letterSpacing: "-0.01em" }}>Homely</span>
+          <Link href="/account" style={{ textDecoration: "none", display: "inline-flex" }}>
+            <Logo height={26} color={C.logoPink} />
           </Link>
         </div>
         <nav style={{ padding: "0 12px", display: "flex", flexDirection: "column", gap: 2 }} aria-label="Account">

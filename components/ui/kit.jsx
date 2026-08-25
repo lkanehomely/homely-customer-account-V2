@@ -1,6 +1,6 @@
 "use client";
 
-import { C, FONT, FONT_SERIF, RADIUS, SHADOW } from "@/lib/theme";
+import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 
 // Shared UI kit — Design System v2. Serif display, forest/coral palette.
 
@@ -115,12 +115,12 @@ export function H({ children, size = 20, style, as = "h2" }) {
     <Tag
       style={{
         margin: 0,
-        fontFamily: FONT_SERIF,
-        fontWeight: 500,
+        fontFamily: FONT_DISPLAY,
+        fontWeight: 600,
         color: C.navy,
         fontSize: size,
-        lineHeight: 1.15,
-        letterSpacing: "-0.005em",
+        lineHeight: 1.18,
+        letterSpacing: "-0.015em",
         ...style,
       }}
     >
@@ -129,10 +129,10 @@ export function H({ children, size = 20, style, as = "h2" }) {
   );
 }
 
-// Big serif figure (for stat tiles, e.g. €1,450)
+// Big figure (for stat tiles, e.g. €1,450)
 export function Figure({ children, size = 30, color, style }) {
   return (
-    <div style={{ fontFamily: FONT_SERIF, fontWeight: 500, fontSize: size, color: color || C.navy, lineHeight: 1.05, letterSpacing: "-0.01em", ...style }}>
+    <div style={{ fontFamily: FONT_DISPLAY, fontWeight: 600, fontSize: size, color: color || C.navy, lineHeight: 1.05, letterSpacing: "-0.02em", ...style }}>
       {children}
     </div>
   );

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
 import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
-import { C, FONT_SERIF, RADIUS, SHADOW } from "@/lib/theme";
+import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
 import { getFinancials } from "@/lib/data/payments";
 
@@ -44,16 +44,16 @@ export default function OverviewPage() {
 
           {/* Details */}
           <div style={{ flex: 1, minWidth: 240 }}>
-            <Eyebrow style={{ color: C.coral }}>Your home</Eyebrow>
-            <div style={{ fontFamily: FONT_SERIF, fontSize: 26, fontWeight: 500, color: "#F5F1E6", margin: "4px 0 4px", letterSpacing: "-0.01em" }}>{j.home.address}</div>
+            <Eyebrow style={{ color: C.logoPink }}>Your home</Eyebrow>
+            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 25, fontWeight: 600, color: "#F5F1E6", margin: "4px 0 4px", letterSpacing: "-0.015em" }}>{j.home.address}</div>
             <div style={{ color: C.sage, fontSize: 13.5, marginBottom: 16 }}>{j.home.type} · BER {j.home.ber} · {j.home.tenancy}</div>
 
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
               <RingHouse n={j.payments} total={TERM_MONTHS} palette="coral" size={72} />
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                  <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 26, color: C.coral, fontWeight: 500 }}>{summary.pctOwned}%</span>
-                  <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 20, color: "#F5F1E6" }}>yours</span>
+                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.logoPink, fontWeight: 700, letterSpacing: "-0.02em" }}>{summary.pctOwned}%</span>
+                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 18, color: "#F5F1E6", fontWeight: 500 }}>yours</span>
                 </div>
                 <div style={{ color: C.sage, fontSize: 12.5, marginBottom: 8 }}>
                   Payment {j.payments} of {TERM_MONTHS} · year {j.yearOfTerm} of {TERM_MONTHS / 12} · option to buy from {j.optionToBuy}
