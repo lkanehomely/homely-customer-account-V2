@@ -2,32 +2,28 @@
 
 import { useEffect, useState } from "react";
 import RingHouse from "@/components/RingHouse";
-import { Card, Button, Pill, H, Muted } from "@/components/ui/kit";
+import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY } from "@/lib/theme";
 import { STAGES, TERM_MONTHS, stageIndex, getJourney } from "@/lib/data/journey";
-import { getHome } from "@/lib/data/homes";
 
 export default function JourneyPage() {
   const [j, setJ] = useState(null);
-  const [home, setHome] = useState(null);
 
   useEffect(() => {
-    (async () => {
-      const journey = await getJourney();
-      setJ(journey);
-      if (journey.homeId) setHome(await getHome(journey.homeId));
-    })();
+    (async () => { setJ(await getJourney()); })();
   }, []);
 
   if (!j) return null;
+  const home = j.home;
   const idx = stageIndex(j.current);
   const movedIn = idx >= stageIndex("moved-in");
   const pctOwned = Math.round(((movedIn ? j.payments : 0) / TERM_MONTHS) * 100);
 
   return (
-    <div style={{ maxWidth: 720, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
-      <H size={24}>Your journey to owning</H>
-      <Muted size={14} style={{ marginTop: 4, marginBottom: 20 }}>
+    <div style={{ maxWidth: 760, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
+      <Eyebrow>Your homeownership journey</Eyebrow>
+      <H size={30} as="h1" style={{ marginTop: 4 }}>My journey</H>
+      <Muted size={14} style={{ marginTop: 6, marginBottom: 20 }}>
         From applying to holding the keys. We'll keep this up to date at every step.
       </Muted>
 
@@ -37,9 +33,9 @@ export default function JourneyPage() {
           <div style={{ flex: 1, minWidth: 200 }}>
             {home && (
               <>
-                <div style={{ fontSize: 12, color: C.muted }}>Your home</div>
-                <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>{home.name}</div>
-                <Muted size={13} style={{ marginBottom: 12 }}>{home.town}</Muted>
+                <Eyebrow>Your home</Eyebrow>
+                <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 500, color: C.navy, margin: "3px 0" }}>{home.address}</div>
+                <Muted size={13} style={{ marginBottom: 12 }}>{home.type} · BER {home.ber}</Muted>
               </>
             )}
             {movedIn ? (

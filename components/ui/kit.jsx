@@ -1,17 +1,15 @@
 "use client";
 
-import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
+import { C, FONT, FONT_SERIF, RADIUS, SHADOW } from "@/lib/theme";
 
-// Small shared UI kit so every screen reads as one system. Deliberately plain
-// inline-styled (matching the prototype's approach) — trivial to swap for the
-// Homely repo's component library on merge.
+// Shared UI kit — Design System v2. Serif display, forest/coral palette.
 
-export function Card({ children, style, pad = 16, ...rest }) {
+export function Card({ children, style, pad = 18, ...rest }) {
   return (
     <div
       style={{
         background: C.surface,
-        border: `1px solid ${C.line}`,
+        border: `1px solid ${C.lineSoft}`,
         borderRadius: RADIUS.lg,
         boxShadow: SHADOW.card,
         padding: pad,
@@ -34,13 +32,15 @@ export function Button({
   disabled = false,
   href,
 }) {
-  const pad = size === "sm" ? "8px 14px" : "12px 18px";
-  const fs = size === "sm" ? 13 : 14.5;
+  const pad = size === "sm" ? "8px 15px" : "11px 20px";
+  const fs = size === "sm" ? 13 : 14;
   const styles = {
     primary: { background: C.green, color: "#fff", border: `1px solid ${C.green}` },
-    dark: { background: C.navy, color: "#fff", border: `1px solid ${C.navy}` },
+    dark: { background: C.greenDeep, color: "#fff", border: `1px solid ${C.greenDeep}` },
+    cream: { background: "#fff", color: C.green, border: `1px solid #fff` },
     ghost: { background: "transparent", color: C.green, border: `1px solid ${C.line}` },
     subtle: { background: C.greenTint, color: C.greenDark, border: `1px solid ${C.greenTint}` },
+    coral: { background: C.coral, color: "#5b2a2f", border: `1px solid ${C.coral}` },
   }[variant];
   const common = {
     ...styles,
@@ -50,7 +50,7 @@ export function Button({
     fontWeight: 600,
     fontFamily: FONT,
     cursor: disabled ? "not-allowed" : "pointer",
-    opacity: disabled ? 0.55 : 1,
+    opacity: disabled ? 0.5 : 1,
     width: full ? "100%" : "auto",
     display: "inline-flex",
     alignItems: "center",
@@ -74,12 +74,14 @@ export function Button({
 }
 
 const TONES = {
-  ok: { bg: C.okTint, fg: C.green },
+  ok: { bg: C.sagePill, fg: C.green },
   info: { bg: C.greenTint, fg: C.greenDark },
-  muted: { bg: C.paper, fg: C.muted },
+  muted: { bg: C.neutralPill, fg: C.muted },
+  neutral: { bg: C.neutralPill, fg: C.body },
   danger: { bg: C.dangerTint, fg: C.danger },
   gold: { bg: C.goldTint, fg: C.goldInk },
-  navy: { bg: "#EAECF5", fg: C.navyMid },
+  coral: { bg: C.coralSoft, fg: C.coralInk },
+  navy: { bg: "#E5E9E3", fg: C.navyMid },
 };
 
 export function Pill({ children, tone = "muted" }) {
@@ -92,7 +94,7 @@ export function Pill({ children, tone = "muted" }) {
         background: t.bg,
         color: t.fg,
         borderRadius: RADIUS.pill,
-        padding: "4px 10px",
+        padding: "4px 11px",
         fontSize: 11.5,
         fontWeight: 600,
         lineHeight: 1.2,
@@ -103,70 +105,67 @@ export function Pill({ children, tone = "muted" }) {
   );
 }
 
-export function H({ children, size = 18, style }) {
+export function Eyebrow({ children, style }) {
+  return <span className="hm-eyebrow" style={style}>{children}</span>;
+}
+
+export function H({ children, size = 20, style, as = "h2" }) {
+  const Tag = as;
   return (
-    <h2
+    <Tag
       style={{
         margin: 0,
-        fontFamily: FONT_DISPLAY,
-        fontWeight: 600,
+        fontFamily: FONT_SERIF,
+        fontWeight: 500,
         color: C.navy,
         fontSize: size,
-        letterSpacing: "-0.01em",
+        lineHeight: 1.15,
+        letterSpacing: "-0.005em",
         ...style,
       }}
     >
       {children}
-    </h2>
+    </Tag>
+  );
+}
+
+// Big serif figure (for stat tiles, e.g. €1,450)
+export function Figure({ children, size = 30, color, style }) {
+  return (
+    <div style={{ fontFamily: FONT_SERIF, fontWeight: 500, fontSize: size, color: color || C.navy, lineHeight: 1.05, letterSpacing: "-0.01em", ...style }}>
+      {children}
+    </div>
   );
 }
 
 export function Muted({ children, size = 13, style }) {
+  return <p style={{ margin: 0, color: C.muted, fontSize: size, lineHeight: 1.55, ...style }}>{children}</p>;
+}
+
+export function SectionTitle({ children, action, onAction, href }) {
   return (
-    <p style={{ margin: 0, color: C.muted, fontSize: size, lineHeight: 1.5, ...style }}>
-      {children}
-    </p>
+    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", margin: "0 0 12px" }}>
+      <H size={18}>{children}</H>
+      {action &&
+        (href ? (
+          <a href={href} style={{ color: C.green, fontSize: 13, fontWeight: 600, textDecoration: "none", fontFamily: FONT }}>{action}</a>
+        ) : (
+          <button type="button" onClick={onAction} style={{ background: "none", border: "none", color: C.green, fontSize: 13, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{action}</button>
+        ))}
+    </div>
   );
 }
 
-export function SectionTitle({ children, action, onAction }) {
+// A stat tile: eyebrow label + big serif figure + sub-line.
+export function Stat({ label, value, sub, info }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "baseline",
-        justifyContent: "space-between",
-        margin: "0 0 10px",
-      }}
-    >
-      <span
-        style={{
-          fontSize: 11.5,
-          fontWeight: 700,
-          letterSpacing: "0.08em",
-          textTransform: "uppercase",
-          color: C.muted,
-        }}
-      >
-        {children}
-      </span>
-      {action && (
-        <button
-          type="button"
-          onClick={onAction}
-          style={{
-            background: "none",
-            border: "none",
-            color: C.green,
-            fontSize: 12.5,
-            fontWeight: 600,
-            cursor: "pointer",
-            fontFamily: FONT,
-          }}
-        >
-          {action}
-        </button>
-      )}
+    <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, boxShadow: SHADOW.card, padding: 18 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 5, marginBottom: 8 }}>
+        <Eyebrow>{label}</Eyebrow>
+        {info && <span title={info} style={{ color: C.muted, fontSize: 11, cursor: "help" }}>ⓘ</span>}
+      </div>
+      <Figure size={28}>{value}</Figure>
+      {sub && <div style={{ marginTop: 6, fontSize: 12, color: C.muted }}>{sub}</div>}
     </div>
   );
 }

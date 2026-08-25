@@ -5,10 +5,12 @@
 
 const PALETTES = {
   // green on light — default
-  green: { track: "#CDE4D8", fill: "#176B43", house: "#0A1338", done: "#176B43", door: "#E8F1EC" },
-  plain: { track: "#E6E8E6", fill: "#176B43", house: "#0A1338", done: "#176B43", door: "#FFFFFF" },
+  green: { track: "#D5E2D3", fill: "#2E5A42", house: "#1E2A22", done: "#2E5A42", door: "#E7EEE4" },
+  plain: { track: "#E7E3D6", fill: "#2E5A42", house: "#1E2A22", done: "#2E5A42", door: "#FFFFFF" },
   gold: { track: "#F2DCAE", fill: "#8A5A00", house: "#5A3B0B", done: "#5A3B0B", door: "#FBF1DE" },
-  onDark: { track: "#1F5B41", fill: "#9FE1CB", house: "#EAF3EE", done: "#9FE1CB", door: "#0A1338" },
+  onDark: { track: "#3B6650", fill: "#EFC9CC", house: "#EFEAD9", done: "#EFC9CC", door: "#163A2B" },
+  // coral ring on the forest-green hero banner
+  coral: { track: "#3B6650", fill: "#E09AA0", house: "#F3EEDF", done: "#E09AA0", door: "#163A2B" },
 };
 
 export default function RingHouse({ n = 0, total = 48, palette = "green", size = 210 }) {

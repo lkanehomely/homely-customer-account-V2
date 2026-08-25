@@ -3,144 +3,151 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
-import { Card, Button, Pill, H, Muted, SectionTitle } from "@/components/ui/kit";
-import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
-import { STAGES, TERM_MONTHS, stageIndex, getJourney } from "@/lib/data/journey";
-import { getDocStatus, TOTAL_ITEMS } from "@/lib/data/documents";
-import { getHomes } from "@/lib/data/homes";
-import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
-import { getUpdates } from "@/lib/data/blog";
+import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
+import { C, FONT_SERIF, RADIUS, SHADOW } from "@/lib/theme";
+import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
+import { getFinancials } from "@/lib/data/payments";
 
 export default function OverviewPage() {
   const [j, setJ] = useState(null);
-  const [docs, setDocs] = useState(null);
-  const [counts, setCounts] = useState({ homes: 0, saved: 0, viewings: 0, updates: 0 });
+  const [fin, setFin] = useState(null);
 
   useEffect(() => {
     (async () => {
-      const journey = await getJourney();
-      const status = await getDocStatus();
-      const homes = await getHomes();
-      const updates = await getUpdates();
-      const viewed = getViewed();
-      setJ(journey);
-      setDocs(status);
-      setCounts({
-        homes: homes.filter((h) => h.status === "available").length,
-        saved: getSavedIds().length,
-        viewings: Object.values(viewed).filter((v) => v.viewingBooked).length,
-        updates: updates.length,
-      });
+      setJ(await getJourney());
+      setFin(await getFinancials());
     })();
   }, []);
 
-  if (!j || !docs) return null;
-
-  const idx = stageIndex(j.current);
-  const stage = STAGES[idx];
-  const movedIn = idx >= stageIndex("moved-in");
-  const outstanding = Object.entries(docs).filter(([, s]) => s === "needed" || s === "rejected").length;
-  const accepted = Object.values(docs).filter((s) => s === "accepted").length;
-  const pct = Math.round(((idx + 1) / STAGES.length) * 100);
+  if (!j || !fin) return null;
+  const { summary, activity, nextStep, mortgageReady } = fin;
+  const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
 
   return (
-    <div style={{ maxWidth: 780, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
-      <div style={{ marginBottom: 20 }}>
-        <H size={26}>Hi {j.name} 👋</H>
-        <Muted size={14.5} style={{ marginTop: 4 }}>
-          You're at <strong style={{ color: C.green }}>{stage.label}</strong> — {stage.blurb}
-        </Muted>
+    <div style={{ maxWidth: 1140, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
+      <div style={{ marginBottom: 18 }}>
+        <Eyebrow>Your homeownership journey</Eyebrow>
+        <H size={30} as="h1" style={{ marginTop: 4 }}>Overview</H>
       </div>
 
-      {/* Journey hero */}
-      <Card pad={0} style={{ overflow: "hidden", marginBottom: 16 }}>
-        <div style={{ display: "flex", gap: 20, padding: 20, alignItems: "center", flexWrap: "wrap" }}>
-          <div style={{ flexShrink: 0 }}>
-            <RingHouse n={movedIn ? j.payments : 0} total={TERM_MONTHS} size={150} />
+      {/* Hero */}
+      <div style={{ background: `linear-gradient(135deg, ${C.greenDeep} 0%, ${C.green} 120%)`, borderRadius: RADIUS.xl, boxShadow: SHADOW.hero, padding: 24, marginBottom: 18, position: "relative", overflow: "hidden" }}>
+        <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
+          {/* Home image */}
+          <div style={{ width: 150, height: 128, borderRadius: RADIUS.md, background: `linear-gradient(160deg, ${j.home.tone}, #6FBFA0)`, flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden" }}>
+            <svg viewBox="0 0 120 100" width="120" height="100" aria-hidden>
+              <polyline points="30,52 60,28 90,52" fill="none" stroke="#14362A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <path d="M38 52 L38 80 L82 80 L82 52" fill="#14362A" opacity="0.14" stroke="#14362A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
+              <rect x="54" y="64" width="12" height="16" rx="1" fill="#14362A"/>
+            </svg>
           </div>
-          <div style={{ flex: 1, minWidth: 220 }}>
-            <SectionTitle action="View my journey →" onAction={() => (window.location.href = "/account/journey")}>
-              Your journey to owning
-            </SectionTitle>
-            {/* mini stepper */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
-              {STAGES.map((s, i) => {
-                const done = i < idx;
-                const now = i === idx;
-                return (
-                  <div key={s.key} style={{ display: "flex", alignItems: "center", gap: 10, opacity: i > idx ? 0.45 : 1 }}>
-                    <span
-                      style={{
-                        width: 16, height: 16, borderRadius: 999, flexShrink: 0,
-                        display: "grid", placeItems: "center",
-                        background: done ? C.green : now ? C.green : "transparent",
-                        border: `2px solid ${done || now ? C.green : C.line}`,
-                      }}
-                    >
-                      {done && (
-                        <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-                      )}
-                      {now && <span style={{ width: 6, height: 6, borderRadius: 999, background: "#fff" }} />}
-                    </span>
-                    <span style={{ fontSize: 13.5, color: now ? C.navy : C.body, fontWeight: now ? 600 : 500 }}>
-                      {s.label}
-                    </span>
-                    {now && <Pill tone="info">You're here</Pill>}
-                  </div>
-                );
-              })}
+
+          {/* Details */}
+          <div style={{ flex: 1, minWidth: 240 }}>
+            <Eyebrow style={{ color: C.coral }}>Your home</Eyebrow>
+            <div style={{ fontFamily: FONT_SERIF, fontSize: 26, fontWeight: 500, color: "#F5F1E6", margin: "4px 0 4px", letterSpacing: "-0.01em" }}>{j.home.address}</div>
+            <div style={{ color: C.sage, fontSize: 13.5, marginBottom: 16 }}>{j.home.type} · BER {j.home.ber} · {j.home.tenancy}</div>
+
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <RingHouse n={j.payments} total={TERM_MONTHS} palette="coral" size={72} />
+              <div style={{ flex: 1 }}>
+                <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
+                  <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 26, color: C.coral, fontWeight: 500 }}>{summary.pctOwned}%</span>
+                  <span style={{ fontFamily: FONT_SERIF, fontStyle: "italic", fontSize: 20, color: "#F5F1E6" }}>yours</span>
+                </div>
+                <div style={{ color: C.sage, fontSize: 12.5, marginBottom: 8 }}>
+                  Payment {j.payments} of {TERM_MONTHS} · year {j.yearOfTerm} of {TERM_MONTHS / 12} · option to buy from {j.optionToBuy}
+                </div>
+                <div style={{ height: 7, background: "rgba(255,255,255,0.16)", borderRadius: 999, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: C.coral, transition: "width .6s ease" }} />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        <div style={{ height: 6, background: C.line }}>
-          <div style={{ height: "100%", width: `${pct}%`, background: C.green, transition: "width .5s ease" }} />
-        </div>
-      </Card>
 
-      {/* Next step */}
-      <Card style={{ marginBottom: 16, borderColor: outstanding ? C.green : C.line, background: outstanding ? C.greenTint : C.surface }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.green, marginBottom: 6 }}>
-              Your next step
-            </div>
-            {outstanding > 0 ? (
-              <>
-                <H size={17}>{outstanding} document{outstanding > 1 ? "s" : ""} still needed</H>
-                <Muted style={{ marginTop: 4 }}>
-                  {accepted} of {TOTAL_ITEMS} accepted so far. Uploading the rest keeps your application moving.
-                </Muted>
-              </>
-            ) : (
-              <>
-                <H size={17}>You're all caught up</H>
-                <Muted style={{ marginTop: 4 }}>Every document is in. We'll be in touch with the next step.</Muted>
-              </>
-            )}
+          <Button href="/account/journey" variant="cream">Track my journey</Button>
+        </div>
+      </div>
+
+      {/* Stat tiles */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 18 }}>
+        <Stat label="Monthly payment" value={euro(summary.monthlyPayment)} sub={`Next due ${fmt(summary.nextDue)}`} />
+        <Stat label="Option fee to date" value={euro(summary.optionFeeToDate)} info="Payments that count towards buying your home" />
+        <Stat label="Discounts built" value={euro(summary.discountsBuilt)} sub={summary.discountsNote} />
+        <Stat label="Estimated value" value={euro(summary.estimatedValue)} sub={`+${summary.valueGrowthPct}% since you moved in`} />
+      </div>
+
+      {/* Activity + side column */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 18, marginBottom: 18 }} className="hm-two-col">
+        {/* Recent activity */}
+        <Card pad={20}>
+          <SectionTitle action="All payments →" href="/account/payments">Recent activity</SectionTitle>
+          <div>
+            {activity.slice(0, 6).map((a, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: i < 5 ? `1px solid ${C.lineSoft}` : "none" }}>
+                <span style={{ width: 78, flexShrink: 0, fontSize: 12, color: C.muted }}>{fmt(a.date)}</span>
+                <span style={{ flex: 1, fontSize: 13.5, color: C.ink }}>{a.label}</span>
+                <span style={{ fontSize: 13, color: C.body, width: 56, textAlign: "right" }}>{a.amount ? euro(a.amount) : "—"}</span>
+                <Pill tone={a.tone}>{a.status}</Pill>
+              </div>
+            ))}
           </div>
-          <Button href="/account/documents" variant="primary">
-            {outstanding > 0 ? "Upload documents" : "View documents"}
-          </Button>
-        </div>
-      </Card>
+        </Card>
 
-      {/* Quick links */}
+        {/* Side column */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          {/* Next step */}
+          <div style={{ background: C.coralSoft, border: `1px solid #F3D2D5`, borderRadius: RADIUS.lg, padding: 20 }}>
+            <Eyebrow>Next step</Eyebrow>
+            <H size={19} style={{ margin: "6px 0 6px" }}>{nextStep.label}</H>
+            <Muted size={13} style={{ color: "#8a6c6e", marginBottom: 14 }}>{nextStep.body}</Muted>
+            <Button variant="dark" size="sm">{nextStep.cta}</Button>
+          </div>
+
+          {/* Mortgage-ready */}
+          <Card pad={20}>
+            <H size={18} style={{ marginBottom: 14 }}>Getting mortgage-ready</H>
+            {mortgageReady.map((m, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 11, padding: "8px 0" }}>
+                <StepDot state={m.state} n={i + 1} />
+                <span style={{ fontSize: 13.5, color: m.state === "todo" ? C.muted : C.ink }}>{m.label}</span>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+
+      {/* Quick links to the rest */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
-        <QuickCard href="/account/homes" title="Available homes" value={`${counts.homes} available now`} label="Browse & book viewings" />
-        <QuickCard href="/account/saved" title="My homes" value={`${counts.saved} saved · ${counts.viewings} viewing${counts.viewings === 1 ? "" : "s"}`} label="Saved & viewed homes" />
-        <QuickCard href="/account/calculator" title="Affordability" value="See your plan" label="What you could build" />
-        <QuickCard href="/account/updates" title="News & updates" value={`${counts.updates} new`} label="From the Homely blog" />
+        <QuickCard href="/account/documents" title="Documents" label="Your uploads & status" />
+        <QuickCard href="/account/homes" title="Available homes" label="Browse & book viewings" />
+        <QuickCard href="/account/saved" title="My homes" label="Saved & viewed" />
+        <QuickCard href="/account/calculator" title="Affordability" label="See your plan" />
       </div>
+
+      <style>{`@media (max-width: 820px){ .hm-two-col{ grid-template-columns: 1fr !important; } }`}</style>
     </div>
   );
 }
 
-function QuickCard({ href, title, value, label }) {
+function StepDot({ state, n }) {
+  if (state === "done") {
+    return (
+      <span style={{ width: 24, height: 24, borderRadius: 999, background: C.green, display: "grid", placeItems: "center", flexShrink: 0 }}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      </span>
+    );
+  }
+  return (
+    <span style={{ width: 24, height: 24, borderRadius: 999, background: state === "progress" ? C.greenTint : C.neutralPill, color: state === "progress" ? C.green : C.muted, display: "grid", placeItems: "center", fontSize: 11.5, fontWeight: 600, flexShrink: 0 }}>{n}</span>
+  );
+}
+
+function QuickCard({ href, title, label }) {
   return (
     <Link href={href} style={{ textDecoration: "none" }}>
-      <Card style={{ height: "100%", transition: "border-color .15s ease" }}>
-        <div style={{ fontSize: 13, color: C.muted, marginBottom: 6 }}>{title}</div>
-        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, fontWeight: 600, color: C.navy, marginBottom: 2 }}>{value}</div>
+      <Card style={{ height: "100%" }} pad={16}>
+        <div style={{ fontFamily: FONT_SERIF, fontSize: 16, fontWeight: 500, color: C.navy, marginBottom: 3 }}>{title}</div>
         <div style={{ fontSize: 12.5, color: C.green, fontWeight: 500 }}>{label} →</div>
       </Card>
     </Link>

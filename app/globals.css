@@ -11,8 +11,8 @@ body {
 }
 
 body {
-  background: #f6f7f6;
-  color: #14161c;
+  background: #f4f1e8;
+  color: #22302a;
   font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -27,8 +27,17 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid #176b43;
+  outline: 2px solid #2e5a42;
   outline-offset: 2px;
+}
+
+/* Small-caps section labels used throughout (coral, letterspaced). */
+.hm-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b95e66;
 }
 
 @keyframes hm-fade-up {
@@ -39,14 +48,5 @@ a {
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@keyframes hm-ring {
-  from {
-    stroke-dashoffset: var(--ring-from, 0);
-  }
-  to {
-    stroke-dashoffset: var(--ring-to, 0);
   }
 }

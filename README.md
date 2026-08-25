@@ -5,6 +5,12 @@ A standalone, **backend-ready front-end** designed to merge into the Homely webs
 repo as an `/account` route group. All data is mock/sample data — there is **no real
 auth, storage, or database yet**. Each data module marks its `── BACKEND SEAM ──`.
 
+**Design:** "Design System v2" editorial direction — deep forest green, a coral/rose
+accent, a warm cream ground, and a serif display face (Fraunces) over Poppins UI.
+Combines the approved Chat prototype's structure (RingHouse, documents checklist)
+with the Homely Design System prototype's look and dashboard layout. All tokens live
+in `lib/theme.js`; sample persona is Jane Nolan, a "building value" (moved-in) customer.
+
 ## Run it
 
 ```bash
@@ -23,7 +29,10 @@ Any email/password signs you in (demo stub). Sign-in state is kept in `localStor
 | Homeownership journey | `/account/journey` | Stage timeline + the `RingHouse` progress piece (fills with rent-to-own payments) |
 | Affordability calculator | `/account/calculator` | Reuses the site's rent-to-own value model; "save my plan" to profile |
 | My homes (viewed/saved) | `/account/saved` | Saved homes, recently viewed, booked viewings |
+| Payments | `/account/payments` | Financial summary, payment history, upcoming schedule |
+| Messages | `/account/messages` | Advisor ↔ customer thread with composer |
 | News & updates | `/account/updates` | Feed mirroring the site blog; links out to articles |
+| Account | `/account/account` | Profile details + notification preferences |
 
 ## Structure
 
@@ -43,9 +52,10 @@ components/
   brand/Logo.jsx
   ui/kit.jsx            Card, Button, Pill, headings
 lib/
-  theme.js              brand tokens (sampled from the live site)
+  theme.js              Design System v2 tokens (forest / coral / cream / serif)
   data/                 BACKEND SEAMS — swap each for real APIs on merge
-    auth.js homes.js documents.js journey.js savedHomes.js blog.js
+    auth.js homes.js documents.js journey.js
+    savedHomes.js payments.js messages.js blog.js
 ```
 
 ## Merging into the Homely site (later)
