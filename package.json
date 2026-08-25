@@ -1,0 +1,17 @@
+{
+  "name": "homely-account",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Homely customer account — logged-in area (documents, journey, saved homes, updates). Front-end, backend-ready. Designed to merge into the Homely website repo as an /account route group.",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "lint": "next lint"
+  },
+  "dependencies": {
+    "next": "^15.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}
