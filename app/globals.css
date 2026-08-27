@@ -50,3 +50,28 @@ a {
     transform: translateY(0);
   }
 }
+
+@keyframes hm-pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes hm-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224, 154, 160, 0.5); }
+  50% { box-shadow: 0 0 0 7px rgba(224, 154, 160, 0); }
+}
+
+@keyframes hm-confetti {
+  0% { transform: translateY(-8%) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(360px) rotate(620deg); opacity: 0; }
+}
+
+@keyframes hm-flame {
+  0%, 100% { transform: scale(1) rotate(-4deg); }
+  50% { transform: scale(1.14) rotate(4deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+}
