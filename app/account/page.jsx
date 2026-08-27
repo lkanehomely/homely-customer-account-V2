@@ -3,24 +3,38 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
+import Achievements from "@/components/Achievements";
 import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
 import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
 import { getFinancials } from "@/lib/data/payments";
+import { getProgress } from "@/lib/data/progress";
+
+// A hopeful, second-person line about how far along you are.
+function hopeLine(pct) {
+  if (pct >= 100) return "The home is yours — welcome home.";
+  if (pct >= 75) return "You're on the home straight.";
+  if (pct >= 50) return "You're over halfway home.";
+  if (pct >= 25) return "You're well on your way.";
+  return "Your journey to owning has begun.";
+}
 
 export default function OverviewPage() {
   const [j, setJ] = useState(null);
   const [fin, setFin] = useState(null);
+  const [prog, setProg] = useState(null);
 
   useEffect(() => {
     (async () => {
       setJ(await getJourney());
       setFin(await getFinancials());
+      setProg(getProgress());
     })();
   }, []);
 
-  if (!j || !fin) return null;
+  if (!j || !fin || !prog) return null;
   const { summary, activity, nextStep, mortgageReady } = fin;
+  const mrDone = mortgageReady.filter((m) => m.state === "done").length;
   const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
 
   return (
@@ -53,13 +67,17 @@ export default function OverviewPage() {
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
                   <span style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.logoPink, fontWeight: 700, letterSpacing: "-0.02em" }}>{summary.pctOwned}%</span>
-                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 18, color: "#F5F1E6", fontWeight: 500 }}>yours</span>
+                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 18, color: "#F5F1E6", fontWeight: 500 }}>yours · {hopeLine(summary.pctOwned)}</span>
                 </div>
                 <div style={{ color: C.sage, fontSize: 12.5, marginBottom: 8 }}>
-                  Payment {j.payments} of {TERM_MONTHS} · year {j.yearOfTerm} of {TERM_MONTHS / 12} · option to buy from {j.optionToBuy}
+                  Year {j.yearOfTerm} of {TERM_MONTHS / 12} · <strong style={{ color: C.logoPink }}>{prog.paymentsToGo} payments to go</strong> · option to buy from {j.optionToBuy}
                 </div>
-                <div style={{ height: 7, background: "rgba(255,255,255,0.16)", borderRadius: 999, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: C.coral, transition: "width .6s ease" }} />
+                {/* progress bar with milestone ticks */}
+                <div style={{ position: "relative", height: 9, background: "rgba(255,255,255,0.16)", borderRadius: 999, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: `linear-gradient(90deg, ${C.coral}, ${C.logoPink})`, transition: "width .8s ease" }} />
+                  {prog.milestones.slice(0, 3).map((m) => (
+                    <span key={m} style={{ position: "absolute", top: 0, bottom: 0, left: `${m}%`, width: 2, background: "rgba(22,58,43,0.35)" }} />
+                  ))}
                 </div>
               </div>
             </div>
@@ -68,6 +86,12 @@ export default function OverviewPage() {
           <Button href="/account/journey" variant="cream">Track my journey</Button>
         </div>
       </div>
+
+      {/* Milestones / achievements */}
+      <Card pad={20} style={{ marginBottom: 18 }}>
+        <SectionTitle action="See my journey →" href="/account/journey">Your milestones</SectionTitle>
+        <Achievements achievements={prog.achievements} earnedCount={prog.earnedCount} total={prog.total} nextId={prog.next?.id} />
+      </Card>
 
       {/* Stat tiles */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 18 }}>
@@ -106,7 +130,13 @@ export default function OverviewPage() {
 
           {/* Mortgage-ready */}
           <Card pad={20}>
-            <H size={18} style={{ marginBottom: 14 }}>Getting mortgage-ready</H>
+            <H size={18} style={{ marginBottom: 4 }}>Getting mortgage-ready</H>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+              <div style={{ flex: 1, height: 6, background: C.neutralPill, borderRadius: 999, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: `${(mrDone / mortgageReady.length) * 100}%`, background: C.green, transition: "width .6s ease" }} />
+              </div>
+              <span style={{ fontSize: 12, color: C.muted, whiteSpace: "nowrap" }}>{mrDone} of {mortgageReady.length} done</span>
+            </div>
             {mortgageReady.map((m, i) => (
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 11, padding: "8px 0" }}>
                 <StepDot state={m.state} n={i + 1} />
