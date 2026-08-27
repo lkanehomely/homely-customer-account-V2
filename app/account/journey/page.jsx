@@ -7,6 +7,7 @@ import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, TERM_MONTHS, stageIndex, getJourney } from "@/lib/data/journey";
 import { getProgress } from "@/lib/data/progress";
+import { shouldCelebrate, markCelebrated } from "@/lib/data/celebrations";
 
 export default function JourneyPage() {
   const [j, setJ] = useState(null);
@@ -15,11 +16,18 @@ export default function JourneyPage() {
 
   useEffect(() => {
     (async () => {
-      setJ(await getJourney());
-      setProg(getProgress());
-      // celebrate on arrival
-      const t = setTimeout(() => setBurst(1), 350);
-      return () => clearTimeout(t);
+      const jj = await getJourney();
+      const pp = getProgress();
+      setJ(jj);
+      setProg(pp);
+      // Celebrate ONLY a newly-earned, not-yet-seen milestone (see
+      // lib/data/celebrations.js). On return visits it stays calm.
+      const earned = pp.achievements.filter((a) => a.earned);
+      const newest = earned[earned.length - 1];
+      if (newest && shouldCelebrate(newest.id)) {
+        setTimeout(() => setBurst((b) => b + 1), 350);
+        markCelebrated(newest.id);
+      }
     })();
   }, []);
 
@@ -28,6 +36,8 @@ export default function JourneyPage() {
   const idx = stageIndex(j.current);
   const movedIn = idx >= stageIndex("moved-in");
   const pctOwned = prog.pctOwned;
+  const earned = prog.achievements.filter((a) => a.earned);
+  const newest = earned[earned.length - 1];
 
   return (
     <div style={{ maxWidth: 760, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
@@ -37,17 +47,20 @@ export default function JourneyPage() {
         From applying to holding the keys. Every step is one closer to owning.
       </Muted>
 
-      {/* Celebration banner */}
-      <div style={{ position: "relative", overflow: "hidden", background: `linear-gradient(120deg, ${C.coralSoft}, #FFF)`, border: `1px solid #F0C3C7`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-        <Confetti run={burst} />
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 26 }}>🎉</span>
-          <div>
-            <div style={{ fontWeight: 600, color: C.ink, fontSize: 15 }}>You're halfway home!</div>
-            <Muted size={13} style={{ color: "#8a6c6e" }}>You've passed 50% owned — the finish line is in sight.</Muted>
+      {/* Latest-milestone banner. Confetti only fires for a milestone that was
+          just earned and not seen before (celebrations seam). */}
+      {newest && (
+        <div style={{ position: "relative", overflow: "hidden", background: `linear-gradient(120deg, ${C.coralSoft}, #FFF)`, border: `1px solid #F0C3C7`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
+          <Confetti run={burst} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <span style={{ fontSize: 26 }}>🎉</span>
+            <div>
+              <div style={{ fontWeight: 600, color: C.ink, fontSize: 15 }}>Milestone reached — {newest.label}!</div>
+              <Muted size={13} style={{ color: "#8a6c6e" }}>{newest.note}. The finish line is in sight.</Muted>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Progress hero */}
       <Card style={{ marginBottom: 16 }}>

@@ -9,8 +9,8 @@ import {
   BUSINESS_SECTION,
   CONSENTS,
   STATUS_META,
-  TOTAL_ITEMS,
-  ALL_ITEMS,
+  REQUIRED_ITEMS,
+  REQUIRED_TOTAL,
   getDocStatus,
 } from "@/lib/data/documents";
 
@@ -36,15 +36,18 @@ export default function DocumentsPage() {
     }, 2400);
   };
 
-  const accepted = Object.values(docs).filter((s) => s === "accepted").length;
-  const outstanding = Object.entries(docs).filter(([, s]) => s === "needed" || s === "rejected").length;
-  const pct = Math.round((accepted / TOTAL_ITEMS) * 100);
+  // Counts are based on genuinely-required items only (conditional docs excluded).
+  const requiredIds = new Set(REQUIRED_ITEMS.map((i) => i.id));
+  const accepted = REQUIRED_ITEMS.filter((i) => docs[i.id] === "accepted").length;
+  const outstanding = REQUIRED_ITEMS.filter((i) => docs[i.id] === "needed" || docs[i.id] === "rejected").length;
+  const pct = Math.round((accepted / REQUIRED_TOTAL) * 100);
 
   const sections = [...SECTIONS];
   if (employment === "business") sections.push(BUSINESS_SECTION);
 
-  // The first still-to-do item, in section order — the obvious next action.
-  const nextId = ALL_ITEMS.find((i) => docs[i.id] === "needed" || docs[i.id] === "rejected")?.id;
+  // The first still-to-do REQUIRED item, in section order — skips conditional
+  // items so the nudge always points at something genuinely needed.
+  const nextId = REQUIRED_ITEMS.find((i) => docs[i.id] === "needed" || docs[i.id] === "rejected")?.id;
 
   const allConsented = consents.every(Boolean);
   const nudge = outstanding === 0
@@ -70,7 +73,7 @@ export default function DocumentsPage() {
               <span style={{ fontFamily: FONT_DISPLAY, fontSize: 34, fontWeight: 700, color: C.green, letterSpacing: "-0.02em" }}>
                 <Count value={accepted} />
               </span>
-              <span style={{ fontSize: 15, color: C.body }}>of {TOTAL_ITEMS} documents accepted</span>
+              <span style={{ fontSize: 15, color: C.body }}>of {REQUIRED_TOTAL} documents accepted</span>
             </div>
             <Muted size={13} style={{ marginTop: 2 }}>{nudge}</Muted>
           </div>
@@ -107,7 +110,7 @@ export default function DocumentsPage() {
                 );
               }
               return (
-                <DocRow key={item.id} item={item} status={docs[item.id]} onUpload={() => upload(item.id)} isNext={item.id === nextId} last={i === sec.items.length - 1} />
+                <DocRow key={item.id} item={item} status={docs[item.id]} onUpload={() => upload(item.id)} isNext={item.id === nextId} optional={!!item.conditional} last={i === sec.items.length - 1} />
               );
             })}
           </Card>
@@ -139,11 +142,10 @@ export default function DocumentsPage() {
   );
 }
 
-function DocRow({ item, status, onUpload, isNext, last }) {
+function DocRow({ item, status, onUpload, isNext, optional, last }) {
   const inputRef = useRef(null);
   const meta = STATUS_META[status] || STATUS_META.needed;
   const isPending = item.kind === "pending";
-  const busy = status === "uploading" || status === "review";
   const accepted = status === "accepted";
   const showNext = isNext && !isPending;
 
@@ -154,6 +156,7 @@ function DocRow({ item, status, onUpload, isNext, last }) {
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 14, fontWeight: 500, color: C.ink }}>{item.name}</span>
           {showNext && <Pill tone="coral">Do this next</Pill>}
+          {optional && <Pill tone="muted">Only if it applies</Pill>}
           {item.kind === "multi" && <Pill tone="muted">Several files</Pill>}
           {item.template && <Pill tone="navy">Template</Pill>}
         </div>

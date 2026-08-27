@@ -20,7 +20,13 @@ export function useCountUp(target, duration = 900) {
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    // Guarantee the final value even if rAF is throttled (e.g. the tab is
+    // hidden/backgrounded), so the number is never left stuck mid-count.
+    const guard = setTimeout(() => setVal(target), duration + 250);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(guard);
+    };
   }, [target, duration]);
   return val;
 }
