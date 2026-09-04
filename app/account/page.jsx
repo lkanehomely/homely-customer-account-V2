@@ -95,8 +95,8 @@ export default function OverviewPage() {
 
       {/* Stat tiles */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 14, marginBottom: 18 }}>
-        <Stat label="Monthly payment" value={euro(summary.monthlyPayment)} sub={`Next due ${fmt(summary.nextDue)}`} />
-        <Stat label="Option fee to date" value={euro(summary.optionFeeToDate)} info="Payments that count towards buying your home" />
+        <Stat label="Monthly payment" value={euro(summary.monthlyPayment)} sub={`All in · next due ${fmt(summary.nextDue)}`} />
+        <Stat label="Option payments to date" value={euro(summary.optionToDate)} info="Payments that count towards buying your home" />
         <Stat label="Discounts built" value={euro(summary.discountsBuilt)} sub={summary.discountsNote} />
         <Stat label="Estimated value" value={euro(summary.estimatedValue)} sub={`+${summary.valueGrowthPct}% since you moved in`} />
       </div>
