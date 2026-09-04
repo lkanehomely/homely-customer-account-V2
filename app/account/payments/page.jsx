@@ -40,21 +40,14 @@ export default function PaymentsPage() {
           </div>
         </div>
 
-        {/* 36-month tracker grid */}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 12 }}>
+        {/* 36-month segmented tracker bar */}
+        <div style={{ display: "flex", gap: 3, marginBottom: 12 }}>
           {Array.from({ length: termMonths }, (_, i) => {
             const paid = i < paymentsMade;
             const current = i === paymentsMade;
             return (
               <div key={i} title={`Payment ${i + 1}${paid ? " · paid" : current ? " · due next" : ""}`}
-                style={{
-                  width: 22, height: 22, borderRadius: 6, flex: "0 0 auto",
-                  background: paid ? C.green : current ? C.coralSoft : C.paper,
-                  border: `1.5px solid ${paid ? C.green : current ? C.coral : C.line}`,
-                  display: "grid", placeItems: "center",
-                }}>
-                {paid && <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>}
-              </div>
+                style={{ flex: 1, height: 18, borderRadius: 3, background: paid ? C.green : current ? C.coral : C.line, transition: "background .2s ease" }} />
             );
           })}
         </div>
@@ -64,8 +57,8 @@ export default function PaymentsPage() {
           </span>
           <div style={{ display: "flex", gap: 14, fontSize: 11.5, color: C.muted }}>
             <Legend swatch={C.green} label="Paid" />
-            <Legend swatch={C.coralSoft} border={C.coral} label="Due next" />
-            <Legend swatch={C.paper} border={C.line} label="Upcoming" />
+            <Legend swatch={C.coral} label="Due next" />
+            <Legend swatch={C.line} label="Upcoming" />
           </div>
         </div>
       </Card>
