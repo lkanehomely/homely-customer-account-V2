@@ -60,7 +60,7 @@ export default function AccountShell({ children }) {
   const isActive = (href) => (href === "/account" ? pathname === "/account" : pathname.startsWith(href));
 
   return (
-    <div style={{ minHeight: "100vh", background: C.paper, fontFamily: FONT, color: C.body, display: "flex" }}>
+    <div className="hm-root" style={{ background: C.greenDeep, fontFamily: FONT, color: C.body, display: "flex" }}>
       {/* Sidebar */}
       <aside className="hm-sidebar">
         <div style={{ padding: "22px 22px 18px" }}>
@@ -87,25 +87,26 @@ export default function AccountShell({ children }) {
         </nav>
       </aside>
 
-      {/* Main column */}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        {/* Top bar */}
-        <header style={{ height: 62, background: C.paper, borderBottom: `1px solid ${C.line}`, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 14, padding: "0 28px", position: "sticky", top: 0, zIndex: 20 }}>
-          <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color={C.body} size={17} /></button>
+      {/* Main column — green ground with a rounded content panel nested inside */}
+      <div className="hm-main" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: C.greenDeep }}>
+        {/* Top bar (sits on the green) */}
+        <header style={{ height: 58, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, padding: "0 22px 0 26px" }}>
+          <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
           <Link href="/account/messages" aria-label="Messages" style={{ ...iconBtn, position: "relative", textDecoration: "none" }}>
-            <Icon name="chat" color={C.body} size={17} />
+            <Icon name="chat" color="#CFE0D5" size={17} />
             {UNREAD > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }}>
-            <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
+            <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
             <div style={{ lineHeight: 1.2 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: C.ink }}>{user?.fullName}</div>
-              <button type="button" onClick={() => { signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.muted, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
+              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
+              <button type="button" onClick={() => { signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
             </div>
           </div>
         </header>
 
-        <main style={{ flex: 1, padding: "26px 28px 110px" }}>{children}</main>
+        {/* The content panel — curves in at the top-left, own scroll */}
+        <main className="hm-panel">{children}</main>
       </div>
 
       {/* Mobile bottom nav */}
@@ -122,14 +123,28 @@ export default function AccountShell({ children }) {
       </nav>
 
       <style>{`
+        .hm-root { height: 100vh; overflow: hidden; }
         .hm-sidebar {
           width: 234px; flex-shrink: 0; background: ${C.greenDeep};
-          position: sticky; top: 0; height: 100vh; align-self: flex-start;
-          display: flex; flex-direction: column; overflow-y: auto;
+          height: 100vh; display: flex; flex-direction: column; overflow-y: auto;
+        }
+        .hm-main { height: 100vh; }
+        .hm-panel {
+          flex: 1; min-height: 0; overflow-y: auto;
+          background: ${C.paper};
+          border-top-left-radius: 30px;
+          padding: 28px 30px 60px;
+          box-shadow: -6px -6px 24px rgba(0,0,0,0.06);
         }
         .hm-bottomnav { display: none; }
         @media (max-width: 860px) {
+          .hm-root { height: auto; min-height: 100vh; overflow: visible; }
           .hm-sidebar { display: none; }
+          .hm-main { height: auto; min-height: 100vh; }
+          .hm-panel {
+            border-top-left-radius: 22px; border-top-right-radius: 22px;
+            padding: 22px 18px 110px; overflow-y: visible;
+          }
           .hm-bottomnav {
             display: flex; position: fixed; bottom: 0; left: 0; right: 0;
             background: ${C.surface}; border-top: 1px solid ${C.line}; z-index: 30;
@@ -140,4 +155,4 @@ export default function AccountShell({ children }) {
   );
 }
 
-const iconBtn = { width: 34, height: 34, borderRadius: 999, border: `1px solid ${C.line}`, background: C.surface, display: "grid", placeItems: "center", cursor: "pointer" };
+const iconBtn = { width: 34, height: 34, borderRadius: 999, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };
