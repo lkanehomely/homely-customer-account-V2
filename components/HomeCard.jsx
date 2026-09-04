@@ -22,7 +22,7 @@ export default function HomeCard({ home, onChange }) {
 
   const canView = home.status === "available" || home.status === "reserved";
   const plan = planForHome(home);
-  const priceLabel = home.status === "coming-soon" ? (home.note || "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
+  const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
 
   const heart = (e) => {
     e.preventDefault();
@@ -47,7 +47,7 @@ export default function HomeCard({ home, onChange }) {
         <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: home.status === "sold" ? "grayscale(0.5)" : "none" }} />
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
           <Pill tone={STATUS_TONE[home.status]}>{STATUS_LABEL[home.status]}</Pill>
-          {home.status === "available" && home.note && <Pill tone="gold">{home.note}</Pill>}
+          {home.status === "available" && home.remaining && <Pill tone="gold">{home.remaining}</Pill>}
         </div>
         <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
           style={{ position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 999, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}>

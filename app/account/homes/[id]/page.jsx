@@ -63,7 +63,7 @@ export default function HomeDetailPage() {
             <img src={gallery[active]} alt={home.name} style={{ width: "100%", height: 360, objectFit: "cover", display: "block" }} />
             <div style={{ position: "absolute", top: 14, left: 14, display: "flex", gap: 6, flexWrap: "wrap" }}>
               <Pill tone={STATUS_TONE[home.status]}>{STATUS_LABEL[home.status]}</Pill>
-              {home.note && <Pill tone="gold">{home.note}</Pill>}
+              {home.remaining && <Pill tone="gold">{home.remaining}</Pill>}
               {home.propertyType && <Pill tone="navy">{home.propertyType}</Pill>}
             </div>
             <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
@@ -125,8 +125,14 @@ export default function HomeDetailPage() {
                       <Muted size={12.5}>{t.spec}</Muted>
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 700, color: C.green }}>{euro(t.rent)}<span style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>/mo</span></div>
-                      <Muted size={11.5}>+ {euro(t.option)} option</Muted>
+                      {t.rent ? (
+                        <>
+                          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 700, color: C.green }}>{euro(t.rent)}<span style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>/mo</span></div>
+                          {t.option && <Muted size={11.5}>+ {euro(t.option)} option</Muted>}
+                        </>
+                      ) : (
+                        <Muted size={12}>Price on application</Muted>
+                      )}
                     </div>
                   </Card>
                 ))}
@@ -143,7 +149,8 @@ export default function HomeDetailPage() {
             <div style={{ height: 12 }} />
             <PriceRow label="Indicative price" value={euro(home.price)} />
             <PriceRow label="Setup fee" value={euro(home.setupFee)} />
-            <PriceRow label="Term" value={home.term} last />
+            <PriceRow label="Term" value={home.term} last={!home.availableFrom} />
+            {home.availableFrom && <PriceRow label="Available" value={home.availableFrom} last />}
 
             <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 10 }}>
               {canView ? (
