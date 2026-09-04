@@ -9,7 +9,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import {
   computePlan, inputsForHome, DEFAULTS,
   MORTGAGE_MULTIPLES, DEFAULT_INCOME, projectedMortgage, monthlyRentBudget, optionFromRent,
-  HOUSEHOLD_TYPES, DEFAULT_HOUSEHOLD,
+  HOUSEHOLD_TYPES, DEFAULT_HOUSEHOLD, allInMonthly, maxRentForBudget, upfrontPayment,
 } from "@/lib/data/affordability";
 import { getHomes, getHome } from "@/lib/data/homes";
 
@@ -53,16 +53,18 @@ function CalculatorInner() {
   }, [homeId]);
 
   // Derived
-  const option = optionFromRent(rent); // prefilled: rent / 80 × 20
-  const rentBudget = useMemo(() => monthlyRentBudget(incomeToday, household), [incomeToday, household]);
+  const option = optionFromRent(rent); // 20% of the all-in cost
+  const allIn = rent + option; // total monthly cost — affordability is based on this
+  const upfront = upfrontPayment(value); // 2.5% of the property value
+  const monthlyBudget = useMemo(() => monthlyRentBudget(incomeToday, household), [incomeToday, household]);
   const mortgage = projectedMortgage(incomeEnd, multiple);
   const mortgageToday = projectedMortgage(incomeToday, multiple);
-  const overBudget = rent > rentBudget;
+  const overBudget = allIn > monthlyBudget;
   const plan = useMemo(() => computePlan({ value, rent, option, termYears, growth }), [value, rent, option, termYears, growth]);
 
   const inBudgetHomes = useMemo(
-    () => homes.filter((h) => h.status !== "sold" && h.monthly <= rentBudget).sort((a, b) => a.monthly - b.monthly).slice(0, 4),
-    [homes, rentBudget]
+    () => homes.filter((h) => h.status !== "sold" && allInMonthly(h.monthly) <= monthlyBudget).sort((a, b) => a.monthly - b.monthly).slice(0, 4),
+    [homes, monthlyBudget]
   );
   const nearbyHomes = useMemo(
     () => homes.filter((h) => h.status !== "sold" && h.id !== homeId && Math.abs(h.price - value) <= value * 0.2).slice(0, 3),
@@ -123,11 +125,11 @@ function CalculatorInner() {
               <Muted size={11.5} style={{ marginTop: 2 }}>{multiple}× your expected income · today that's ≈ {euro(mortgageToday)}</Muted>
             </div>
             <div style={{ borderTop: `1px solid #CFE1D4`, paddingTop: 14 }}>
-              <div style={{ fontSize: 12.5, color: C.body }}>Monthly rent within budget</div>
+              <div style={{ fontSize: 12.5, color: C.body }}>Your monthly budget</div>
               <div style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 700, color: C.navy, letterSpacing: "-0.02em" }}>
-                up to {euro(rentBudget)}<span style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>/mo</span>
+                up to {euro(monthlyBudget)}<span style={{ fontSize: 14, fontWeight: 500, color: C.muted }}>/mo</span>
               </div>
-              <Muted size={11.5} style={{ marginTop: 2 }}>Max 40% of your estimated take-home pay today.</Muted>
+              <Muted size={11.5} style={{ marginTop: 2 }}>Up to 40% of your take-home pay — the most you'd pay each month, all in (rent + option).</Muted>
             </div>
           </div>
         </div>
@@ -147,25 +149,26 @@ function CalculatorInner() {
           <div style={{ height: 12 }} />
           <Slider label="Home value today" value={value} min={150000} max={750000} step={5000} onChange={setValue} format={euro} />
 
-          {/* Rent — guided by budget */}
-          <div style={{ marginBottom: 4 }}>
+          {/* Monthly rent */}
+          <div style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: C.body }}>Monthly rent</span>
-              <span style={{ fontSize: 14, fontWeight: 700, color: overBudget ? C.danger : C.navy, fontFamily: FONT_DISPLAY }}>{euro(rent)}/mo</span>
+              <span style={{ fontSize: 14, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY }}>{euro(rent)}/mo</span>
             </div>
-            <input type="range" min={800} max={4000} step={50} value={rent} onChange={(e) => setRent(parseFloat(e.target.value))} style={{ width: "100%", accentColor: overBudget ? C.danger : C.green }} />
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
-              <span style={{ fontSize: 11.5, color: overBudget ? C.danger : C.muted }}>
-                {overBudget ? `Above your ${euro(rentBudget)}/mo budget` : `Within your ${euro(rentBudget)}/mo budget ✓`}
-              </span>
-              <button type="button" onClick={() => setRent(Math.max(800, Math.floor(rentBudget / 50) * 50))} style={{ background: "none", border: "none", color: C.green, fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>Use my budget</button>
-            </div>
+            <input type="range" min={800} max={4000} step={50} value={rent} onChange={(e) => setRent(parseFloat(e.target.value))} style={{ width: "100%", accentColor: C.green }} />
           </div>
 
-          {/* Derived option payment */}
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: C.paper, border: `1px solid ${C.line}`, borderRadius: RADIUS.sm, padding: "9px 12px", margin: "10px 0 6px" }}>
-            <span style={{ fontSize: 12.5, color: C.body }}>Indicative monthly option payment</span>
-            <span style={{ fontSize: 13.5, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY }}>{euro(option)}/mo</span>
+          {/* Costs block */}
+          <div style={{ border: `1px solid ${C.line}`, borderRadius: RADIUS.md, overflow: "hidden", marginBottom: 4 }}>
+            <CostRow label="Indicative monthly option payment" value={`${euro(option)}/mo`} />
+            <CostRow
+              label="All-in monthly cost"
+              value={`${euro(allIn)}/mo`}
+              emphasis
+              badge={overBudget ? { text: `Over your ${euro(monthlyBudget)}/mo budget`, tone: "danger" } : { text: `Within your ${euro(monthlyBudget)}/mo budget`, tone: "ok" }}
+              action={overBudget ? { text: "Fit to budget", onClick: () => setRent(Math.max(800, Math.floor(maxRentForBudget(monthlyBudget) / 50) * 50)) } : null}
+            />
+            <CostRow label="Upfront payment" hint="2.5% of the property value" value={euro(upfront)} last />
           </div>
 
           <div style={{ marginTop: 14, marginBottom: 6, fontSize: 13, fontWeight: 600, color: C.body }}>Term length</div>
@@ -217,8 +220,8 @@ function CalculatorInner() {
         </div>
         <Muted size={12.5} style={{ marginBottom: 12 }}>
           {inBudgetHomes.length
-            ? `Homes with rent at or under your ${euro(rentBudget)}/mo budget.`
-            : `Nothing under ${euro(rentBudget)}/mo right now — here are homes near this value.`}
+            ? `Homes with an all-in monthly cost within your ${euro(monthlyBudget)}/mo budget.`
+            : `Nothing within your ${euro(monthlyBudget)}/mo all-in budget right now — here are homes near this value.`}
         </Muted>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
           {(inBudgetHomes.length ? inBudgetHomes : nearbyHomes).map((h) => (
@@ -227,7 +230,7 @@ function CalculatorInner() {
                 <div style={{ fontFamily: FONT_DISPLAY, fontSize: 15, fontWeight: 600, color: C.navy }}>{h.name}</div>
                 <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>{h.town}</div>
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-                  <span style={{ fontSize: 13, color: C.body }}>{euro(h.monthly)}/mo · {euro(h.price)}</span>
+                  <span style={{ fontSize: 12.5, color: C.body }}>{euro(allInMonthly(h.monthly))}/mo all-in</span>
                   <span style={{ fontSize: 12, color: C.green, fontWeight: 600 }}>Plan →</span>
                 </div>
               </Card>
@@ -262,6 +265,28 @@ function Row({ label, value, last }) {
     <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: last ? "none" : `1px solid #CFE1D4` }}>
       <span style={{ fontSize: 13, color: C.body }}>{label}</span>
       <span style={{ fontSize: 13.5, fontWeight: 600, color: C.navy }}>{value}</span>
+    </div>
+  );
+}
+
+function CostRow({ label, value, hint, emphasis, badge, action, last }) {
+  return (
+    <div style={{ padding: "10px 12px", background: emphasis ? C.greenTint : C.surface, borderBottom: last ? "none" : `1px solid ${C.line}` }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
+        <span style={{ fontSize: emphasis ? 13.5 : 12.5, fontWeight: emphasis ? 600 : 400, color: emphasis ? C.ink : C.body }}>
+          {label}
+          {hint && <span style={{ color: C.muted, fontWeight: 400 }}> · {hint}</span>}
+        </span>
+        <span style={{ fontSize: emphasis ? 16 : 13.5, fontWeight: 700, color: emphasis ? C.green : C.navy, fontFamily: FONT_DISPLAY, whiteSpace: "nowrap" }}>{value}</span>
+      </div>
+      {(badge || action) && (
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
+          {badge ? <Pill tone={badge.tone}>{badge.text}</Pill> : <span />}
+          {action && (
+            <button type="button" onClick={action.onClick} style={{ background: "none", border: "none", color: C.green, fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{action.text}</button>
+          )}
+        </div>
+      )}
     </div>
   );
 }
