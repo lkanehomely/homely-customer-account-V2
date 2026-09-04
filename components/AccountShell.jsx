@@ -14,7 +14,7 @@ const NAV = [
   { href: "/account/journey", label: "My journey", icon: "path", primary: true },
   { href: "/account/documents", label: "Documents", icon: "doc", primary: true },
   { href: "/account/homes", label: "Available homes", icon: "home", primary: true },
-  { href: "/account/saved", label: "My homes", icon: "heart" },
+  { href: "/account/saved", label: "My Saved Homes", icon: "heart" },
   { href: "/account/calculator", label: "Affordability", icon: "calc" },
   { href: "/account/payments", label: "Payments", icon: "card", primary: true },
   { href: "/account/messages", label: "Messages", icon: "chat", badge: UNREAD },

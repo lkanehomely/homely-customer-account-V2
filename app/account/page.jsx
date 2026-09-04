@@ -151,7 +151,7 @@ export default function OverviewPage() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
         <QuickCard href="/account/documents" title="Documents" label="Your uploads & status" />
         <QuickCard href="/account/homes" title="Available homes" label="Browse & book viewings" />
-        <QuickCard href="/account/saved" title="My homes" label="Saved & viewed" />
+        <QuickCard href="/account/saved" title="My Saved Homes" label="Saved & viewed" />
         <QuickCard href="/account/calculator" title="Affordability" label="See your plan" />
       </div>
 

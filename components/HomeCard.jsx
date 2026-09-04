@@ -6,7 +6,8 @@ import { Pill, euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { STATUS_LABEL } from "@/lib/data/homes";
 import { planForHome } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, bookViewing, getViewed } from "@/lib/data/savedHomes";
+import { isSaved, toggleSaved, getViewed } from "@/lib/data/savedHomes";
+import { requestViewing } from "@/lib/data/scheduling";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
 
@@ -32,7 +33,7 @@ export default function HomeCard({ home, onChange }) {
   };
   const book = (e) => {
     e.preventDefault();
-    bookViewing(home.id);
+    requestViewing(home.id);
     setViewing(true);
     setJustBooked(true);
     onChange && onChange();

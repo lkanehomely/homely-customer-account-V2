@@ -4,10 +4,14 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow, euro } from "@/components/ui/kit";
+import Modal from "@/components/Modal";
 import { C, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getHome, STATUS_LABEL } from "@/lib/data/homes";
 import { planForHome, allInMonthly, upfrontPayment } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, markViewed, bookViewing, getViewed } from "@/lib/data/savedHomes";
+import { isSaved, toggleSaved, markViewed, getViewed } from "@/lib/data/savedHomes";
+import { requestViewing } from "@/lib/data/scheduling";
+import { hasApplied, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
+import { documentsComplete, documentsProgress } from "@/lib/data/documents";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
 
@@ -17,6 +21,8 @@ export default function HomeDetailPage() {
   const [saved, setSaved] = useState(false);
   const [viewing, setViewing] = useState(false);
   const [justBooked, setJustBooked] = useState(false);
+  const [applied, setApplied] = useState(false);
+  const [gate, setGate] = useState(false); // "finish your documents" popup
 
   useEffect(() => {
     getHome(id).then((h) => {
@@ -25,6 +31,7 @@ export default function HomeDetailPage() {
       markViewed(h.id);
       setSaved(isSaved(h.id));
       setViewing(!!getViewed()[h.id]?.viewingBooked);
+      setApplied(hasApplied(h.id));
     });
   }, [id]);
 
@@ -38,7 +45,13 @@ export default function HomeDetailPage() {
   const allIn = allInMonthly(home.monthly);
 
   const heart = () => { const v = toggleSaved(home.id); setSaved(v); };
-  const book = () => { bookViewing(home.id); setViewing(true); setJustBooked(true); };
+  const book = async () => { await requestViewing(home.id); setViewing(true); setJustBooked(true); };
+  const apply = async () => {
+    // Gate: documents must be complete before applying (viewings are not gated).
+    if (!documentsComplete()) { setGate(true); return; }
+    await applyForHome(home.id);
+    setApplied(true);
+  };
 
   return (
     <div style={{ maxWidth: 920, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
@@ -87,18 +100,31 @@ export default function HomeDetailPage() {
             <Muted size={12} style={{ marginTop: 2, marginBottom: 14 }}>≈ {euro(allIn)}/mo all-in · {euro(upfront)} upfront (2.5%)</Muted>
 
             {canView ? (
-              viewing ? (
-                <Pill tone="ok">{justBooked ? "🎉 Viewing booked — we'll confirm" : "✓ Viewing booked"}</Pill>
-              ) : (
-                <Button variant="primary" full onClick={book}>Book a viewing</Button>
-              )
-            ) : (
-              <Button variant="primary" full>Join the waitlist</Button>
-            )}
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                {/* Apply — gated on documents complete */}
+                {applied ? (
+                  <div style={{ textAlign: "center", background: C.greenTint, borderRadius: RADIUS.md, padding: "10px 12px" }}>
+                    <Pill tone="ok">✓ Applied · {APPLICATION_STATUS_LABEL["under-review"]}</Pill>
+                    <Muted size={11.5} style={{ marginTop: 6 }}>Our team is reviewing you for this home.</Muted>
+                  </div>
+                ) : (
+                  <Button variant="primary" full onClick={apply}>Apply for this home</Button>
+                )}
 
-            <div style={{ marginTop: 10 }}>
-              <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>See your plan for this home →</Button>
-            </div>
+                {/* Book a viewing — never gated */}
+                {viewing ? (
+                  <div style={{ textAlign: "center" }}><Pill tone="ok">{justBooked ? "🎉 Viewing booked — we'll confirm" : "✓ Viewing booked"}</Pill></div>
+                ) : (
+                  <Button variant="ghost" full onClick={book}>Book a viewing</Button>
+                )}
+                <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>See your plan →</Button>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                <Button variant="primary" full>Join the waitlist</Button>
+                <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>See your plan →</Button>
+              </div>
+            )}
 
             <div style={{ marginTop: 14, paddingTop: 14, borderTop: `1px solid ${C.lineSoft}` }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -110,6 +136,22 @@ export default function HomeDetailPage() {
           </Card>
         </div>
       </div>
+
+      {/* Document-completeness gate */}
+      <Modal
+        open={gate}
+        onClose={() => setGate(false)}
+        icon="📄"
+        title="Finish your documents first"
+        actions={[
+          <Button key="go" variant="primary" href="/account/documents">Complete my documents</Button>,
+          <Button key="later" variant="ghost" onClick={() => setGate(false)}>Not now</Button>,
+        ]}
+      >
+        Before you can apply for a home, we need all your documents uploaded so we can
+        assess you properly. You've got <strong>{documentsProgress().done} of {documentsProgress().total}</strong> in
+        so far. You can still book a viewing in the meantime.
+      </Modal>
 
       <style>{`@media (max-width: 760px){ .hm-detail-grid{ grid-template-columns: 1fr !important; } }`}</style>
     </div>

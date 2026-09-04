@@ -11,7 +11,8 @@ import {
   STATUS_META,
   REQUIRED_ITEMS,
   REQUIRED_TOTAL,
-  getDocStatus,
+  readDocStatus,
+  writeDocStatus,
 } from "@/lib/data/documents";
 
 export default function DocumentsPage() {
@@ -21,7 +22,8 @@ export default function DocumentsPage() {
   const [submitted, setSubmitted] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
 
-  useEffect(() => { getDocStatus().then(setDocs); }, []);
+  useEffect(() => { setDocs(readDocStatus()); }, []);
+  useEffect(() => { if (docs) writeDocStatus(docs); }, [docs]);
   if (!docs) return null;
 
   const setStatus = (id, status) => setDocs((d) => ({ ...d, [id]: status }));
