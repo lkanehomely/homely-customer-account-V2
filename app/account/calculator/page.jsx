@@ -9,6 +9,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import {
   computePlan, inputsForHome, DEFAULTS,
   MORTGAGE_MULTIPLES, DEFAULT_INCOME, projectedMortgage, monthlyRentBudget, optionFromRent,
+  HOUSEHOLD_TYPES, DEFAULT_HOUSEHOLD,
 } from "@/lib/data/affordability";
 import { getHomes, getHome } from "@/lib/data/homes";
 
@@ -28,6 +29,7 @@ function CalculatorInner() {
   const [incomeToday, setIncomeToday] = useState(DEFAULT_INCOME.today);
   const [incomeEnd, setIncomeEnd] = useState(DEFAULT_INCOME.end);
   const [multiple, setMultiple] = useState(DEFAULT_INCOME.multiple);
+  const [household, setHousehold] = useState(DEFAULT_HOUSEHOLD);
 
   // Rent-to-own value calculator
   const [value, setValue] = useState(DEFAULTS.value);
@@ -52,7 +54,7 @@ function CalculatorInner() {
 
   // Derived
   const option = optionFromRent(rent); // prefilled: rent / 80 × 20
-  const rentBudget = useMemo(() => monthlyRentBudget(incomeToday), [incomeToday]);
+  const rentBudget = useMemo(() => monthlyRentBudget(incomeToday, household), [incomeToday, household]);
   const mortgage = projectedMortgage(incomeEnd, multiple);
   const mortgageToday = projectedMortgage(incomeToday, multiple);
   const overBudget = rent > rentBudget;
@@ -85,7 +87,20 @@ function CalculatorInner() {
           <div>
             <Slider label="Combined household income today" value={incomeToday} min={30000} max={200000} step={1000} onChange={setIncomeToday} format={euro} />
             <Slider label="Expected income by end of programme" value={incomeEnd} min={30000} max={200000} step={1000} onChange={setIncomeEnd} format={euro} />
-            <div style={{ marginTop: 12, marginBottom: 6, fontSize: 13, fontWeight: 600, color: C.body }}>Mortgage multiple</div>
+
+            <div style={{ marginTop: 12, marginBottom: 6, fontSize: 13, fontWeight: 600, color: C.body }}>Your household</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {HOUSEHOLD_TYPES.map((h) => (
+                <button key={h.id} type="button" onClick={() => setHousehold(h.id)}
+                  style={{ flex: "1 1 auto", padding: "8px 10px", borderRadius: RADIUS.md, cursor: "pointer", fontFamily: FONT, fontSize: 12, fontWeight: 600, whiteSpace: "nowrap",
+                    border: `1px solid ${household === h.id ? C.green : C.line}`, background: household === h.id ? C.green : "#fff", color: household === h.id ? "#fff" : C.body }}>
+                  {h.label}
+                </button>
+              ))}
+            </div>
+            <Muted size={11} style={{ marginTop: 6 }}>Used to work out your take-home pay (2025 tax, USC &amp; PRSI).</Muted>
+
+            <div style={{ marginTop: 14, marginBottom: 6, fontSize: 13, fontWeight: 600, color: C.body }}>Mortgage multiple</div>
             <div style={{ display: "flex", gap: 8 }}>
               {MORTGAGE_MULTIPLES.map((m) => (
                 <button key={m} type="button" onClick={() => setMultiple(m)}
@@ -149,7 +164,7 @@ function CalculatorInner() {
 
           {/* Derived option payment */}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", background: C.paper, border: `1px solid ${C.line}`, borderRadius: RADIUS.sm, padding: "9px 12px", margin: "10px 0 6px" }}>
-            <span style={{ fontSize: 12.5, color: C.body }}>Likely option payment <span style={{ color: C.muted }}>(rent ÷ 80 × 20)</span></span>
+            <span style={{ fontSize: 12.5, color: C.body }}>Indicative monthly option payment</span>
             <span style={{ fontSize: 13.5, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY }}>{euro(option)}/mo</span>
           </div>
 
@@ -222,7 +237,7 @@ function CalculatorInner() {
       </div>
 
       <Muted size={11} style={{ marginTop: 18 }}>
-        These figures are indicative and for illustration only — including the estimated take-home pay used for your rent budget. They are not a mortgage illustration, financial advice, or an offer. Your actual terms depend on the property, market rent, your income and your application.
+        These figures are indicative and for illustration only. Take-home pay uses 2025 Income Tax, USC and PRSI, and assumes standard credits and an even split of income between two earners where applicable — your actual net pay depends on your circumstances. Nothing here is a mortgage illustration, financial advice, or an offer.
       </Muted>
 
       <style>{`@media (max-width: 760px){ .hm-calc-grid{ grid-template-columns: 1fr !important; } }`}</style>
