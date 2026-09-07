@@ -124,8 +124,10 @@ export default function PreMoveInOverview({ journey, stage }) {
   );
 }
 
-// Expected-timeline card, tailored to the customer's choice.
+// Expected-timeline card, tailored to the customer's choice, with a per-step
+// 'i' that expands an explainer.
 function Timeline({ info, onChange }) {
+  const [open, setOpen] = useState({});
   return (
     <Card style={{ marginBottom: 18, background: C.coralSoft, borderColor: "#F3D2D5" }} pad={20}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
@@ -136,16 +138,33 @@ function Timeline({ info, onChange }) {
         <button type="button" onClick={onChange} style={{ background: "none", border: "none", color: C.coralInk, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT, whiteSpace: "nowrap" }}>Change</button>
       </div>
       <Muted size={13.5} style={{ color: "#8a6c6e", marginBottom: 14, lineHeight: 1.6 }}>{info.timelineBody}</Muted>
-      <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+      <div style={{ display: "flex", flexDirection: "column" }}>
         {info.steps.map((s, i) => {
           const last = i === info.steps.length - 1;
+          const isOpen = !!open[i];
           return (
-            <div key={i} style={{ display: "flex", gap: 12, paddingBottom: last ? 0 : 14, position: "relative" }}>
+            <div key={i} style={{ position: "relative", paddingBottom: last ? 0 : 14 }}>
               {!last && <span style={{ position: "absolute", left: 8, top: 20, bottom: 0, width: 2, background: "#EEC9CD" }} />}
-              <span style={{ width: 18, height: 18, borderRadius: 999, background: "#fff", border: `2px solid ${C.coral}`, flexShrink: 0, zIndex: 1, marginTop: 1 }} />
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flex: 1, gap: 10, flexWrap: "wrap" }}>
-                <span style={{ fontSize: 13.5, color: C.ink, fontWeight: 500 }}>{s.label}</span>
-                {s.note && <span style={{ fontSize: 12, color: C.coralInk, fontWeight: 600 }}>{s.note}</span>}
+              <div style={{ display: "flex", gap: 12 }}>
+                <span style={{ width: 18, height: 18, borderRadius: 999, background: "#fff", border: `2px solid ${C.coral}`, flexShrink: 0, zIndex: 1, marginTop: 1 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, color: C.ink, fontWeight: 500 }}>
+                      {s.label}
+                      {s.info && (
+                        <button type="button" onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
+                          aria-label={`More about "${s.label}"`} aria-expanded={isOpen}
+                          style={{ width: 17, height: 17, borderRadius: 999, border: `1px solid ${C.coral}`, background: isOpen ? C.coral : "transparent", color: isOpen ? "#fff" : C.coralInk, fontSize: 11, fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif", cursor: "pointer", display: "grid", placeItems: "center", lineHeight: 1, padding: 0 }}>i</button>
+                      )}
+                    </span>
+                    {s.note && <span style={{ fontSize: 12, color: C.coralInk, fontWeight: 600 }}>{s.note}</span>}
+                  </div>
+                  {isOpen && s.info && (
+                    <div style={{ marginTop: 8, background: "rgba(255,255,255,0.7)", border: "1px solid #F0C3C7", borderRadius: RADIUS.sm, padding: "10px 12px", fontSize: 12.5, color: "#7a5c5e", lineHeight: 1.55 }}>
+                      {s.info}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           );
