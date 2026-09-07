@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Confetti, Count } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { getProfile, fullName } from "@/lib/data/profile";
 import {
   SECTIONS,
   BUSINESS_SECTION,
@@ -22,7 +24,8 @@ export default function DocumentsPage() {
   const [submitted, setSubmitted] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
 
-  useEffect(() => { setDocs(readDocStatus()); }, []);
+  const [profile, setProfile] = useState(null);
+  useEffect(() => { setDocs(readDocStatus()); setProfile(getProfile()); }, []);
   useEffect(() => { if (docs) writeDocStatus(docs); }, [docs]);
   if (!docs) return null;
 
@@ -86,6 +89,26 @@ export default function DocumentsPage() {
         </div>
       </div>
 
+      {/* Applicant details — shared with the account profile */}
+      {profile && (
+        <Card style={{ marginBottom: 22 }}>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
+            <div>
+              <H size={16}>Your details</H>
+              <Muted size={12.5} style={{ marginTop: 2 }}>Used on your application — kept in sync with your account.</Muted>
+            </div>
+            <Link href="/account/account" style={{ color: C.green, fontSize: 12.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Edit in account →</Link>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px 20px" }}>
+            <Detail label="Name" value={fullName(profile)} />
+            <Detail label="Email" value={profile.email} />
+            <Detail label="Phone" value={profile.phone} />
+            <Detail label="Address" value={`${profile.addressLine1}, ${profile.addressCity}, ${profile.addressCounty} ${profile.eircode}`} />
+            {profile.coApplicant?.name && <Detail label="Co-applicant" value={profile.coApplicant.name} />}
+          </div>
+        </Card>
+      )}
+
       {sections.map((sec) => (
         <div key={sec.id} style={{ marginBottom: 22 }}>
           <div style={{ marginBottom: 10 }}>
@@ -140,6 +163,15 @@ export default function DocumentsPage() {
           )}
         </div>
       </Card>
+    </div>
+  );
+}
+
+function Detail({ label, value }) {
+  return (
+    <div>
+      <div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 13.5, color: C.ink }}>{value}</div>
     </div>
   );
 }
