@@ -143,6 +143,19 @@ messages → payments/plan.**
 5. Reuse the site's real homes + blog; move `public/homes/*` only if still needed.
 6. Swap each seam in §4 for the real source, keeping signatures.
 
+## 5b. Admin / back-office (mock)
+
+`/admin` is a **mock staff view** that drives the same records the account reads:
+a customer list, and a per-customer page to **set the journey stage** (with
+enforced preconditions — e.g. can't set *moved-in* without an assigned property +
+move-in date), **assign a property**, set the **plan**, and **review documents**.
+One customer ("Jane", flagged *live*) is wired to the demo account, so changing
+her stage in `/admin` changes what the customer account shows. On wire-up this
+becomes the real custom admin: **role-gated**, reading/writing the DB (§4), with
+an audit trail. Data seam: `lib/data/admin.js`; stage rules: `lib/data/lifecycle.js`.
+
+> The mock `/admin` is NOT auth-gated — add staff-role auth before it's real.
+
 ## 6. Demo limitations to remember
 
 No real auth; data is per-device `localStorage`; document uploads and the

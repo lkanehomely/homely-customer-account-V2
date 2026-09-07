@@ -1,0 +1,194 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import Link from "next/link";
+import { Pill } from "@/components/ui/kit";
+import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
+import { getCustomer, setCustomerStage, patch, customerCtx, STAGE_TONE } from "@/lib/data/admin";
+import { getHomes } from "@/lib/data/homes";
+import { REQUIRED_ITEMS } from "@/lib/data/documents";
+
+export default function AdminCustomer() {
+  const { id } = useParams();
+  const [c, setC] = useState(null);
+  const [homes, setHomes] = useState([]);
+  const [log, setLog] = useState([]);
+
+  const refresh = () => setC(getCustomer(id));
+  useEffect(() => { refresh(); getHomes().then(setHomes); }, [id]);
+  if (!c) return null;
+
+  const ctx = customerCtx(c);
+  const idx = stageIndex(c.stage);
+  const addLog = (text) => setLog((l) => [{ text, at: new Date() }, ...l]);
+
+  const trySetStage = (target) => {
+    if (target === c.stage) return;
+    const req = checkRequirements(target, ctx);
+    if (!req.ok) return; // button is disabled; guarded anyway
+    setCustomerStage(id, target);
+    addLog(`Stage set to "${stageMeta(target).label}"`);
+    refresh();
+  };
+  const assignProperty = (label) => { patch(id, { assignedProperty: label || null }); addLog(label ? `Assigned property: ${label}` : "Property unassigned"); refresh(); };
+  const setMoveIn = (date) => { patch(id, { moveInDate: date || null }); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
+  const setPlan = (field, value) => { patch(id, { plan: { [field]: value } }); refresh(); };
+  const acceptNextDoc = () => { if (c.docs.done < c.docs.total) { patch(id, { docs: { done: c.docs.done + 1, total: c.docs.total } }); addLog("Accepted a document"); refresh(); } };
+
+  const input = { width: "100%", padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13.5, background: "#fff", color: C.ink };
+
+  return (
+    <div>
+      <Link href="/admin" style={{ fontSize: 13, color: C.muted, textDecoration: "none" }}>← All customers</Link>
+
+      {/* Header */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, margin: "12px 0 20px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+          <div style={{ width: 48, height: 48, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
+          <div>
+            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, color: C.navy }}>{c.name}</div>
+            <div style={{ fontSize: 13, color: C.muted }}>{c.email} · {c.phone}</div>
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Pill tone={STAGE_TONE[c.stage]}>{stageMeta(c.stage).label}</Pill>
+          {c.live && <Link href="/account" style={{ fontSize: 12.5, fontWeight: 600, color: C.green, textDecoration: "none" }}>Open their account →</Link>}
+        </div>
+      </div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr", gap: 18, alignItems: "start" }} className="hm-admin-grid">
+        {/* Left column */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {/* Manage stage */}
+          <Panel title="Journey stage" hint={c.live ? "Drives this customer's live account" : undefined}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {STAGES.map((s, i) => {
+                const active = s.id === c.stage;
+                const req = checkRequirements(s.id, ctx);
+                const blocked = !req.ok && !active;
+                return (
+                  <button key={s.id} type="button" disabled={blocked} onClick={() => trySetStage(s.id)}
+                    style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "11px 13px", borderRadius: RADIUS.md, cursor: blocked ? "not-allowed" : "pointer", fontFamily: FONT,
+                      border: `1px solid ${active ? C.green : "#E6E7E8"}`, background: active ? C.greenTint : "#fff", opacity: blocked ? 0.55 : 1 }}>
+                    <span style={{ width: 22, height: 22, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", background: i < idx ? C.green : active ? C.green : "#fff", border: `2px solid ${i <= idx ? C.green : "#D7D8D9"}` }}>
+                      {i < idx ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg> : active ? <span style={{ width: 7, height: 7, borderRadius: 999, background: "#fff" }} /> : <span style={{ fontSize: 10.5, color: C.muted, fontWeight: 700 }}>{i + 1}</span>}
+                    </span>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: C.navy }}>{s.label}</div>
+                      {blocked && <div style={{ fontSize: 11.5, color: C.danger }}>Needs {req.missing.map((k) => REQUIREMENT_LABEL[k]).join(", ")}</div>}
+                    </div>
+                    {active && <Pill tone="ok">Current</Pill>}
+                  </button>
+                );
+              })}
+            </div>
+          </Panel>
+
+          {/* Property + plan */}
+          <Panel title="Property & plan">
+            <Field label="Assigned property">
+              <select value={c.assignedProperty || ""} onChange={(e) => assignProperty(e.target.value)} style={input}>
+                <option value="">— none —</option>
+                {c.assignedProperty && !homes.some((h) => `${h.name}, ${h.town.split(",")[0]}` === c.assignedProperty) && <option value={c.assignedProperty}>{c.assignedProperty}</option>}
+                {homes.map((h) => { const label = `${h.name}, ${h.town.split(",")[0]}`; return <option key={h.id} value={label}>{label} ({h.status})</option>; })}
+              </select>
+            </Field>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <Field label="Move-in date"><input type="date" value={c.moveInDate || ""} onChange={(e) => setMoveIn(e.target.value)} style={input} /></Field>
+              <Field label="Monthly rent (€)"><input type="number" value={c.plan?.rent || ""} onChange={(e) => setPlan("rent", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Term (months)"><input type="number" value={c.plan?.termMonths || ""} onChange={(e) => setPlan("termMonths", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Estimated value (€)"><input type="number" value={c.plan?.estValue || ""} onChange={(e) => setPlan("estValue", Number(e.target.value))} style={input} placeholder="—" /></Field>
+            </div>
+          </Panel>
+
+          {/* Documents review */}
+          <Panel title="Documents" hint={`${c.docs.done} of ${c.docs.total} accepted`}>
+            <div style={{ height: 8, background: "#EDEEEF", borderRadius: 999, overflow: "hidden", marginBottom: 12 }}>
+              <div style={{ height: "100%", width: `${(c.docs.done / c.docs.total) * 100}%`, background: C.green }} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column" }}>
+              {REQUIRED_ITEMS.slice(0, 8).map((item, i) => {
+                const accepted = i < c.docs.done;
+                return (
+                  <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: i < 7 ? "1px solid #F1F2F3" : "none" }}>
+                    <span style={{ fontSize: 13, color: C.ink }}>{item.name}</span>
+                    {accepted ? <Pill tone="ok">Accepted</Pill> : <Pill tone="muted">Awaiting</Pill>}
+                  </div>
+                );
+              })}
+            </div>
+            {c.docs.done < c.docs.total && !c.live && (
+              <button type="button" onClick={acceptNextDoc} style={{ marginTop: 12, background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.pill, padding: "8px 14px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>Accept next document</button>
+            )}
+            {c.live && <div style={{ marginTop: 10, fontSize: 11.5, color: C.muted }}>Reviewed against the customer's real uploads.</div>}
+          </Panel>
+        </div>
+
+        {/* Right column */}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Panel title="Summary">
+            <Row k="Applied for" v={c.appliedProperty || "—"} />
+            <Row k="Household income" v={`€${(c.income || 0).toLocaleString("en-IE")}`} />
+            <Row k="Move-in date" v={c.moveInDate ? new Date(c.moveInDate).toLocaleDateString("en-IE") : "—"} />
+            <Row k="Last active" v={new Date(c.lastActive).toLocaleDateString("en-IE")} last />
+          </Panel>
+
+          <Panel title="Quick actions">
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <ActionBtn onClick={() => addLog("Message sent to customer")}>Message customer</ActionBtn>
+              <ActionBtn onClick={() => addLog("Reminder sent: upload documents")}>Send document reminder</ActionBtn>
+              <ActionBtn onClick={() => addLog("Viewing invite sent")}>Invite to a viewing</ActionBtn>
+            </div>
+          </Panel>
+
+          <Panel title="Activity">
+            {log.length === 0 ? <div style={{ fontSize: 12.5, color: C.muted }}>No changes yet this session.</div> : (
+              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                {log.map((e, i) => (
+                  <div key={i} style={{ fontSize: 12.5, color: C.body }}>
+                    <span style={{ color: C.muted }}>{e.at.toLocaleTimeString("en-IE", { hour: "2-digit", minute: "2-digit" })}</span> · {e.text}
+                  </div>
+                ))}
+              </div>
+            )}
+          </Panel>
+        </div>
+      </div>
+
+      <style>{`@media (max-width: 820px){ .hm-admin-grid{ grid-template-columns: 1fr !important; } }`}</style>
+    </div>
+  );
+}
+
+function Panel({ title, hint, children }) {
+  return (
+    <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: 18 }}>
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14 }}>
+        <span style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 600, color: C.navy }}>{title}</span>
+        {hint && <span style={{ fontSize: 12, color: C.muted }}>{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+function Field({ label, children }) {
+  return (
+    <label style={{ display: "block", marginBottom: 12 }}>
+      <span style={{ fontSize: 12, fontWeight: 600, color: C.body, display: "block", marginBottom: 5 }}>{label}</span>
+      {children}
+    </label>
+  );
+}
+function Row({ k, v, last }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0", borderBottom: last ? "none" : "1px solid #F1F2F3" }}>
+      <span style={{ fontSize: 13, color: C.muted }}>{k}</span>
+      <span style={{ fontSize: 13, color: C.ink, fontWeight: 500 }}>{v}</span>
+    </div>
+  );
+}
+function ActionBtn({ children, onClick }) {
+  return <button type="button" onClick={onClick} style={{ width: "100%", textAlign: "left", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.md, padding: "10px 12px", fontSize: 13, cursor: "pointer", fontFamily: FONT, color: C.ink }}>{children}</button>;
+}
