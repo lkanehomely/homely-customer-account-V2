@@ -5,10 +5,23 @@ import { Card, Pill, H, Muted, Eyebrow, Stat, Figure, SectionTitle, euro } from 
 import { Count } from "@/components/fx";
 import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { getFinancials } from "@/lib/data/payments";
+import { getStage, capabilities, stageMeta } from "@/lib/data/lifecycle";
+import { LockedScreen } from "@/components/LockedScreen";
 
 export default function PaymentsPage() {
   const [fin, setFin] = useState(null);
-  useEffect(() => { getFinancials().then(setFin); }, []);
+  const [stage, setStage] = useState(null);
+  useEffect(() => { getFinancials().then(setFin); setStage(getStage()); }, []);
+  if (!stage) return null;
+  if (!capabilities(stage).payments) {
+    return (
+      <LockedScreen
+        eyebrow="Payments"
+        title="Your payments will appear here once you've moved in"
+        body="As soon as you're in your home, this is where you'll track every monthly payment, the option payments you've built up, your discounts, and your home's estimated value."
+      />
+    );
+  }
   if (!fin) return null;
   const { summary, activity, schedule } = fin;
   const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });

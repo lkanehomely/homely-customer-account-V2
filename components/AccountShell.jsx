@@ -8,6 +8,7 @@ import { C, FONT, RADIUS } from "@/lib/theme";
 import { isSignedIn, getCurrentUser, signOut } from "@/lib/data/auth";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { getUnread } from "@/lib/data/messages";
+import { STAGES, getStage, setStage, capabilities, stageMeta } from "@/lib/data/lifecycle";
 
 // `mobile` items appear in the bottom bar; the rest live in the "More" sheet.
 const NAV = [
@@ -23,6 +24,11 @@ const NAV = [
   { href: "/account/account", label: "Account", short: "Account", icon: "user" },
 ];
 
+// Payments (and, on their pages, the full ownership journey) unlock at move-in.
+function isLocked(href, caps) {
+  return href === "/account/payments" && !caps.payments;
+}
+
 function Icon({ name, color, size = 18 }) {
   const common = { width: size, height: size, fill: "none", stroke: color, strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round" };
   switch (name) {
@@ -37,6 +43,7 @@ function Icon({ name, color, size = 18 }) {
     case "news": return (<svg {...common} viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7"/></svg>);
     case "user": return (<svg {...common} viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>);
     case "more": return (<svg {...common} viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>);
+    case "lock": return (<svg {...common} viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>);
     case "bell": return (<svg {...common} viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>);
     default: return null;
   }
@@ -49,22 +56,28 @@ export default function AccountShell({ children }) {
   const [user, setUser] = useState(null);
   const [unread, setUnread] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [stage, setStageValue] = useState("moved-in");
 
   useEffect(() => {
     if (!isSignedIn()) { router.replace("/login"); return; }
     seedIfEmpty();
     setUser(getCurrentUser());
     setUnread(getUnread());
+    setStageValue(getStage());
     setReady(true);
   }, [router]);
 
   // The layout persists across client-side nav, so refresh profile-derived bits
-  // (name, unread) whenever the route changes, and close the mobile sheet.
+  // (name, unread, stage) whenever the route changes, and close the mobile sheet.
   useEffect(() => {
     setUser(getCurrentUser());
     setUnread(getUnread());
+    setStageValue(getStage());
     setMoreOpen(false);
   }, [pathname]);
+
+  const caps = capabilities(stage);
+  const changeStage = (id) => { setStage(id); window.location.reload(); };
 
   if (!ready) {
     return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: C.muted, fontFamily: FONT, background: C.paper }}>Loading your account…</div>;
@@ -84,14 +97,17 @@ export default function AccountShell({ children }) {
         <nav style={{ padding: "0 12px", display: "flex", flexDirection: "column", gap: 2 }} aria-label="Account">
           {NAV.map((item) => {
             const active = isActive(item.href);
+            const locked = isLocked(item.href, caps);
             const col = active ? "#fff" : C.sage;
             return (
               <Link key={item.href} href={item.href}
                 style={{ display: "flex", alignItems: "center", gap: 11, padding: "10px 12px", borderRadius: RADIUS.md, textDecoration: "none",
-                  background: active ? "rgba(255,255,255,0.10)" : "transparent", color: col, fontWeight: active ? 600 : 500, fontSize: 13.8 }}>
+                  background: active ? "rgba(255,255,255,0.10)" : "transparent", color: col, fontWeight: active ? 600 : 500, fontSize: 13.8, opacity: locked ? 0.6 : 1 }}>
                 <Icon name={item.icon} color={active ? C.coral : C.sage} />
                 <span style={{ flex: 1 }}>{item.label}</span>
-                {item.unread && unread > 0 ? (
+                {locked ? (
+                  <Icon name="lock" color={C.sage} size={14} />
+                ) : item.unread && unread > 0 ? (
                   <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 10.5, fontWeight: 700, padding: "1px 7px" }}>{unread}</span>
                 ) : null}
               </Link>
@@ -117,6 +133,24 @@ export default function AccountShell({ children }) {
             </div>
           </div>
         </header>
+
+        {/* DEMO stage switcher — stands in for the admin setting the customer's
+            stage. Remove on wire-up (the stage comes from the real record). */}
+        <div className="hm-stagebar">
+          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: C.logoPink, textTransform: "uppercase", flexShrink: 0 }}>Demo · stage</span>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {STAGES.map((s) => {
+              const on = s.id === stage;
+              return (
+                <button key={s.id} type="button" onClick={() => changeStage(s.id)}
+                  style={{ border: `1px solid ${on ? C.logoPink : "rgba(255,255,255,0.22)"}`, background: on ? C.logoPink : "transparent",
+                    color: on ? "#5b2a2f" : "#CFE0D5", borderRadius: 999, padding: "3px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
+                  {s.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         {/* The content panel — curves in at the top-left, own scroll */}
         <main className="hm-panel">{children}</main>
@@ -167,6 +201,10 @@ export default function AccountShell({ children }) {
           height: 100vh; display: flex; flex-direction: column; overflow-y: auto;
         }
         .hm-main { height: 100vh; }
+        .hm-stagebar {
+          flex-shrink: 0; display: flex; align-items: center; gap: 12;
+          padding: 0 26px 10px; flex-wrap: wrap;
+        }
         .hm-panel {
           flex: 1; min-height: 0; overflow-y: auto;
           background: ${C.paper};

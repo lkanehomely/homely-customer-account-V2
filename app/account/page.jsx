@@ -4,11 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
 import Achievements from "@/components/Achievements";
+import PreMoveInOverview from "@/components/PreMoveInOverview";
 import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
 import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
 import { getFinancials } from "@/lib/data/payments";
 import { getProgress } from "@/lib/data/progress";
+import { getStage, capabilities } from "@/lib/data/lifecycle";
 
 // A hopeful, second-person line about how far along you are.
 function hopeLine(pct) {
@@ -21,18 +23,31 @@ function hopeLine(pct) {
 
 export default function OverviewPage() {
   const [j, setJ] = useState(null);
+  const [stage, setStage] = useState(null);
   const [fin, setFin] = useState(null);
   const [prog, setProg] = useState(null);
 
   useEffect(() => {
     (async () => {
-      setJ(await getJourney());
-      setFin(await getFinancials());
-      setProg(getProgress());
+      const jj = await getJourney();
+      const st = getStage();
+      setJ(jj);
+      setStage(st);
+      if (capabilities(st).fullJourney) {
+        setFin(await getFinancials());
+        setProg(getProgress());
+      }
     })();
   }, []);
 
-  if (!j || !fin || !prog) return null;
+  if (!j || !stage) return null;
+
+  // Pre-move-in customers get the onboarding / application overview.
+  if (!capabilities(stage).fullJourney) {
+    return <PreMoveInOverview journey={j} stage={stage} />;
+  }
+
+  if (!fin || !prog) return null;
   const { summary, activity, nextStep, mortgageReady } = fin;
   const mrDone = mortgageReady.filter((m) => m.state === "done").length;
   const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
