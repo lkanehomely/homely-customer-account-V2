@@ -6,18 +6,21 @@ import Link from "next/link";
 import { Pill } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
-import { getCustomer, setCustomerStage, patch, customerCtx, STAGE_TONE } from "@/lib/data/admin";
+import { getCustomer, setCustomerStage, patch, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/data/admin";
 import { getHomes } from "@/lib/data/homes";
 import { REQUIRED_ITEMS } from "@/lib/data/documents";
+import { HOME_PREFERENCES } from "@/lib/data/profile";
 
 export default function AdminCustomer() {
   const { id } = useParams();
   const [c, setC] = useState(null);
   const [homes, setHomes] = useState([]);
   const [log, setLog] = useState([]);
+  const [messages, setMessages] = useState([]);
+  const [reply, setReply] = useState("");
 
   const refresh = () => setC(getCustomer(id));
-  useEffect(() => { refresh(); getHomes().then(setHomes); }, [id]);
+  useEffect(() => { refresh(); getHomes().then(setHomes); setMessages(getCustomerMessages(id)); }, [id]);
   if (!c) return null;
 
   const ctx = customerCtx(c);
@@ -36,6 +39,7 @@ export default function AdminCustomer() {
   const setMoveIn = (date) => { patch(id, { moveInDate: date || null }); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
   const setPlan = (field, value) => { patch(id, { plan: { [field]: value } }); refresh(); };
   const acceptNextDoc = () => { if (c.docs.done < c.docs.total) { patch(id, { docs: { done: c.docs.done + 1, total: c.docs.total } }); addLog("Accepted a document"); refresh(); } };
+  const sendReply = () => { const t = reply.trim(); if (!t) return; setMessages(sendAdminMessage(id, t)); setReply(""); addLog("Replied to customer"); };
 
   const input = { width: "100%", padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13.5, background: "#fff", color: C.ink };
 
@@ -124,11 +128,35 @@ export default function AdminCustomer() {
             )}
             {c.live && <div style={{ marginTop: 10, fontSize: 11.5, color: C.muted }}>Reviewed against the customer's real uploads.</div>}
           </Panel>
+
+          {/* Messages */}
+          <Panel title="Messages" hint={c.live ? "Shown in the customer's account" : undefined}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto", marginBottom: 12 }}>
+              {messages.length === 0 && <div style={{ fontSize: 12.5, color: C.muted }}>No messages yet.</div>}
+              {messages.map((m, i) => {
+                const staff = m.from === "advisor";
+                return (
+                  <div key={i} style={{ display: "flex", justifyContent: staff ? "flex-end" : "flex-start" }}>
+                    <div style={{ maxWidth: "80%", background: staff ? C.green : "#F1F2F3", color: staff ? "#fff" : C.ink, borderRadius: 12, padding: "8px 12px", fontSize: 13, lineHeight: 1.45 }}>
+                      {m.text}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <input value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendReply(); }}
+                aria-label="Reply to customer" placeholder="Reply as advisor…"
+                style={{ flex: 1, padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13, background: "#fff" }} />
+              <button type="button" onClick={sendReply} disabled={!reply.trim()} style={{ background: reply.trim() ? C.green : "#DDDEDF", color: "#fff", border: "none", borderRadius: RADIUS.md, padding: "9px 16px", fontSize: 13, fontWeight: 600, cursor: reply.trim() ? "pointer" : "not-allowed", fontFamily: FONT }}>Send</button>
+            </div>
+          </Panel>
         </div>
 
         {/* Right column */}
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Panel title="Summary">
+            <Row k="Home search" v={c.homePreference ? HOME_PREFERENCES[c.homePreference].label : "Not chosen yet"} />
             <Row k="Applied for" v={c.appliedProperty || "—"} />
             <Row k="Household income" v={`€${(c.income || 0).toLocaleString("en-IE")}`} />
             <Row k="Move-in date" v={c.moveInDate ? new Date(c.moveInDate).toLocaleDateString("en-IE") : "—"} />
