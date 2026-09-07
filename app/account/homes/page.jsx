@@ -54,7 +54,7 @@ export default function HomesPage() {
             <button key={b} type="button" onClick={() => setBeds(b)} style={chip(beds === b)}>{b}</button>
           ))}
         </div>
-        <Select value={avail} onChange={setAvail} options={["All", "Available", "Coming soon"]} />
+        <Select value={avail} onChange={setAvail} options={["All", "Available", "Coming soon"]} label="Availability" />
       </div>
 
       <Muted size={13} style={{ marginBottom: 14 }}>Showing {filtered.length} home{filtered.length === 1 ? "" : "s"}</Muted>
@@ -82,9 +82,9 @@ function chip(active) {
   };
 }
 
-function Select({ value, onChange, options }) {
+function Select({ value, onChange, options, label }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)}
+    <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={label}
       style={{ appearance: "none", WebkitAppearance: "none", padding: "8px 30px 8px 12px", borderRadius: RADIUS.md, border: `1px solid ${C.line}`, background: `#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2386897F' stroke-width='2.5' stroke-linecap='round'><path d='M6 9l6 6 6-6'/></svg>") no-repeat right 10px center`, fontFamily: FONT, fontSize: 13, color: C.ink, cursor: "pointer" }}>
       {options.map((o) => <option key={o} value={o}>{o}</option>)}
     </select>

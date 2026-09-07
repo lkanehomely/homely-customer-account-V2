@@ -155,7 +155,7 @@ function CalculatorInner() {
               <span style={{ fontSize: 13, fontWeight: 600, color: C.body }}>Monthly rent</span>
               <span style={{ fontSize: 14, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY }}>{euro(rent)}/mo</span>
             </div>
-            <input type="range" min={800} max={4000} step={50} value={rent} onChange={(e) => setRent(parseFloat(e.target.value))} style={{ width: "100%", accentColor: C.green }} />
+            <input type="range" aria-label="Monthly rent" min={800} max={4000} step={50} value={rent} onChange={(e) => setRent(parseFloat(e.target.value))} style={{ width: "100%", accentColor: C.green }} />
           </div>
 
           {/* Costs block */}
@@ -251,11 +251,11 @@ function CalculatorInner() {
 function Slider({ label, value, min, max, step, onChange, format }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 6 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: C.body }}>{label}</span>
-        <span style={{ fontSize: 14, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY }}>{format(value)}</span>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, marginBottom: 6 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: C.body, flex: 1, minWidth: 0 }}>{label}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: C.navy, fontFamily: FONT_DISPLAY, whiteSpace: "nowrap", flexShrink: 0 }}>{format(value)}</span>
       </div>
-      <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} style={{ width: "100%", accentColor: C.green }} />
+      <input type="range" aria-label={label} min={min} max={max} step={step} value={value} onChange={(e) => onChange(parseFloat(e.target.value))} style={{ width: "100%", accentColor: C.green }} />
     </div>
   );
 }

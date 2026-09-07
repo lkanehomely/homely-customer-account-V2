@@ -80,7 +80,7 @@ export default function JourneyPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, flexWrap: "wrap" }}>
               <Pill tone="coral">{prog.paymentsToGo} payments to owning</Pill>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 12.5, color: C.body }}>
-                <Flame size={15} /> 18-month streak
+                <Flame size={15} /> {j.payments}-month streak
               </span>
             </div>
             <Muted size={12.5} style={{ marginTop: 10 }}>Year {j.yearOfTerm} of {TERM_MONTHS / 12} · option to buy from {j.optionToBuy}</Muted>

@@ -8,9 +8,9 @@ import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getHome, STATUS_LABEL } from "@/lib/data/homes";
 import { planForHome, allInMonthly } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, markViewed, getViewed } from "@/lib/data/savedHomes";
+import { isSaved, toggleSaved, markViewed, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
 import { requestViewing } from "@/lib/data/scheduling";
-import { hasApplied, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
+import { hasApplied, getApplications, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
 import { documentsComplete, documentsProgress } from "@/lib/data/documents";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
@@ -24,6 +24,7 @@ export default function HomeDetailPage() {
   const [justBooked, setJustBooked] = useState(false);
   const [applied, setApplied] = useState(false);
   const [gate, setGate] = useState(false);
+  const [waitlisted, setWaitlisted] = useState(false);
 
   useEffect(() => {
     getHome(id).then((h) => {
@@ -33,6 +34,7 @@ export default function HomeDetailPage() {
       setSaved(isSaved(h.id));
       setViewing(!!getViewed()[h.id]?.viewingBooked);
       setApplied(hasApplied(h.id));
+      setWaitlisted(isWaitlisted(h.id));
     });
   }, [id]);
 
@@ -88,7 +90,7 @@ export default function HomeDetailPage() {
             <H size={28}>{home.name}</H>
             <Muted size={14.5} style={{ marginTop: 4 }}>{home.town}</Muted>
             <div style={{ display: "flex", gap: 16, marginTop: 12, fontSize: 14, color: C.body, flexWrap: "wrap" }}>
-              <span><strong>{home.beds.replace(/bed/, "bedroom")}</strong></span>
+              <span><strong>{home.beds.replace(/\bbed\b/, "bedrooms")}</strong></span>
               <span><strong>{home.baths}</strong> bathroom{home.baths > 1 ? "s" : ""}</span>
               <span><strong>{home.sizeSqm}</strong> m²</span>
               <span>BER <strong>{home.ber}</strong></span>
@@ -156,14 +158,25 @@ export default function HomeDetailPage() {
               {canView ? (
                 applied ? (
                   <div style={{ textAlign: "center", background: C.greenTint, borderRadius: RADIUS.md, padding: "10px 12px" }}>
-                    <Pill tone="ok">✓ Applied · {APPLICATION_STATUS_LABEL["under-review"]}</Pill>
+                    <Pill tone="ok">✓ Applied · {APPLICATION_STATUS_LABEL[getApplications().find((a) => a.homeId === home.id)?.status] || APPLICATION_STATUS_LABEL["under-review"]}</Pill>
                     <Muted size={11.5} style={{ marginTop: 6 }}>Our team is reviewing you for this home.</Muted>
                   </div>
                 ) : (
                   <Button variant="primary" full onClick={apply}>Apply for this home</Button>
                 )
+              ) : home.status === "coming-soon" ? (
+                waitlisted ? (
+                  <div style={{ textAlign: "center", background: C.greenTint, borderRadius: RADIUS.md, padding: "10px 12px" }}>
+                    <Pill tone="ok">✓ You're on the waitlist</Pill>
+                    <Muted size={11.5} style={{ marginTop: 6 }}>We'll let you know the moment it's available{home.availableFrom ? ` (${home.availableFrom})` : ""}.</Muted>
+                  </div>
+                ) : (
+                  <Button variant="primary" full onClick={() => { joinWaitlist(home.id); setWaitlisted(true); }}>Join the waitlist</Button>
+                )
               ) : (
-                <Button variant="primary" full>Join the waitlist</Button>
+                <div style={{ textAlign: "center", background: C.paper, border: `1px solid ${C.line}`, borderRadius: RADIUS.md, padding: "10px 12px" }}>
+                  <Muted size={12.5}>This home is {home.status === "sold" ? "now sold" : "no longer available"}.</Muted>
+                </div>
               )}
               <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>Estimate my plan</Button>
               {canView && (

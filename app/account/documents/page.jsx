@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Confetti, Count } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
@@ -20,7 +20,7 @@ import {
 export default function DocumentsPage() {
   const [docs, setDocs] = useState(null);
   const [employment, setEmployment] = useState(null);
-  const [consents, setConsents] = useState([false, false, false]);
+  const [consents, setConsents] = useState(() => CONSENTS.map(() => false));
   const [submitted, setSubmitted] = useState(false);
   const [celebrate, setCelebrate] = useState(0);
 
@@ -42,7 +42,6 @@ export default function DocumentsPage() {
   };
 
   // Counts are based on genuinely-required items only (conditional docs excluded).
-  const requiredIds = new Set(REQUIRED_ITEMS.map((i) => i.id));
   const accepted = REQUIRED_ITEMS.filter((i) => docs[i.id] === "accepted").length;
   const outstanding = REQUIRED_ITEMS.filter((i) => docs[i.id] === "needed" || docs[i.id] === "rejected").length;
   const pct = Math.round((accepted / REQUIRED_TOTAL) * 100);

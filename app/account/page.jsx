@@ -107,8 +107,8 @@ export default function OverviewPage() {
         <Card pad={20}>
           <SectionTitle action="All payments →" href="/account/payments">Recent activity</SectionTitle>
           <div>
-            {activity.slice(0, 6).map((a, i) => (
-              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: i < 5 ? `1px solid ${C.lineSoft}` : "none" }}>
+            {activity.slice(0, 6).map((a, i, arr) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.lineSoft}` : "none" }}>
                 <span style={{ width: 78, flexShrink: 0, fontSize: 12, color: C.muted }}>{fmt(a.date)}</span>
                 <span style={{ flex: 1, fontSize: 13.5, color: C.ink }}>{a.label}</span>
                 <span style={{ fontSize: 13, color: C.body, width: 56, textAlign: "right" }}>{a.amount ? euro(a.amount) : "—"}</span>

@@ -6,7 +6,7 @@ import { Pill, euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { STATUS_LABEL } from "@/lib/data/homes";
 import { planForHome } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, getViewed } from "@/lib/data/savedHomes";
+import { isSaved, toggleSaved, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
 import { requestViewing } from "@/lib/data/scheduling";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
@@ -19,6 +19,7 @@ export default function HomeCard({ home, onChange }) {
   const [pop, setPop] = useState(0);
   const [viewing, setViewing] = useState(!!getViewed()[home.id]?.viewingBooked);
   const [justBooked, setJustBooked] = useState(false);
+  const [waitlisted, setWaitlisted] = useState(isWaitlisted(home.id));
 
   const canView = home.status === "available" || home.status === "reserved";
   const plan = planForHome(home);
@@ -87,8 +88,10 @@ export default function HomeCard({ home, onChange }) {
             ) : (
               <button type="button" onClick={book} style={btn(true)}>Book a viewing</button>
             )
+          ) : waitlisted ? (
+            <Pill tone="ok">✓ On the waitlist</Pill>
           ) : (
-            <button type="button" onClick={(e) => e.preventDefault()} style={btn(false)}>Join waitlist</button>
+            <button type="button" onClick={(e) => { e.preventDefault(); joinWaitlist(home.id); setWaitlisted(true); onChange && onChange(); }} style={btn(true)}>Join waitlist</button>
           )}
           <Link href={`/account/homes/${home.id}`} style={{ ...btn(false), textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>View home</Link>
         </div>

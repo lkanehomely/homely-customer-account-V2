@@ -31,6 +31,11 @@ a {
   outline-offset: 2px;
 }
 
+/* Account two-up field rows collapse on small screens. */
+@media (max-width: 560px) {
+  .hm-field-row { grid-template-columns: 1fr !important; }
+}
+
 /* Small-caps section labels used throughout (coral, letterspaced). */
 .hm-eyebrow {
   font-size: 11px;
@@ -70,6 +75,11 @@ a {
 @keyframes hm-flame {
   0%, 100% { transform: scale(1) rotate(-4deg); }
   50% { transform: scale(1.14) rotate(4deg); }
+}
+
+@keyframes hm-typing {
+  0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -182,9 +182,7 @@ function Section({ title, note, children, onSave, saved }) {
 }
 
 function Row({ children }) {
-  return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="hm-field-row">{children}
-    <style>{`@media (max-width: 560px){ .hm-field-row{ grid-template-columns: 1fr !important; } }`}</style>
-  </div>;
+  return <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="hm-field-row">{children}</div>;
 }
 
 function Field({ label, value, onChange, type = "text", placeholder, hint }) {
@@ -210,7 +208,7 @@ function Toggle({ label, sub, checked, onChange, inline }) {
         <span style={{ fontSize: 13.5, color: C.ink }}>{label}</span>
         {sub && <span style={{ display: "block", fontSize: 11.5, color: C.muted }}>{sub}</span>}
       </span>
-      <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)}
+      <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
         style={{ width: 40, height: 23, borderRadius: 999, border: "none", cursor: "pointer", background: checked ? C.green : C.line, position: "relative", transition: "background .15s ease", flexShrink: 0 }}>
         <span style={{ position: "absolute", top: 2.5, left: checked ? 20 : 2.5, width: 18, height: 18, borderRadius: 999, background: "#fff", transition: "left .15s ease", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }} />
       </button>

@@ -7,19 +7,20 @@ import Logo from "@/components/brand/Logo";
 import { C, FONT, RADIUS } from "@/lib/theme";
 import { isSignedIn, getCurrentUser, signOut } from "@/lib/data/auth";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
-import { UNREAD } from "@/lib/data/messages";
+import { getUnread } from "@/lib/data/messages";
 
+// `mobile` items appear in the bottom bar; the rest live in the "More" sheet.
 const NAV = [
-  { href: "/account", label: "Overview", icon: "grid", primary: true },
-  { href: "/account/journey", label: "My journey", icon: "path", primary: true },
-  { href: "/account/documents", label: "Documents", icon: "doc", primary: true },
-  { href: "/account/homes", label: "Available homes", icon: "home", primary: true },
-  { href: "/account/saved", label: "My Saved Homes", icon: "heart" },
-  { href: "/account/calculator", label: "Affordability", icon: "calc" },
-  { href: "/account/payments", label: "Payments", icon: "card", primary: true },
-  { href: "/account/messages", label: "Messages", icon: "chat", badge: UNREAD },
-  { href: "/account/updates", label: "News & updates", icon: "news" },
-  { href: "/account/account", label: "Account", icon: "user" },
+  { href: "/account", label: "Overview", short: "Overview", icon: "grid", mobile: true },
+  { href: "/account/journey", label: "My journey", short: "Journey", icon: "path", mobile: true },
+  { href: "/account/documents", label: "Documents", short: "Docs", icon: "doc", mobile: true },
+  { href: "/account/homes", label: "Available homes", short: "Homes", icon: "home", mobile: true },
+  { href: "/account/saved", label: "My Saved Homes", short: "Saved", icon: "heart" },
+  { href: "/account/calculator", label: "Affordability", short: "Afford", icon: "calc" },
+  { href: "/account/payments", label: "Payments", short: "Payments", icon: "card" },
+  { href: "/account/messages", label: "Messages", short: "Messages", icon: "chat", unread: true },
+  { href: "/account/updates", label: "News & updates", short: "Updates", icon: "news" },
+  { href: "/account/account", label: "Account", short: "Account", icon: "user" },
 ];
 
 function Icon({ name, color, size = 18 }) {
@@ -35,6 +36,7 @@ function Icon({ name, color, size = 18 }) {
     case "chat": return (<svg {...common} viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.3 7.3L4 21l1.7-5.7A8 8 0 1 1 21 12z"/></svg>);
     case "news": return (<svg {...common} viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 8h3v9a2 2 0 0 1-2 2"/><path d="M7 9h7M7 13h7"/></svg>);
     case "user": return (<svg {...common} viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>);
+    case "more": return (<svg {...common} viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>);
     case "bell": return (<svg {...common} viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>);
     default: return null;
   }
@@ -45,13 +47,24 @@ export default function AccountShell({ children }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState(null);
+  const [unread, setUnread] = useState(0);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   useEffect(() => {
     if (!isSignedIn()) { router.replace("/login"); return; }
     seedIfEmpty();
     setUser(getCurrentUser());
+    setUnread(getUnread());
     setReady(true);
   }, [router]);
+
+  // The layout persists across client-side nav, so refresh profile-derived bits
+  // (name, unread) whenever the route changes, and close the mobile sheet.
+  useEffect(() => {
+    setUser(getCurrentUser());
+    setUnread(getUnread());
+    setMoreOpen(false);
+  }, [pathname]);
 
   if (!ready) {
     return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: C.muted, fontFamily: FONT, background: C.paper }}>Loading your account…</div>;
@@ -78,8 +91,8 @@ export default function AccountShell({ children }) {
                   background: active ? "rgba(255,255,255,0.10)" : "transparent", color: col, fontWeight: active ? 600 : 500, fontSize: 13.8 }}>
                 <Icon name={item.icon} color={active ? C.coral : C.sage} />
                 <span style={{ flex: 1 }}>{item.label}</span>
-                {item.badge ? (
-                  <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 10.5, fontWeight: 700, padding: "1px 7px" }}>{item.badge}</span>
+                {item.unread && unread > 0 ? (
+                  <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 10.5, fontWeight: 700, padding: "1px 7px" }}>{unread}</span>
                 ) : null}
               </Link>
             );
@@ -94,7 +107,7 @@ export default function AccountShell({ children }) {
           <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
           <Link href="/account/messages" aria-label="Messages" style={{ ...iconBtn, position: "relative", textDecoration: "none" }}>
             <Icon name="chat" color="#CFE0D5" size={17} />
-            {UNREAD > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
+            {unread > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }}>
             <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
@@ -109,17 +122,42 @@ export default function AccountShell({ children }) {
         <main className="hm-panel">{children}</main>
       </div>
 
+      {/* Mobile "More" sheet — every section reachable on a phone */}
+      {moreOpen && (
+        <div className="hm-more-sheet" onClick={() => setMoreOpen(false)}>
+          <div className="hm-more-panel" onClick={(e) => e.stopPropagation()}>
+            <div style={{ width: 36, height: 4, borderRadius: 999, background: C.line, margin: "0 auto 14px" }} />
+            {NAV.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link key={item.href} href={item.href} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 8px", textDecoration: "none", color: active ? C.green : C.ink, fontWeight: active ? 600 : 500, fontSize: 15, borderRadius: RADIUS.md, background: active ? C.greenTint : "transparent" }}>
+                  <Icon name={item.icon} color={active ? C.green : C.muted} />
+                  <span style={{ flex: 1 }}>{item.label}</span>
+                  {item.unread && unread > 0 ? <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 11, fontWeight: 700, padding: "1px 8px" }}>{unread}</span> : null}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Mobile bottom nav */}
       <nav className="hm-bottomnav" aria-label="Account">
-        {NAV.filter((i) => i.primary).map((item) => {
+        {NAV.filter((i) => i.mobile).map((item) => {
           const active = isActive(item.href);
           return (
             <Link key={item.href} href={item.href} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, textDecoration: "none", padding: "8px 0" }}>
               <Icon name={item.icon} color={active ? C.green : C.muted} />
-              <span style={{ fontSize: 10, color: active ? C.green : C.muted, fontWeight: active ? 600 : 500 }}>{item.label.split(" ")[0]}</span>
+              <span style={{ fontSize: 10, color: active ? C.green : C.muted, fontWeight: active ? 600 : 500 }}>{item.short}</span>
             </Link>
           );
         })}
+        <button type="button" onClick={() => setMoreOpen(true)} aria-label="More sections"
+          style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 0", background: "none", border: "none", cursor: "pointer", position: "relative" }}>
+          <Icon name="more" color={moreOpen ? C.green : C.muted} />
+          <span style={{ fontSize: 10, color: moreOpen ? C.green : C.muted, fontWeight: 500 }}>More</span>
+          {unread > 0 && <span style={{ position: "absolute", top: 6, right: "34%", width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
+        </button>
       </nav>
 
       <style>{`
@@ -137,10 +175,22 @@ export default function AccountShell({ children }) {
           box-shadow: -6px -6px 24px rgba(0,0,0,0.06);
         }
         .hm-bottomnav { display: none; }
+        .hm-more-sheet { display: none; }
+        .hm-more-panel {
+          background: ${C.surface}; width: 100%;
+          border-top-left-radius: 22px; border-top-right-radius: 22px;
+          padding: 14px 16px calc(80px + env(safe-area-inset-bottom, 0px));
+          box-shadow: 0 -8px 30px rgba(22,58,43,0.2);
+        }
         @media (max-width: 860px) {
           .hm-root { height: auto; min-height: 100vh; overflow: visible; }
           .hm-sidebar { display: none; }
           .hm-main { height: auto; min-height: 100vh; }
+          .hm-more-sheet {
+            display: flex; position: fixed; inset: 0; z-index: 40;
+            background: rgba(22,58,43,0.42); align-items: flex-end;
+            animation: hm-fade-up .2s ease both;
+          }
           .hm-panel {
             border-top-left-radius: 22px; border-top-right-radius: 22px;
             padding: 22px 18px 110px; overflow-y: visible;

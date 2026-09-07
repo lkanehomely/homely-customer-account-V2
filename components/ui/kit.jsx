@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 
 // Shared UI kit — Design System v2. Serif display, forest/coral palette.
@@ -60,11 +61,12 @@ export function Button({
     transition: "filter .15s ease",
   };
   if (href) {
-    return (
-      <a href={href} style={common} target={href.startsWith("http") ? "_blank" : undefined} rel="noreferrer">
-        {children}
-      </a>
-    );
+    const external = href.startsWith("http");
+    if (external) {
+      return <a href={href} style={common} target="_blank" rel="noreferrer">{children}</a>;
+    }
+    // Internal links use next/link for client-side nav (no full reload / auth flash).
+    return <Link href={href} style={common}>{children}</Link>;
   }
   return (
     <button type={type} onClick={onClick} disabled={disabled} style={common}>

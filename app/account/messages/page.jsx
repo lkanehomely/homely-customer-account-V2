@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
-import { ADVISOR, SUGGESTIONS, getThread, sendMessage, appendAdvisorReply, autoReplyFor } from "@/lib/data/messages";
+import { ADVISOR, SUGGESTIONS, getThread, sendMessage, appendAdvisorReply, autoReplyFor, markRead } from "@/lib/data/messages";
 
 function dayLabel(iso) {
   const d = new Date(iso);
@@ -21,7 +21,7 @@ export default function MessagesPage() {
   const [typing, setTyping] = useState(false);
   const scroller = useRef(null);
 
-  useEffect(() => { setThread(getThread()); }, []);
+  useEffect(() => { setThread(getThread()); markRead(); }, []);
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [thread, typing]);
@@ -85,7 +85,7 @@ export default function MessagesPage() {
             <div style={{ display: "flex", justifyContent: "flex-start" }}>
               <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: 16, padding: "12px 16px", display: "flex", gap: 4 }}>
                 {[0, 1, 2].map((d) => (
-                  <span key={d} style={{ width: 6, height: 6, borderRadius: 999, background: C.muted, animation: `hm-pulse 1s ${d * 0.15}s infinite` }} />
+                  <span key={d} style={{ width: 6, height: 6, borderRadius: 999, background: C.muted, animation: `hm-typing 1.2s ${d * 0.18}s infinite` }} />
                 ))}
               </div>
             </div>
@@ -106,6 +106,7 @@ export default function MessagesPage() {
             </button>
             <input
               value={draft}
+              aria-label="Write a message to your advisor"
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } }}
               placeholder="Write a message to your advisor…"
