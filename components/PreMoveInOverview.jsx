@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageIndex } from "@/lib/data/lifecycle";
-import { documentsProgress } from "@/lib/data/documents";
+import { documentsProgress } from "@/lib/documents";
 import { loadProfile, saveProfile, HOME_PREFERENCES } from "@/lib/profile";
 import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
 
@@ -20,7 +20,7 @@ export default function PreMoveInOverview({ journey, stage }) {
   const [firstName, setFirstName] = useState(journey.name);
 
   useEffect(() => {
-    setDoc(documentsProgress());
+    documentsProgress().then(setDoc);
     const v = getViewed();
     setCounts({ saved: getSavedIds().length, viewings: Object.values(v).filter((x) => x.viewingBooked).length });
     (async () => {

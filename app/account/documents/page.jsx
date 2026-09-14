@@ -6,6 +6,7 @@ import { Confetti, Count } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
+import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { loadProfile, fullName } from "@/lib/profile";
 import {
   SECTIONS,
@@ -14,9 +15,10 @@ import {
   STATUS_META,
   REQUIRED_ITEMS,
   REQUIRED_TOTAL,
-  readDocStatus,
-  writeDocStatus,
-} from "@/lib/data/documents";
+  loadDocStatus,
+  persistDocStatus,
+  uploadDocument,
+} from "@/lib/documents";
 
 export default function DocumentsPage() {
   const [docs, setDocs] = useState(null);
@@ -26,20 +28,27 @@ export default function DocumentsPage() {
   const [celebrate, setCelebrate] = useState(0);
 
   const [profile, setProfile] = useState(null);
-  useEffect(() => { setDocs(readDocStatus()); loadProfile().then(setProfile); }, []);
-  useEffect(() => { if (docs) writeDocStatus(docs); }, [docs]);
+  useEffect(() => { loadDocStatus().then(setDocs); loadProfile().then(setProfile); }, []);
+  useEffect(() => { if (docs) persistDocStatus(docs); }, [docs]);
   if (!docs) return null;
 
   const setStatus = (id, status) => setDocs((d) => ({ ...d, [id]: status }));
 
-  // ── UPLOAD SIM ── needed/rejected → uploading → review → accepted (celebrate).
-  const upload = (id) => {
+  // Upload: needed/rejected → uploading → review. On the real backend the file
+  // is stored and staff accept/reject it; the prototype auto-accepts to keep the
+  // demo lively.
+  const upload = async (id, file) => {
+    if (SUPABASE_ENABLED && !file) return;
     setStatus(id, "uploading");
-    setTimeout(() => setStatus(id, "review"), 1100);
-    setTimeout(() => {
-      setStatus(id, "accepted");
-      setCelebrate((c) => c + 1);
-    }, 2400);
+    try {
+      const status = await uploadDocument(id, file);
+      setStatus(id, status); // "review"
+      if (!SUPABASE_ENABLED) {
+        setTimeout(() => { setStatus(id, "accepted"); setCelebrate((c) => c + 1); }, 1300);
+      }
+    } catch (err) {
+      setStatus(id, "rejected");
+    }
   };
 
   // Counts are based on genuinely-required items only (conditional docs excluded).
@@ -135,7 +144,7 @@ export default function DocumentsPage() {
                 );
               }
               return (
-                <DocRow key={item.id} item={item} status={docs[item.id]} onUpload={() => upload(item.id)} isNext={item.id === nextId} optional={!!item.conditional} last={i === sec.items.length - 1} />
+                <DocRow key={item.id} item={item} status={docs[item.id]} onUpload={(file) => upload(item.id, file)} isNext={item.id === nextId} optional={!!item.conditional} last={i === sec.items.length - 1} />
               );
             })}
           </Card>
@@ -207,8 +216,8 @@ function DocRow({ item, status, onUpload, isNext, optional, last }) {
         </span>
         {!isPending && !accepted && status !== "review" && status !== "uploading" && (
           <>
-            <input ref={inputRef} type="file" hidden onChange={onUpload} />
-            <Button size="sm" variant={status === "rejected" ? "primary" : "subtle"} onClick={() => (inputRef.current ? inputRef.current.click() : onUpload())}>
+            <input ref={inputRef} type="file" hidden onChange={(e) => onUpload(e.target.files?.[0])} />
+            <Button size="sm" variant={status === "rejected" ? "primary" : "subtle"} onClick={() => inputRef.current?.click()}>
               {status === "rejected" ? "Redo" : item.kind === "multi" ? "Add files" : "Upload"}
             </Button>
           </>

@@ -11,7 +11,7 @@ import { planForHome, allInMonthly } from "@/lib/data/affordability";
 import { isSaved, toggleSaved, markViewed, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
 import { requestViewing } from "@/lib/data/scheduling";
 import { hasApplied, getApplications, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
-import { documentsComplete, documentsProgress } from "@/lib/data/documents";
+import { documentsComplete, documentsProgress } from "@/lib/documents";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
 
@@ -25,6 +25,7 @@ export default function HomeDetailPage() {
   const [applied, setApplied] = useState(false);
   const [gate, setGate] = useState(false);
   const [waitlisted, setWaitlisted] = useState(false);
+  const [docProg, setDocProg] = useState({ done: 0, total: 0 });
 
   useEffect(() => {
     getHome(id).then((h) => {
@@ -36,6 +37,7 @@ export default function HomeDetailPage() {
       setApplied(hasApplied(h.id));
       setWaitlisted(isWaitlisted(h.id));
     });
+    documentsProgress().then(setDocProg);
   }, [id]);
 
   if (!home) return <div style={{ maxWidth: 1000, margin: "0 auto" }}><Muted>Loading…</Muted></div>;
@@ -47,7 +49,7 @@ export default function HomeDetailPage() {
   const heart = () => { const v = toggleSaved(home.id); setSaved(v); };
   const book = async () => { await requestViewing(home.id); setViewing(true); setJustBooked(true); };
   const apply = async () => {
-    if (!documentsComplete()) { setGate(true); return; }
+    if (!(await documentsComplete())) { setGate(true); return; }
     await applyForHome(home.id);
     setApplied(true);
   };
@@ -211,7 +213,7 @@ export default function HomeDetailPage() {
         ]}
       >
         Before you can apply for a home, we need all your documents uploaded so we can
-        assess you properly. You've got <strong>{documentsProgress().done} of {documentsProgress().total}</strong> in
+        assess you properly. You've got <strong>{docProg.done} of {docProg.total}</strong> in
         so far. You can still book a viewing in the meantime.
       </Modal>
 
