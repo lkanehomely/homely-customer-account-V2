@@ -8,7 +8,7 @@ import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
 import { signOut } from "@/lib/session";
-import { getProfile, saveProfile, fullName, initials } from "@/lib/data/profile";
+import { loadProfile, saveProfile, fullName, initials } from "@/lib/profile";
 import { ADVISOR } from "@/lib/data/messages";
 
 export default function AccountPage() {
@@ -17,14 +17,16 @@ export default function AccountPage() {
   const [saved, setSaved] = useState("");
   const [closeOpen, setCloseOpen] = useState(false);
 
-  useEffect(() => { setP(getProfile()); }, []);
+  useEffect(() => { loadProfile().then(setP); }, []);
   if (!p) return null;
 
   const set = (patch) => setP((prev) => ({ ...prev, ...patch }));
   const flash = (section) => { setSaved(section); setTimeout(() => setSaved((s) => (s === section ? "" : s)), 2200); };
-  const save = (section) => { saveProfile(p); flash(section); };
+  const save = async (section) => { const next = await saveProfile(p); if (next) setP(next); flash(section); };
 
-  const memberSince = new Date(p.memberSince).toLocaleDateString("en-IE", { month: "long", year: "numeric" });
+  const memberSince = p.memberSince
+    ? new Date(p.memberSince).toLocaleDateString("en-IE", { month: "long", year: "numeric" })
+    : "—";
 
   return (
     <div style={{ maxWidth: 760, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>

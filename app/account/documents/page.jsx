@@ -6,7 +6,7 @@ import { Confetti, Count } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { getProfile, fullName } from "@/lib/data/profile";
+import { loadProfile, fullName } from "@/lib/profile";
 import {
   SECTIONS,
   BUSINESS_SECTION,
@@ -26,7 +26,7 @@ export default function DocumentsPage() {
   const [celebrate, setCelebrate] = useState(0);
 
   const [profile, setProfile] = useState(null);
-  useEffect(() => { setDocs(readDocStatus()); setProfile(getProfile()); }, []);
+  useEffect(() => { setDocs(readDocStatus()); loadProfile().then(setProfile); }, []);
   useEffect(() => { if (docs) writeDocStatus(docs); }, [docs]);
   if (!docs) return null;
 

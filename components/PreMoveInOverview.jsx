@@ -6,7 +6,7 @@ import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageIndex } from "@/lib/data/lifecycle";
 import { documentsProgress } from "@/lib/data/documents";
-import { getProfile, saveProfile, HOME_PREFERENCES } from "@/lib/data/profile";
+import { loadProfile, saveProfile, HOME_PREFERENCES } from "@/lib/profile";
 import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
 
 // Overview for customers who haven't moved in yet (getting ready / approved).
@@ -17,14 +17,18 @@ export default function PreMoveInOverview({ journey, stage }) {
   const [counts, setCounts] = useState({ saved: 0, viewings: 0 });
   const [profileDone, setProfileDone] = useState(true);
   const [pref, setPref] = useState(null);
+  const [firstName, setFirstName] = useState(journey.name);
 
   useEffect(() => {
     setDoc(documentsProgress());
     const v = getViewed();
     setCounts({ saved: getSavedIds().length, viewings: Object.values(v).filter((x) => x.viewingBooked).length });
-    const p = getProfile();
-    setProfileDone(!!(p.phone && p.dob && p.addressLine1));
-    setPref(p.homePreference);
+    (async () => {
+      const p = await loadProfile();
+      setProfileDone(!!(p.phone && p.dob && p.addressLine1));
+      setPref(p.homePreference);
+      if (p.firstName) setFirstName(p.firstName);
+    })();
   }, []);
 
   const idx = stageIndex(stage);
@@ -32,7 +36,8 @@ export default function PreMoveInOverview({ journey, stage }) {
   const approved = stage === "approved";
   const prefInfo = pref ? HOME_PREFERENCES[pref] : null;
 
-  const choose = (id) => { saveProfile({ homePreference: id }); setPref(id); };
+  const choose = (id) => { setPref(id); saveProfile({ homePreference: id }); };
+  const clearPref = () => { setPref(null); saveProfile({ homePreference: null }); };
 
   const subtitle = approved
     ? "Great news — you're approved and we're securing your home."
@@ -49,7 +54,7 @@ export default function PreMoveInOverview({ journey, stage }) {
   return (
     <div style={{ maxWidth: 880, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
       <Eyebrow>Your homeownership journey</Eyebrow>
-      <H size={30} as="h1" style={{ marginTop: 4 }}>Hi {journey.name} 👋</H>
+      <H size={30} as="h1" style={{ marginTop: 4 }}>Hi {firstName} 👋</H>
       <Muted size={14.5} style={{ marginTop: 6, marginBottom: 18 }}>{subtitle}</Muted>
 
       {/* Stage stepper (up to moved-in) — the "where you are" lens */}
@@ -90,7 +95,7 @@ export default function PreMoveInOverview({ journey, stage }) {
               <style>{`@media (max-width: 560px){ .hm-pref-grid{ grid-template-columns: 1fr !important; } }`}</style>
             </Card>
           ) : (
-            <Timeline info={prefInfo} onChange={() => setPref(null) || saveProfile({ homePreference: null })} />
+            <Timeline info={prefInfo} onChange={clearPref} />
           )}
 
           {/* Get application-ready checklist */}
