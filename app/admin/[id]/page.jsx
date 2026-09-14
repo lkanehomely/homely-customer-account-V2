@@ -6,9 +6,9 @@ import Link from "next/link";
 import { Pill } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
-import { getCustomer, setCustomerStage, patch, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/data/admin";
+import { getCustomer, setCustomerStage, assignProperty, setMoveIn, setPlan, reviewCustomerDoc, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/admin";
 import { getHomes } from "@/lib/homes";
-import { REQUIRED_ITEMS } from "@/lib/data/documents";
+import { REQUIRED_ITEMS, STATUS_META } from "@/lib/documents";
 import { HOME_PREFERENCES } from "@/lib/data/profile";
 
 export default function AdminCustomer() {
@@ -19,7 +19,7 @@ export default function AdminCustomer() {
   const [messages, setMessages] = useState([]);
   const [reply, setReply] = useState("");
 
-  const refresh = () => setC(getCustomer(id));
+  const refresh = () => getCustomer(id).then(setC);
   useEffect(() => { refresh(); getHomes().then(setHomes); setMessages(getCustomerMessages(id)); }, [id]);
   if (!c) return null;
 
@@ -27,18 +27,18 @@ export default function AdminCustomer() {
   const idx = stageIndex(c.stage);
   const addLog = (text) => setLog((l) => [{ text, at: new Date() }, ...l]);
 
-  const trySetStage = (target) => {
+  const trySetStage = async (target) => {
     if (target === c.stage) return;
     const req = checkRequirements(target, ctx);
     if (!req.ok) return; // button is disabled; guarded anyway
-    setCustomerStage(id, target);
+    await setCustomerStage(id, target);
     addLog(`Stage set to "${stageMeta(target).label}"`);
     refresh();
   };
-  const assignProperty = (label) => { patch(id, { assignedProperty: label || null }); addLog(label ? `Assigned property: ${label}` : "Property unassigned"); refresh(); };
-  const setMoveIn = (date) => { patch(id, { moveInDate: date || null }); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
-  const setPlan = (field, value) => { patch(id, { plan: { [field]: value } }); refresh(); };
-  const acceptNextDoc = () => { if (c.docs.done < c.docs.total) { patch(id, { docs: { done: c.docs.done + 1, total: c.docs.total } }); addLog("Accepted a document"); refresh(); } };
+  const assignHome = async (homeId) => { await assignProperty(id, homeId || null); const h = homes.find((x) => x.id === homeId); addLog(h ? `Assigned property: ${h.name}` : "Property unassigned"); refresh(); };
+  const changeMoveIn = async (date) => { await setMoveIn(id, date || null); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
+  const changePlan = async (field, value) => { await setPlan(id, { [field]: value }); refresh(); };
+  const reviewDoc = async (itemId, status) => { await reviewCustomerDoc(id, itemId, status); addLog(`${status === "accepted" ? "Accepted" : "Rejected"} a document`); refresh(); };
   const sendReply = () => { const t = reply.trim(); if (!t) return; setMessages(sendAdminMessage(id, t)); setReply(""); addLog("Replied to customer"); };
 
   const input = { width: "100%", padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13.5, background: "#fff", color: C.ink };
@@ -93,40 +93,41 @@ export default function AdminCustomer() {
           {/* Property + plan */}
           <Panel title="Property & plan">
             <Field label="Assigned property">
-              <select value={c.assignedProperty || ""} onChange={(e) => assignProperty(e.target.value)} style={input}>
+              <select value={c.assignedHomeId || ""} onChange={(e) => assignHome(e.target.value)} style={input}>
                 <option value="">— none —</option>
-                {c.assignedProperty && !homes.some((h) => `${h.name}, ${h.town.split(",")[0]}` === c.assignedProperty) && <option value={c.assignedProperty}>{c.assignedProperty}</option>}
-                {homes.map((h) => { const label = `${h.name}, ${h.town.split(",")[0]}`; return <option key={h.id} value={label}>{label} ({h.status})</option>; })}
+                {homes.map((h) => <option key={h.id} value={h.id}>{h.name}, {(h.town || "").split(",")[0]} ({h.status})</option>)}
               </select>
+              {!c.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <Field label="Move-in date"><input type="date" value={c.moveInDate || ""} onChange={(e) => setMoveIn(e.target.value)} style={input} /></Field>
-              <Field label="Monthly rent (€)"><input type="number" value={c.plan?.rent || ""} onChange={(e) => setPlan("rent", Number(e.target.value))} style={input} placeholder="—" /></Field>
-              <Field label="Term (months)"><input type="number" value={c.plan?.termMonths || ""} onChange={(e) => setPlan("termMonths", Number(e.target.value))} style={input} placeholder="—" /></Field>
-              <Field label="Estimated value (€)"><input type="number" value={c.plan?.estValue || ""} onChange={(e) => setPlan("estValue", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Move-in date"><input type="date" value={c.moveInDate || ""} onChange={(e) => changeMoveIn(e.target.value)} style={input} /></Field>
+              <Field label="Monthly rent (€)"><input type="number" value={c.plan?.rent || ""} onChange={(e) => changePlan("rent", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Term (months)"><input type="number" value={c.plan?.termMonths || ""} onChange={(e) => changePlan("termMonths", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Estimated value (€)"><input type="number" value={c.plan?.estValue || ""} onChange={(e) => changePlan("estValue", Number(e.target.value))} style={input} placeholder="—" /></Field>
             </div>
           </Panel>
 
-          {/* Documents review */}
+          {/* Documents review — accept/reject each item */}
           <Panel title="Documents" hint={`${c.docs.done} of ${c.docs.total} accepted`}>
             <div style={{ height: 8, background: "#EDEEEF", borderRadius: 999, overflow: "hidden", marginBottom: 12 }}>
               <div style={{ height: "100%", width: `${(c.docs.done / c.docs.total) * 100}%`, background: C.green }} />
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
-              {REQUIRED_ITEMS.slice(0, 8).map((item, i) => {
-                const accepted = i < c.docs.done;
+              {REQUIRED_ITEMS.map((item, i) => {
+                const st = c.docStatusMap?.[item.id] || "needed";
+                const meta = STATUS_META[st] || STATUS_META.needed;
                 return (
-                  <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", borderBottom: i < 7 ? "1px solid #F1F2F3" : "none" }}>
-                    <span style={{ fontSize: 13, color: C.ink }}>{item.name}</span>
-                    {accepted ? <Pill tone="ok">Accepted</Pill> : <Pill tone="muted">Awaiting</Pill>}
+                  <div key={item.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 0", borderBottom: i < REQUIRED_ITEMS.length - 1 ? "1px solid #F1F2F3" : "none" }}>
+                    <span style={{ fontSize: 13, color: C.ink, flex: 1, minWidth: 0 }}>{item.name}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                      <Pill tone={meta.tone}>{meta.label}</Pill>
+                      {st !== "accepted" && <MiniBtn onClick={() => reviewDoc(item.id, "accepted")}>Accept</MiniBtn>}
+                      {(st === "review" || st === "accepted") && <MiniBtn danger onClick={() => reviewDoc(item.id, "rejected")}>Reject</MiniBtn>}
+                    </div>
                   </div>
                 );
               })}
             </div>
-            {c.docs.done < c.docs.total && !c.live && (
-              <button type="button" onClick={acceptNextDoc} style={{ marginTop: 12, background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.pill, padding: "8px 14px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>Accept next document</button>
-            )}
-            {c.live && <div style={{ marginTop: 10, fontSize: 11.5, color: C.muted }}>Reviewed against the customer's real uploads.</div>}
           </Panel>
 
           {/* Messages */}
@@ -219,4 +220,7 @@ function Row({ k, v, last }) {
 }
 function ActionBtn({ children, onClick }) {
   return <button type="button" onClick={onClick} style={{ width: "100%", textAlign: "left", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.md, padding: "10px 12px", fontSize: 13, cursor: "pointer", fontFamily: FONT, color: C.ink }}>{children}</button>;
+}
+function MiniBtn({ children, onClick, danger }) {
+  return <button type="button" onClick={onClick} style={{ background: "none", border: `1px solid ${danger ? "#E7B7AF" : "#CBD8CF"}`, color: danger ? "#B04A3F" : C.green, borderRadius: 999, padding: "3px 9px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{children}</button>;
 }

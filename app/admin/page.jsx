@@ -5,14 +5,14 @@ import Link from "next/link";
 import { Pill } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta } from "@/lib/data/lifecycle";
-import { getCustomers, STAGE_TONE } from "@/lib/data/admin";
+import { getCustomers, STAGE_TONE } from "@/lib/admin";
 
 export default function AdminHome() {
   const [customers, setCustomers] = useState([]);
   const [q, setQ] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
 
-  useEffect(() => { setCustomers(getCustomers()); }, []);
+  useEffect(() => { getCustomers().then(setCustomers); }, []);
 
   const filtered = useMemo(() => customers.filter((c) => {
     if (stageFilter !== "all" && c.stage !== stageFilter) return false;

@@ -9,7 +9,7 @@ import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { getUnread } from "@/lib/data/messages";
-import { getStage, capabilities } from "@/lib/data/lifecycle";
+import { getStage, capabilities } from "@/lib/lifecycle";
 
 // `mobile` items appear in the bottom bar; the rest live in the "More" sheet.
 const NAV = [
@@ -68,7 +68,7 @@ export default function AccountShell({ children }) {
       if (!SUPABASE_ENABLED) seedIfEmpty(); // demo history only in prototype mode
       setUser(u);
       setUnread(getUnread());
-      setStageValue(getStage());
+      setStageValue(await getStage());
       setReady(true);
     })();
     return () => { active = false; };
@@ -79,7 +79,7 @@ export default function AccountShell({ children }) {
   // signed-in user is set once on mount above.
   useEffect(() => {
     setUnread(getUnread());
-    setStageValue(getStage());
+    getStage().then(setStageValue);
     setMoreOpen(false);
   }, [pathname]);
 

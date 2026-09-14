@@ -10,7 +10,7 @@ import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
 import { getFinancials } from "@/lib/data/payments";
 import { getProgress } from "@/lib/data/progress";
-import { getStage, capabilities } from "@/lib/data/lifecycle";
+import { getStage, capabilities } from "@/lib/lifecycle";
 
 // A hopeful, second-person line about how far along you are.
 function hopeLine(pct) {
@@ -30,7 +30,7 @@ export default function OverviewPage() {
   useEffect(() => {
     (async () => {
       const jj = await getJourney();
-      const st = getStage();
+      const st = await getStage();
       setJ(jj);
       setStage(st);
       if (capabilities(st).fullJourney) {

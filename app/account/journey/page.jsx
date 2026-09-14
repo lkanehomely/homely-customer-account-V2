@@ -7,7 +7,7 @@ import { Confetti, Count, Flame } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { TERM_MONTHS, getJourney } from "@/lib/data/journey";
-import { STAGES, stageIndex, capabilities, getStage } from "@/lib/data/lifecycle";
+import { STAGES, stageIndex, capabilities, getStage } from "@/lib/lifecycle";
 import { getProgress } from "@/lib/data/progress";
 import { shouldCelebrate, markCelebrated } from "@/lib/data/celebrations";
 
@@ -20,7 +20,7 @@ export default function JourneyPage() {
   useEffect(() => {
     (async () => {
       const jj = await getJourney();
-      const st = getStage();
+      const st = await getStage();
       setJ(jj);
       setStage(st);
       if (capabilities(st).fullJourney) {
