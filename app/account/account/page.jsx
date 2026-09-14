@@ -7,7 +7,7 @@ import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { signOut } from "@/lib/data/auth";
+import { signOut } from "@/lib/session";
 import { getProfile, saveProfile, fullName, initials } from "@/lib/data/profile";
 import { ADVISOR } from "@/lib/data/messages";
 
@@ -119,7 +119,7 @@ export default function AccountPage() {
           <div style={{ fontSize: 14, fontWeight: 600, color: C.ink }}>Sign out</div>
           <Muted size={12.5}>You'll need to sign in again to see your account.</Muted>
         </div>
-        <Button variant="ghost" onClick={() => { signOut(); router.replace("/login"); }}>Sign out</Button>
+        <Button variant="ghost" onClick={async () => { await signOut(); router.replace("/login"); }}>Sign out</Button>
       </Card>
 
       {/* Close account modal */}

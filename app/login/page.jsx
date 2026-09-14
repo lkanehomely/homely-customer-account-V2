@@ -6,28 +6,50 @@ import Logo from "@/components/brand/Logo";
 import { Button, Card } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { isSignedIn, signIn } from "@/lib/data/auth";
+import { currentUser, signInWithPassword, signUpWithPassword } from "@/lib/session";
 
 // ── Login / create account ───────────────────────────────────────────────────
-// This is the screen the site's "Log in" button will point at. It is a FRONT-END
-// STUB — no real credentials are checked. Real auth is a backend seam (see
-// lib/data/auth.js). We keep both "sign in" and "create account" so the flow
-// reads correctly; both just set the demo auth flag and enter the account.
+// The screen the site's "Log in" button points at. Backed by the session facade
+// (lib/session.js): real Supabase auth when SUPABASE_ENABLED, else the demo stub
+// (any details take you in). Same code path either way.
 
 export default function LoginPage() {
   const router = useRouter();
   const [mode, setMode] = useState("signin"); // "signin" | "create"
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(null);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
-    if (isSignedIn()) router.replace("/account");
+    currentUser().then((u) => { if (u) router.replace("/account"); });
   }, [router]);
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    signIn(); // TODO: replace with real auth
-    router.replace("/account");
+    setError(null);
+    setNotice(null);
+    setPending(true);
+    try {
+      if (mode === "signin") {
+        const { ok, error } = await signInWithPassword(email, password);
+        if (!ok) { setError(error || "Couldn't sign in — check your details."); return; }
+        router.replace("/account");
+      } else {
+        const [first, ...rest] = name.trim().split(" ");
+        const { ok, error, needsConfirm } = await signUpWithPassword(email, password, {
+          first_name: first || "",
+          last_name: rest.join(" "),
+        });
+        if (!ok) { setError(error || "Couldn't create your account."); return; }
+        if (needsConfirm) { setNotice("Check your email to confirm your account, then sign in."); setMode("signin"); return; }
+        router.replace("/account");
+      }
+    } finally {
+      setPending(false);
+    }
   };
 
   const field = {
@@ -71,15 +93,21 @@ export default function LoginPage() {
             </div>
             <div style={{ marginBottom: 20 }}>
               <label style={labelSt} htmlFor="password">Password</label>
-              <input id="password" type="password" style={field} placeholder="••••••••" />
+              <input id="password" type="password" style={field} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" autoComplete={mode === "signin" ? "current-password" : "new-password"} />
               {DEMO_MODE && (
                 <p style={{ margin: "8px 0 0", fontSize: 11.5, color: C.muted }}>
                   Demo only — no real sign-in. Any details take you into the account.
                 </p>
               )}
             </div>
-            <Button type="submit" variant="primary" full>
-              {mode === "signin" ? "Sign in" : "Create account"}
+            {error && (
+              <p style={{ margin: "0 0 12px", fontSize: 12.5, color: C.coralInk, background: C.coralSoft, border: `1px solid #F0C3C7`, borderRadius: RADIUS.sm, padding: "8px 11px" }}>{error}</p>
+            )}
+            {notice && (
+              <p style={{ margin: "0 0 12px", fontSize: 12.5, color: C.green, background: C.greenTint, border: `1px solid #CFE1D4`, borderRadius: RADIUS.sm, padding: "8px 11px" }}>{notice}</p>
+            )}
+            <Button type="submit" variant="primary" full disabled={pending}>
+              {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </Button>
           </form>
 

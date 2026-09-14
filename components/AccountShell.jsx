@@ -6,7 +6,8 @@ import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import { C, FONT, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { isSignedIn, getCurrentUser, signOut } from "@/lib/data/auth";
+import { SUPABASE_ENABLED } from "@/lib/supabase/env";
+import { currentUser, signOut } from "@/lib/session";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { getUnread } from "@/lib/data/messages";
 import { STAGES, getStage, setStage, capabilities, stageMeta } from "@/lib/data/lifecycle";
@@ -60,18 +61,24 @@ export default function AccountShell({ children }) {
   const [stage, setStageValue] = useState("moved-in");
 
   useEffect(() => {
-    if (!isSignedIn()) { router.replace("/login"); return; }
-    seedIfEmpty();
-    setUser(getCurrentUser());
-    setUnread(getUnread());
-    setStageValue(getStage());
-    setReady(true);
+    let active = true;
+    (async () => {
+      const u = await currentUser();
+      if (!active) return;
+      if (!u) { router.replace("/login"); return; }
+      if (!SUPABASE_ENABLED) seedIfEmpty(); // demo history only in prototype mode
+      setUser(u);
+      setUnread(getUnread());
+      setStageValue(getStage());
+      setReady(true);
+    })();
+    return () => { active = false; };
   }, [router]);
 
-  // The layout persists across client-side nav, so refresh profile-derived bits
-  // (name, unread, stage) whenever the route changes, and close the mobile sheet.
+  // The layout persists across client-side nav, so refresh the route-derived bits
+  // (unread, stage) whenever the route changes, and close the mobile sheet. The
+  // signed-in user is set once on mount above.
   useEffect(() => {
-    setUser(getCurrentUser());
     setUnread(getUnread());
     setStageValue(getStage());
     setMoreOpen(false);
@@ -130,7 +137,7 @@ export default function AccountShell({ children }) {
             <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
             <div style={{ lineHeight: 1.2 }}>
               <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
-              <button type="button" onClick={() => { signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
+              <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
             </div>
           </div>
         </header>
