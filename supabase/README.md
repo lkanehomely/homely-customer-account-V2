@@ -37,6 +37,38 @@ the prototype keeps running on its localStorage stub in the meantime.
    `npm run dev`. The middleware now enforces auth; Stage B swaps each
    `lib/data/*` seam to read/write these tables.
 
+## Managing staff access
+
+Staff are just auth users with `app_metadata.role = 'staff'` — that one claim is
+what `is_staff()` and the `/admin` gate check. To add someone:
+
+1. Make sure they have an account: **Authentication → Users → Add user** (tick
+   *Auto Confirm*) or **Invite** to email a set-password link. You can't flag a
+   user who doesn't exist yet.
+2. Grant the role (one or many emails; safe to re-run, merges the claim in):
+   ```sql
+   update auth.users
+   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"staff"}'::jsonb
+   where email in ('you@homely.ie', 'andrew@ownhomely.com', 'richie@ownhomely.com');
+   ```
+3. Verify:
+   ```sql
+   select email, raw_app_meta_data ->> 'role' as role
+   from auth.users
+   where raw_app_meta_data ->> 'role' = 'staff';
+   ```
+
+To **revoke** staff, drop the claim:
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data - 'role'
+where email = 'former.staff@ownhomely.com';
+```
+
+The change takes effect on the user's next sign-in / token refresh. Staff get
+full back-office access (every customer's records, documents, messages, and
+journey-stage control) — there is no partial staff scope.
+
 ## Notes
 
 - **RLS everywhere.** Customers see only their own rows (`profile_id = auth.uid()`);
