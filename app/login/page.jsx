@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Logo from "@/components/brand/Logo";
 import { Button, Card } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 import { isSignedIn, signIn } from "@/lib/data/auth";
 
 // ── Login / create account ───────────────────────────────────────────────────
@@ -71,9 +72,11 @@ export default function LoginPage() {
             <div style={{ marginBottom: 20 }}>
               <label style={labelSt} htmlFor="password">Password</label>
               <input id="password" type="password" style={field} placeholder="••••••••" />
-              <p style={{ margin: "8px 0 0", fontSize: 11.5, color: C.muted }}>
-                Demo only — no real sign-in. Any details take you into the account.
-              </p>
+              {DEMO_MODE && (
+                <p style={{ margin: "8px 0 0", fontSize: 11.5, color: C.muted }}>
+                  Demo only — no real sign-in. Any details take you into the account.
+                </p>
+              )}
             </div>
             <Button type="submit" variant="primary" full>
               {mode === "signin" ? "Sign in" : "Create account"}

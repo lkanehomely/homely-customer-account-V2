@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { C, FONT } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 
 // Internal staff area — deliberately plainer than the customer account so it
 // reads as a back-office tool. Not behind the customer auth gate (in production
@@ -15,7 +16,7 @@ export default function AdminLayout({ children }) {
           <span style={{ fontSize: 12.5, color: "#CFE0D5", borderLeft: "1px solid rgba(255,255,255,0.2)", paddingLeft: 10, letterSpacing: "0.04em" }}>ADMIN</span>
         </Link>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <span style={{ fontSize: 11, color: "#CFE0D5", background: "rgba(255,255,255,0.12)", padding: "3px 9px", borderRadius: 999 }}>DEMO · staff view</span>
+          {DEMO_MODE && <span style={{ fontSize: 11, color: "#CFE0D5", background: "rgba(255,255,255,0.12)", padding: "3px 9px", borderRadius: 999 }}>DEMO · staff view</span>}
           <span style={{ fontSize: 13, color: "#F5F1E6" }}>Aoife Byrne</span>
           <div style={{ width: 30, height: 30, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600 }}>AB</div>
         </div>

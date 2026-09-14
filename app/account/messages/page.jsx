@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 import { ADVISOR, SUGGESTIONS, getThread, sendMessage, appendAdvisorReply, autoReplyFor, markRead } from "@/lib/data/messages";
 
 function dayLabel(iso) {
@@ -119,7 +120,7 @@ export default function MessagesPage() {
           </div>
         </div>
       </div>
-      <Muted size={11} style={{ marginTop: 10 }}>Demo — replies are simulated. Real messages route to your advisor through the CRM (backend seam).</Muted>
+      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo — replies are simulated. Real messages route to your advisor through the CRM (backend seam).</Muted>}
     </div>
   );
 }

@@ -52,8 +52,12 @@ export default function PreMoveInOverview({ journey, stage }) {
       <H size={30} as="h1" style={{ marginTop: 4 }}>Hi {journey.name} 👋</H>
       <Muted size={14.5} style={{ marginTop: 6, marginBottom: 18 }}>{subtitle}</Muted>
 
-      {/* Stage stepper (up to moved-in) */}
+      {/* Stage stepper (up to moved-in) — the "where you are" lens */}
       <Card pad={20} style={{ marginBottom: 18 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
+          <Eyebrow>Where you are</Eyebrow>
+          <Link href="/account/journey" style={{ fontSize: 12, color: C.green, fontWeight: 600, textDecoration: "none" }}>Full journey →</Link>
+        </div>
         <div style={{ display: "flex", gap: 6 }}>
           {STAGES.slice(0, 3).map((s, i) => (
             <div key={s.id} style={{ flex: 1 }}>
@@ -132,7 +136,7 @@ function Timeline({ info, onChange }) {
     <Card style={{ marginBottom: 18, background: C.coralSoft, borderColor: "#F3D2D5" }} pad={20}>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12 }}>
         <div>
-          <Eyebrow>Your expected timeline</Eyebrow>
+          <Eyebrow>What to expect</Eyebrow>
           <H size={19} style={{ margin: "6px 0 6px" }}>{info.timelineTitle}</H>
         </div>
         <button type="button" onClick={onChange} style={{ background: "none", border: "none", color: C.coralInk, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT, whiteSpace: "nowrap" }}>Change</button>

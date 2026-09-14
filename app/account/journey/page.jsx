@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
 import { Confetti, Count, Flame } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
@@ -108,9 +109,14 @@ export default function JourneyPage() {
         </Card>
       )}
 
-      {/* The stage timeline (shared) */}
+      {/* The stage timeline (shared) — the "where you are" lens */}
       <Card>
-        <H size={18} style={{ marginBottom: 16 }}>Your steps to owning</H>
+        <H size={18} style={{ marginBottom: ownership ? 16 : 6 }}>Your steps to owning</H>
+        {!ownership && (
+          <Muted size={12.5} style={{ marginBottom: 16 }}>
+            The milestones we confirm as you progress. For the day-to-day steps of your chosen path, see <Link href="/account" style={{ color: C.green, fontWeight: 600, textDecoration: "none" }}>What to expect</Link> on your Overview.
+          </Muted>
+        )}
         <div style={{ position: "relative" }}>
           {STAGES.map((s, i) => {
             const done = i < idx;

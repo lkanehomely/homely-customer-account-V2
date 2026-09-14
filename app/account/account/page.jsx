@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 import { signOut } from "@/lib/data/auth";
 import { getProfile, saveProfile, fullName, initials } from "@/lib/data/profile";
 import { ADVISOR } from "@/lib/data/messages";
@@ -161,7 +162,7 @@ function SecuritySection() {
       <div style={{ borderTop: `1px solid ${C.lineSoft}`, marginTop: 14, paddingTop: 12 }}>
         <Toggle label="Two-factor authentication" sub="Add a code from your phone when signing in" checked={twoFA} onChange={setTwoFA} />
       </div>
-      <Muted size={11} style={{ marginTop: 10 }}>Demo — password and 2FA aren't wired to real auth yet.</Muted>
+      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo — password and 2FA aren't wired to real auth yet.</Muted>}
     </Card>
   );
 }

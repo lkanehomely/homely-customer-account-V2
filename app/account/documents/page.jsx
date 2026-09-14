@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Confetti, Count } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 import { getProfile, fullName } from "@/lib/data/profile";
 import {
   SECTIONS,
@@ -158,7 +159,7 @@ export default function DocumentsPage() {
             <Button variant="primary" disabled={!allConsented} onClick={() => setSubmitted(true)}>Sign and submit</Button>
           )}
           {!allConsented && !submitted && (
-            <Muted size={11.5} style={{ marginTop: 8 }}>Tick all three to submit. (Demo — a real signature needs an audit trail; review with your legal advisor.)</Muted>
+            <Muted size={11.5} style={{ marginTop: 8 }}>Tick all three to submit.{DEMO_MODE && " (Demo — a real signature needs an audit trail; review with your legal advisor.)"}</Muted>
           )}
         </div>
       </Card>

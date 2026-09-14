@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import { C, FONT, RADIUS } from "@/lib/theme";
+import { DEMO_MODE } from "@/lib/demo";
 import { isSignedIn, getCurrentUser, signOut } from "@/lib/data/auth";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { getUnread } from "@/lib/data/messages";
@@ -135,22 +136,24 @@ export default function AccountShell({ children }) {
         </header>
 
         {/* DEMO stage switcher — stands in for the admin setting the customer's
-            stage. Remove on wire-up (the stage comes from the real record). */}
-        <div className="hm-stagebar">
-          <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: C.logoPink, textTransform: "uppercase", flexShrink: 0 }}>Demo · stage</span>
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {STAGES.map((s) => {
-              const on = s.id === stage;
-              return (
-                <button key={s.id} type="button" onClick={() => changeStage(s.id)}
-                  style={{ border: `1px solid ${on ? C.logoPink : "rgba(255,255,255,0.22)"}`, background: on ? C.logoPink : "transparent",
-                    color: on ? "#5b2a2f" : "#CFE0D5", borderRadius: 999, padding: "3px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
-                  {s.label}
-                </button>
-              );
-            })}
+            stage. Gated behind DEMO_MODE; the real stage comes from the record. */}
+        {DEMO_MODE && (
+          <div className="hm-stagebar">
+            <span style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: C.logoPink, textTransform: "uppercase", flexShrink: 0 }}>Demo · stage</span>
+            <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+              {STAGES.map((s) => {
+                const on = s.id === stage;
+                return (
+                  <button key={s.id} type="button" onClick={() => changeStage(s.id)}
+                    style={{ border: `1px solid ${on ? C.logoPink : "rgba(255,255,255,0.22)"}`, background: on ? C.logoPink : "transparent",
+                      color: on ? "#5b2a2f" : "#CFE0D5", borderRadius: 999, padding: "3px 10px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
+                    {s.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
 
         {/* The content panel — curves in at the top-left, own scroll */}
         <main className="hm-panel">{children}</main>
