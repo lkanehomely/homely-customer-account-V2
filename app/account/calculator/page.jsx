@@ -11,7 +11,7 @@ import {
   MORTGAGE_MULTIPLES, DEFAULT_INCOME, projectedMortgage, monthlyRentBudget, optionFromRent,
   HOUSEHOLD_TYPES, DEFAULT_HOUSEHOLD, allInMonthly, maxRentForBudget, upfrontPayment,
 } from "@/lib/data/affordability";
-import { getHomes, getHome } from "@/lib/data/homes";
+import { getHomes, getHome } from "@/lib/homes";
 
 export default function CalculatorPage() {
   return (

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import HomeCard from "@/components/HomeCard";
 import { H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, RADIUS } from "@/lib/theme";
-import { getHomes, COUNTIES } from "@/lib/data/homes";
+import { getHomes, COUNTIES } from "@/lib/homes";
 
 export default function HomesPage() {
   const [homes, setHomes] = useState([]);

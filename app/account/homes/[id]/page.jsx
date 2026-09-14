@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow, euro } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
-import { getHome, STATUS_LABEL } from "@/lib/data/homes";
+import { getHome, STATUS_LABEL } from "@/lib/homes";
 import { planForHome, allInMonthly } from "@/lib/data/affordability";
 import { isSaved, toggleSaved, markViewed, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
 import { requestViewing } from "@/lib/data/scheduling";

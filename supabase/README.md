@@ -8,6 +8,9 @@ the prototype keeps running on its localStorage stub in the meantime.
 | File | Purpose |
 |---|---|
 | `supabase/migrations/0001_init.sql` | Full schema: tables, enums, RLS policies, `documents` storage bucket. Mirrors the `lib/data/*` seams. |
+| `supabase/migrations/0002_homes_public.sql` | Public read on listings + public `homes-media` photo bucket. |
+| `supabase/migrations/0003_homes_shape.sql` | Aligns homes columns with the real listing shape (string beds/term/remaining, `sold` status). |
+| `scripts/seed-homes.mjs` | Loads the 7 prototype listings into `homes`/`home_types`. |
 | `.env.local.example` | The env vars to fill in. |
 | `lib/supabase/env.js` | `SUPABASE_ENABLED` flag + env accessors. |
 | `lib/supabase/client.js` | Browser client (client components). |
@@ -19,12 +22,15 @@ the prototype keeps running on its localStorage stub in the meantime.
 ## One-time setup
 
 1. **Create a project** at [supabase.com](https://supabase.com) (region: EU/Ireland).
-2. **Run the migration** — SQL Editor → paste `supabase/migrations/0001_init.sql`
-   → Run. (Or `supabase link` + `supabase db push` with the CLI.)
+2. **Run the migrations in order** — SQL Editor → paste and Run each of
+   `0001_init.sql`, `0002_homes_public.sql`, `0003_homes_shape.sql`. (Or
+   `supabase link` + `supabase db push` with the CLI.)
 3. **Fill env** — copy `.env.local.example` → `.env.local`, paste the Project
    URL + anon key + service-role key (Settings → API).
-4. **Seed homes** — load the 7 listings from `lib/data/homes.js` into the `homes`
-   / `home_types` tables (a seed script comes in Stage B).
+4. **Seed homes** — load the 7 listings into `homes`/`home_types`:
+   ```bash
+   node --env-file=.env.local scripts/seed-homes.mjs
+   ```
 5. **Make a staff user** — create a user (Auth → Users), then set their role:
    in SQL Editor,
    ```sql

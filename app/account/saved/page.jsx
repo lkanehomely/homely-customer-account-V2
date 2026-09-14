@@ -5,7 +5,7 @@ import Link from "next/link";
 import HomeCard from "@/components/HomeCard";
 import { H, Muted, Button, Card, Pill, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY } from "@/lib/theme";
-import { getHomes } from "@/lib/data/homes";
+import { getHomes } from "@/lib/homes";
 import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
 import { getApplications, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
 

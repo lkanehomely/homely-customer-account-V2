@@ -1,0 +1,216 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { SUPABASE_ENABLED } from "@/lib/supabase/env";
+import { getHome, COUNTIES } from "@/lib/homes";
+import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
+
+const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
+
+const BLANK = {
+  id: "", name: "", town: "", county: "", propertyType: "", beds: "", baths: "",
+  sizeSqm: "", ber: "", monthly: "", price: "", setupFee: "", term: "", status: "available",
+  remaining: "", availableFrom: "", tone: "#9FE1CB", photo: "", gallery: [], features: [],
+  types: [], blurb: "",
+};
+
+const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export default function AdminPropertyEditor() {
+  const { id } = useParams();
+  const router = useRouter();
+  const isNew = id === "new";
+  const [h, setH] = useState(isNew ? BLANK : null);
+  const [featuresText, setFeaturesText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (isNew) return;
+    getHome(id).then((home) => {
+      if (home) { setH({ ...BLANK, ...home }); setFeaturesText((home.features || []).join("\n")); }
+      else setError("Property not found.");
+    });
+  }, [id, isNew]);
+
+  const set = (patch) => setH((p) => ({ ...p, ...patch }));
+  const effectiveId = useMemo(() => (isNew ? (h?.id || slugify(h?.name || "")) : id), [isNew, h, id]);
+
+  if (h === null) return <p style={{ fontFamily: FONT, color: "#8A8A90", fontSize: 13.5 }}>{error || "Loading…"}</p>;
+
+  const onUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!effectiveId) { setError("Set a name/slug before uploading photos."); return; }
+    setError(null); setBusy(true);
+    try {
+      const url = await uploadHomePhoto(effectiveId, file);
+      set({ gallery: [...(h.gallery || []), url], photo: h.photo || url });
+    } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
+
+  const removePhoto = (url) => {
+    const gallery = (h.gallery || []).filter((g) => g !== url);
+    set({ gallery, photo: h.photo === url ? gallery[0] || "" : h.photo });
+  };
+
+  const save = async () => {
+    setError(null);
+    const payload = { ...h, id: effectiveId, features: featuresText.split("\n").map((s) => s.trim()).filter(Boolean) };
+    if (!payload.id) { setError("A name (or slug) is required."); return; }
+    if (!payload.name) { setError("Name is required."); return; }
+    setBusy(true);
+    try {
+      await saveHome(payload);
+      setSaved(true);
+      router.push("/admin/properties");
+    } catch (err) { setError(err.message); setBusy(false); }
+  };
+
+  const remove = async () => {
+    if (!confirm(`Delete "${h.name}"? This can't be undone.`)) return;
+    setBusy(true);
+    try { await deleteHome(id); router.push("/admin/properties"); }
+    catch (err) { setError(err.message); setBusy(false); }
+  };
+
+  const disabled = !SUPABASE_ENABLED || busy;
+
+  return (
+    <div style={{ fontFamily: FONT, color: C.ink, maxWidth: 860 }}>
+      <Link href="/admin/properties" style={{ color: "#8A8A90", fontSize: 13, textDecoration: "none" }}>← Properties</Link>
+      <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 25, fontWeight: 700, margin: "8px 0 18px", color: "#1c1c22" }}>{isNew ? "Add property" : h.name || "Edit property"}</h1>
+
+      {!SUPABASE_ENABLED && (
+        <div style={{ background: "#FBEFD6", border: "1px solid #EAD9A8", color: "#7A611B", borderRadius: RADIUS.md, padding: "10px 14px", fontSize: 13, marginBottom: 16 }}>
+          Read-only: connect Supabase (<code>NEXT_PUBLIC_USE_SUPABASE=1</code>) with a staff login to save changes.
+        </div>
+      )}
+
+      <Section title="Basics">
+        <Row>
+          <Field label="Name" span={2}><input style={inp} value={h.name} onChange={(e) => set({ name: e.target.value })} placeholder="Riverside Manor" /></Field>
+        </Row>
+        <Row>
+          <Field label="Slug (URL id)"><input style={inp} value={effectiveId} disabled={!isNew} onChange={(e) => set({ id: slugify(e.target.value) })} placeholder="riverside-manor" /></Field>
+          <Field label="Status">
+            <select style={inp} value={h.status} onChange={(e) => set({ status: e.target.value })}>
+              {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </Field>
+        </Row>
+        <Row>
+          <Field label="Town"><input style={inp} value={h.town} onChange={(e) => set({ town: e.target.value })} placeholder="Kilcullen, Co. Kildare" /></Field>
+          <Field label="County">
+            <input style={inp} list="counties" value={h.county} onChange={(e) => set({ county: e.target.value })} placeholder="Kildare" />
+            <datalist id="counties">{COUNTIES.map((c) => <option key={c} value={c} />)}</datalist>
+          </Field>
+        </Row>
+        <Row>
+          <Field label="Property type"><input style={inp} value={h.propertyType} onChange={(e) => set({ propertyType: e.target.value })} placeholder="Duplex" /></Field>
+          <Field label="BER"><input style={inp} value={h.ber} onChange={(e) => set({ ber: e.target.value })} placeholder="A2" /></Field>
+        </Row>
+      </Section>
+
+      <Section title="Specs & pricing">
+        <Row>
+          <Field label="Beds"><input style={inp} value={h.beds} onChange={(e) => set({ beds: e.target.value })} placeholder="1-3 bed" /></Field>
+          <Field label="Baths"><input style={inp} type="number" value={h.baths} onChange={(e) => set({ baths: e.target.value })} placeholder="2" /></Field>
+          <Field label="Size (m²)"><input style={inp} type="number" value={h.sizeSqm} onChange={(e) => set({ sizeSqm: e.target.value })} placeholder="111" /></Field>
+        </Row>
+        <Row>
+          <Field label="Monthly (€)"><input style={inp} type="number" value={h.monthly} onChange={(e) => set({ monthly: e.target.value })} placeholder="1800" /></Field>
+          <Field label="Price (€)"><input style={inp} type="number" value={h.price} onChange={(e) => set({ price: e.target.value })} placeholder="395000" /></Field>
+          <Field label="Setup fee (€)"><input style={inp} type="number" value={h.setupFee} onChange={(e) => set({ setupFee: e.target.value })} placeholder="10000" /></Field>
+        </Row>
+        <Row>
+          <Field label="Term"><input style={inp} value={h.term} onChange={(e) => set({ term: e.target.value })} placeholder="3–5 years" /></Field>
+          <Field label="Remaining"><input style={inp} value={h.remaining} onChange={(e) => set({ remaining: e.target.value })} placeholder="Only 3 remaining" /></Field>
+          <Field label="Available from"><input style={inp} value={h.availableFrom} onChange={(e) => set({ availableFrom: e.target.value })} placeholder="Q1 2027" /></Field>
+        </Row>
+        <Row>
+          <Field label="Card tone (hex)"><input style={inp} value={h.tone} onChange={(e) => set({ tone: e.target.value })} placeholder="#9FE1CB" /></Field>
+        </Row>
+      </Section>
+
+      <Section title="Photos">
+        <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>The first photo is the cover. Uploads go to the public homes-media bucket.</p>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
+          {(h.gallery || []).map((url, i) => (
+            <div key={url} style={{ position: "relative", width: 120, height: 84, borderRadius: 8, overflow: "hidden", border: i === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              {i === 0 && <span style={{ position: "absolute", top: 4, left: 4, background: C.green, color: "#fff", fontSize: 9.5, fontWeight: 700, padding: "1px 6px", borderRadius: 999 }}>COVER</span>}
+              <button type="button" onClick={() => removePhoto(url)} style={{ position: "absolute", top: 4, right: 4, width: 18, height: 18, borderRadius: 999, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>×</button>
+            </div>
+          ))}
+        </div>
+        <label style={{ ...btnGhost, opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer", display: "inline-block" }}>
+          {busy ? "Uploading…" : "Upload photo"}
+          <input type="file" accept="image/*" onChange={onUpload} disabled={disabled} style={{ display: "none" }} />
+        </label>
+      </Section>
+
+      <Section title="Content">
+        <Field label="Blurb"><textarea style={{ ...inp, minHeight: 90, resize: "vertical" }} value={h.blurb} onChange={(e) => set({ blurb: e.target.value })} placeholder="Short description…" /></Field>
+        <Field label="Features (one per line)"><textarea style={{ ...inp, minHeight: 100, resize: "vertical" }} value={featuresText} onChange={(e) => setFeaturesText(e.target.value)} placeholder={"A2 BER with heat pumps\nOwn-door access and parking"} /></Field>
+      </Section>
+
+      <Section title="Home types (optional)">
+        {(h.types || []).map((t, i) => (
+          <div key={i} style={{ display: "grid", gridTemplateColumns: "1.2fr 1.6fr 0.8fr 0.8fr 0.9fr auto", gap: 8, marginBottom: 8, alignItems: "center" }}>
+            <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="The Cedar" />
+            <input style={inpSm} value={t.spec || ""} onChange={(e) => updateType(h, set, i, { spec: e.target.value })} placeholder="1 bed · Apartment · 52 m²" />
+            <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="rent" />
+            <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="option" />
+            <input style={inpSm} value={t.note || ""} onChange={(e) => updateType(h, set, i, { note: e.target.value })} placeholder="2 left" />
+            <button type="button" onClick={() => set({ types: h.types.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 16 }}>×</button>
+          </div>
+        ))}
+        <button type="button" onClick={() => set({ types: [...(h.types || []), { name: "", spec: "", rent: "", option: "", note: "" }] })} style={btnGhost}>+ Add type</button>
+      </Section>
+
+      {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "9px 12px" }}>{error}</p>}
+
+      <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 18, flexWrap: "wrap" }}>
+        <button type="button" onClick={save} disabled={disabled} style={{ ...btnPrimary, opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>{busy ? "Saving…" : saved ? "Saved ✓" : "Save property"}</button>
+        <Link href="/admin/properties" style={{ ...btnGhost, textDecoration: "none" }}>Cancel</Link>
+        {!isNew && <button type="button" onClick={remove} disabled={disabled} style={{ ...btnGhost, color: "#B04A3F", marginLeft: "auto", opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>Delete</button>}
+      </div>
+    </div>
+  );
+}
+
+function updateType(h, set, i, patch) {
+  set({ types: h.types.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
+}
+
+function Section({ title, children }) {
+  return (
+    <div style={{ background: "#fff", border: "1px solid #E7E7EA", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: "#9A9AA0", textTransform: "uppercase", marginBottom: 12 }}>{title}</div>
+      {children}
+    </div>
+  );
+}
+function Row({ children }) {
+  return <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 12 }}>{children}</div>;
+}
+function Field({ label, span = 1, children }) {
+  return (
+    <label style={{ flex: span, minWidth: 150, display: "block" }}>
+      <span style={{ fontSize: 12, fontWeight: 600, color: "#4A4A50", marginBottom: 5, display: "block" }}>{label}</span>
+      {children}
+    </label>
+  );
+}
+
+const inp = { width: "100%", padding: "9px 11px", borderRadius: 8, border: "1px solid #DADADE", fontSize: 13.5, fontFamily: FONT, color: "#1c1c22", background: "#fff", boxSizing: "border-box" };
+const inpSm = { ...inp, padding: "7px 9px", fontSize: 12.5 };
+const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 13.5, fontWeight: 600, padding: "10px 18px", borderRadius: 8, fontFamily: FONT };
+const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 600, padding: "8px 14px", borderRadius: 8, fontFamily: FONT, cursor: "pointer" };

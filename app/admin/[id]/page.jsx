@@ -7,7 +7,7 @@ import { Pill } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
 import { getCustomer, setCustomerStage, patch, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/data/admin";
-import { getHomes } from "@/lib/data/homes";
+import { getHomes } from "@/lib/homes";
 import { REQUIRED_ITEMS } from "@/lib/data/documents";
 import { HOME_PREFERENCES } from "@/lib/data/profile";
 

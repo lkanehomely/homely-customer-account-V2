@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Pill, euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
-import { STATUS_LABEL } from "@/lib/data/homes";
+import { STATUS_LABEL } from "@/lib/homes";
 import { planForHome } from "@/lib/data/affordability";
 import { isSaved, toggleSaved, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
 import { requestViewing } from "@/lib/data/scheduling";
