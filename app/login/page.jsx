@@ -123,7 +123,7 @@ export default function LoginPage() {
           </div>
         </Card>
         <p style={{ textAlign: "center", marginTop: 16, fontSize: 12 }}>
-          <a href="https://homely-website.vercel.app" style={{ color: C.muted }}>← Back to homely.ie</a>
+          <a href="https://ownhomely.com" style={{ color: C.muted }}>← Back to ownhomely.com</a>
         </p>
       </div>
     </div>

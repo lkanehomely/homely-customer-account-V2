@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { ADVISOR, SUGGESTIONS, getThread, sendMessage, appendAdvisorReply, autoReplyFor, markRead } from "@/lib/data/messages";
+import { ADVISOR, SUGGESTIONS, loadThread, sendCustomerMessage, markRead } from "@/lib/messages";
 
 function dayLabel(iso) {
   const d = new Date(iso);
@@ -22,21 +22,16 @@ export default function MessagesPage() {
   const [typing, setTyping] = useState(false);
   const scroller = useRef(null);
 
-  useEffect(() => { setThread(getThread()); markRead(); }, []);
+  useEffect(() => { loadThread().then(setThread); markRead(); }, []);
   useEffect(() => {
     if (scroller.current) scroller.current.scrollTop = scroller.current.scrollHeight;
   }, [thread, typing]);
 
-  const send = (text) => {
+  const send = async (text) => {
     const msg = (text ?? draft).trim();
     if (!msg) return;
-    setThread(sendMessage(msg));
     setDraft("");
-    setTyping(true);
-    setTimeout(() => {
-      setThread(appendAdvisorReply(autoReplyFor(msg)));
-      setTyping(false);
-    }, 1600);
+    setThread(await sendCustomerMessage(msg));
   };
 
   let lastDay = null;

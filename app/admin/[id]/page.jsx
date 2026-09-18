@@ -20,7 +20,7 @@ export default function AdminCustomer() {
   const [reply, setReply] = useState("");
 
   const refresh = () => getCustomer(id).then(setC);
-  useEffect(() => { refresh(); getHomes().then(setHomes); setMessages(getCustomerMessages(id)); }, [id]);
+  useEffect(() => { refresh(); getHomes().then(setHomes); getCustomerMessages(id).then(setMessages); }, [id]);
   if (!c) return null;
 
   const ctx = customerCtx(c);
@@ -39,7 +39,7 @@ export default function AdminCustomer() {
   const changeMoveIn = async (date) => { await setMoveIn(id, date || null); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
   const changePlan = async (field, value) => { await setPlan(id, { [field]: value }); refresh(); };
   const reviewDoc = async (itemId, status) => { await reviewCustomerDoc(id, itemId, status); addLog(`${status === "accepted" ? "Accepted" : "Rejected"} a document`); refresh(); };
-  const sendReply = () => { const t = reply.trim(); if (!t) return; setMessages(sendAdminMessage(id, t)); setReply(""); addLog("Replied to customer"); };
+  const sendReply = async () => { const t = reply.trim(); if (!t) return; setReply(""); setMessages(await sendAdminMessage(id, t)); addLog("Replied to customer"); };
 
   const input = { width: "100%", padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13.5, background: "#fff", color: C.ink };
 

@@ -9,7 +9,7 @@ import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
 import { isFreshDemo } from "@/lib/demoAccount";
-import { getUnread } from "@/lib/data/messages";
+import { getUnread } from "@/lib/messages";
 import { getStage, capabilities } from "@/lib/lifecycle";
 
 // `mobile` items appear in the bottom bar; the rest live in the "More" sheet.
@@ -68,7 +68,7 @@ export default function AccountShell({ children }) {
       if (!u) { router.replace("/login"); return; }
       if (!SUPABASE_ENABLED && !isFreshDemo()) seedIfEmpty(); // seed sample history only for the default demo, not a fresh sign-up
       setUser(u);
-      setUnread(getUnread());
+      getUnread().then(setUnread);
       setStageValue(await getStage());
       setReady(true);
     })();
@@ -79,7 +79,7 @@ export default function AccountShell({ children }) {
   // (unread, stage) whenever the route changes, and close the mobile sheet. The
   // signed-in user is set once on mount above.
   useEffect(() => {
-    setUnread(getUnread());
+    getUnread().then(setUnread);
     getStage().then(setStageValue);
     setMoreOpen(false);
   }, [pathname]);
