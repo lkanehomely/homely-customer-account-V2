@@ -111,8 +111,8 @@ export default function DocumentsPage() {
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px 20px" }}>
             <Detail label="Name" value={fullName(profile)} />
             <Detail label="Email" value={profile.email} />
-            <Detail label="Phone" value={profile.phone} />
-            <Detail label="Address" value={`${profile.addressLine1}, ${profile.addressCity}, ${profile.addressCounty} ${profile.eircode}`} />
+            <Detail label="Phone" value={profile.phone || "—"} />
+            <Detail label="Address" value={[profile.addressLine1, profile.addressCity, profile.addressCounty, profile.eircode].filter(Boolean).join(", ") || "—"} />
             {profile.coApplicant?.name && <Detail label="Co-applicant" value={profile.coApplicant.name} />}
           </div>
         </Card>

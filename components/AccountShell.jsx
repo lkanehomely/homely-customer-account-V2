@@ -8,6 +8,7 @@ import { C, FONT, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
 import { seedIfEmpty } from "@/lib/data/savedHomes";
+import { isFreshDemo } from "@/lib/demoAccount";
 import { getUnread } from "@/lib/data/messages";
 import { getStage, capabilities } from "@/lib/lifecycle";
 
@@ -65,7 +66,7 @@ export default function AccountShell({ children }) {
       const u = await currentUser();
       if (!active) return;
       if (!u) { router.replace("/login"); return; }
-      if (!SUPABASE_ENABLED) seedIfEmpty(); // demo history only in prototype mode
+      if (!SUPABASE_ENABLED && !isFreshDemo()) seedIfEmpty(); // seed sample history only for the default demo, not a fresh sign-up
       setUser(u);
       setUnread(getUnread());
       setStageValue(await getStage());
