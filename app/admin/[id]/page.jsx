@@ -26,7 +26,14 @@ export default function AdminCustomer() {
   // Seed the draft from the record when the customer loads / changes (not on
   // every refresh, so in-progress edits aren't clobbered).
   useEffect(() => {
-    if (c) setPp({ assignedHomeId: c.assignedHomeId || "", moveInDate: c.moveInDate || "", rent: c.plan?.rent ?? "", termMonths: c.plan?.termMonths ?? "", estValue: c.plan?.estValue ?? "" });
+    if (c) {
+      const isCustom = !c.assignedHomeId && !!c.assignedProperty; // a home they chose (off-catalogue)
+      setPp({
+        assignedHomeId: c.assignedHomeId || (isCustom ? "__own__" : ""),
+        assignedLabel: isCustom ? c.assignedProperty : "",
+        moveInDate: c.moveInDate || "", rent: c.plan?.rent ?? "", termMonths: c.plan?.termMonths ?? "", estValue: c.plan?.estValue ?? "",
+      });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [c?.id]);
   if (!c) return null;
@@ -48,11 +55,14 @@ export default function AdminCustomer() {
   const savePropertyPlan = async () => {
     if (!pp) return;
     const num = (v) => (v === "" || v == null ? null : Number(v));
-    await assignProperty(id, pp.assignedHomeId || null);
+    const isCustom = pp.assignedHomeId === "__own__";
+    const homeId = isCustom ? null : (pp.assignedHomeId || null);
+    const home = homes.find((x) => x.id === homeId);
+    const label = isCustom ? (pp.assignedLabel || null) : (home ? `${home.name}, ${(home.town || "").split(",")[0]}` : null);
+    await assignProperty(id, homeId, label);
     await setMoveIn(id, pp.moveInDate || null);
     await setPlan(id, { rent: num(pp.rent), termMonths: num(pp.termMonths), estValue: num(pp.estValue) });
-    const h = homes.find((x) => x.id === pp.assignedHomeId);
-    addLog(`Saved property & plan${h ? ` · ${h.name}` : ""}${pp.moveInDate ? ` · move-in ${pp.moveInDate}` : ""}`);
+    addLog(`Saved property & plan${label ? ` · ${label}` : ""}${pp.moveInDate ? ` · move-in ${pp.moveInDate}` : ""}`);
     setPpSaved(true); setTimeout(() => setPpSaved(false), 2500);
     refresh();
   };
@@ -113,9 +123,15 @@ export default function AdminCustomer() {
             <Field label="Assigned property">
               <select value={d.assignedHomeId || ""} onChange={(e) => setPpField({ assignedHomeId: e.target.value })} style={input}>
                 <option value="">— none —</option>
-                {homes.map((h) => <option key={h.id} value={h.id}>{h.name}, {(h.town || "").split(",")[0]} ({h.status})</option>)}
+                <optgroup label="Our homes">
+                  {homes.map((h) => <option key={h.id} value={h.id}>{h.name}, {(h.town || "").split(",")[0]} ({h.status})</option>)}
+                </optgroup>
+                <option value="__own__">+ A home they chose (enter address)…</option>
               </select>
-              {!d.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
+              {d.assignedHomeId === "__own__" && (
+                <input style={{ ...input, marginTop: 8 }} value={d.assignedLabel || ""} onChange={(e) => setPpField({ assignedLabel: e.target.value })} placeholder="Address of the home they found, e.g. 14 Oak Rise, Maynooth, Co. Kildare" />
+              )}
+              {d.assignedHomeId !== "__own__" && !d.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <Field label="Move-in date"><input type="date" value={d.moveInDate || ""} onChange={(e) => setPpField({ moveInDate: e.target.value })} style={input} /></Field>
