@@ -7,7 +7,7 @@ import Logo from "@/components/brand/Logo";
 import { C, FONT, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
-import { seedIfEmpty } from "@/lib/data/savedHomes";
+import { seedIfEmpty } from "@/lib/savedHomes";
 import { isFreshDemo } from "@/lib/demoAccount";
 import { getUnread } from "@/lib/messages";
 import { getStage, capabilities } from "@/lib/lifecycle";

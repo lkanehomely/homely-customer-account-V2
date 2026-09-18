@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Pill, euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { STATUS_LABEL } from "@/lib/homes";
 import { planForHome } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
-import { requestViewing } from "@/lib/data/scheduling";
+import { isSaved, toggleSaved, getViewed, isWaitlisted, joinWaitlist } from "@/lib/savedHomes";
+import { requestViewing } from "@/lib/scheduling";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
 
@@ -15,26 +15,32 @@ const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy
 // "From (indicative)"), in the account theme — plus the account's own actions:
 // save, book a viewing, and a link to model the home's plan.
 export default function HomeCard({ home, onChange }) {
-  const [saved, setSaved] = useState(isSaved(home.id));
+  const [saved, setSaved] = useState(false);
   const [pop, setPop] = useState(0);
-  const [viewing, setViewing] = useState(!!getViewed()[home.id]?.viewingBooked);
+  const [viewing, setViewing] = useState(false);
   const [justBooked, setJustBooked] = useState(false);
-  const [waitlisted, setWaitlisted] = useState(isWaitlisted(home.id));
+  const [waitlisted, setWaitlisted] = useState(false);
+
+  useEffect(() => {
+    isSaved(home.id).then(setSaved);
+    getViewed().then((v) => setViewing(!!v[home.id]?.viewingBooked));
+    isWaitlisted(home.id).then(setWaitlisted);
+  }, [home.id]);
 
   const canView = home.status === "available" || home.status === "reserved";
   const plan = planForHome(home);
   const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
 
-  const heart = (e) => {
+  const heart = async (e) => {
     e.preventDefault();
-    const v = toggleSaved(home.id);
+    const v = await toggleSaved(home.id);
     setSaved(v);
     if (v) setPop((p) => p + 1);
     onChange && onChange();
   };
-  const book = (e) => {
+  const book = async (e) => {
     e.preventDefault();
-    requestViewing(home.id);
+    await requestViewing(home.id);
     setViewing(true);
     setJustBooked(true);
     onChange && onChange();
@@ -91,7 +97,7 @@ export default function HomeCard({ home, onChange }) {
           ) : waitlisted ? (
             <Pill tone="ok">✓ On the waitlist</Pill>
           ) : (
-            <button type="button" onClick={(e) => { e.preventDefault(); joinWaitlist(home.id); setWaitlisted(true); onChange && onChange(); }} style={btn(true)}>Join waitlist</button>
+            <button type="button" onClick={async (e) => { e.preventDefault(); await joinWaitlist(home.id); setWaitlisted(true); onChange && onChange(); }} style={btn(true)}>Join waitlist</button>
           )}
           <Link href={`/account/homes/${home.id}`} style={{ ...btn(false), textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>View home</Link>
         </div>

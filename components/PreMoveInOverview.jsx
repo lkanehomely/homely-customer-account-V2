@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageIndex } from "@/lib/data/lifecycle";
 import { documentsProgress } from "@/lib/documents";
 import { loadProfile, saveProfile, HOME_PREFERENCES } from "@/lib/profile";
-import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
+import { getSavedIds, getViewed } from "@/lib/savedHomes";
 
 // Overview for customers who haven't moved in yet (getting ready / approved).
 // Payments + the ownership tracker aren't shown yet; the focus is getting
@@ -21,8 +21,10 @@ export default function PreMoveInOverview({ journey, stage }) {
 
   useEffect(() => {
     documentsProgress().then(setDoc);
-    const v = getViewed();
-    setCounts({ saved: getSavedIds().length, viewings: Object.values(v).filter((x) => x.viewingBooked).length });
+    (async () => {
+      const [ids, v] = await Promise.all([getSavedIds(), getViewed()]);
+      setCounts({ saved: ids.length, viewings: Object.values(v).filter((x) => x.viewingBooked).length });
+    })();
     (async () => {
       const p = await loadProfile();
       setProfileDone(!!(p.phone && p.dob && p.addressLine1));

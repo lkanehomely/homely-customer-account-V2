@@ -8,9 +8,9 @@ import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getHome, STATUS_LABEL } from "@/lib/homes";
 import { planForHome, allInMonthly } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, markViewed, getViewed, isWaitlisted, joinWaitlist } from "@/lib/data/savedHomes";
-import { requestViewing } from "@/lib/data/scheduling";
-import { hasApplied, getApplications, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
+import { isSaved, toggleSaved, markViewed, getViewed, isWaitlisted, joinWaitlist } from "@/lib/savedHomes";
+import { requestViewing } from "@/lib/scheduling";
+import { getApplications, applyForHome, APPLICATION_STATUS_LABEL } from "@/lib/applications";
 import { documentsComplete, documentsProgress } from "@/lib/documents";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
@@ -25,17 +25,21 @@ export default function HomeDetailPage() {
   const [applied, setApplied] = useState(false);
   const [gate, setGate] = useState(false);
   const [waitlisted, setWaitlisted] = useState(false);
+  const [appStatus, setAppStatus] = useState(null);
   const [docProg, setDocProg] = useState({ done: 0, total: 0 });
 
   useEffect(() => {
-    getHome(id).then((h) => {
+    getHome(id).then(async (h) => {
       if (!h) return;
       setHome(h);
       markViewed(h.id);
-      setSaved(isSaved(h.id));
-      setViewing(!!getViewed()[h.id]?.viewingBooked);
-      setApplied(hasApplied(h.id));
-      setWaitlisted(isWaitlisted(h.id));
+      setSaved(await isSaved(h.id));
+      const v = await getViewed();
+      setViewing(!!v[h.id]?.viewingBooked);
+      const mine = (await getApplications()).find((a) => a.homeId === h.id);
+      setApplied(!!mine);
+      setAppStatus(mine?.status || null);
+      setWaitlisted(await isWaitlisted(h.id));
     });
     documentsProgress().then(setDocProg);
   }, [id]);
@@ -46,12 +50,13 @@ export default function HomeDetailPage() {
   const plan = planForHome(home);
   const gallery = home.gallery && home.gallery.length ? home.gallery : [home.photo];
 
-  const heart = () => { const v = toggleSaved(home.id); setSaved(v); };
+  const heart = async () => { setSaved(await toggleSaved(home.id)); };
   const book = async () => { await requestViewing(home.id); setViewing(true); setJustBooked(true); };
   const apply = async () => {
     if (!(await documentsComplete())) { setGate(true); return; }
     await applyForHome(home.id);
     setApplied(true);
+    setAppStatus("under-review");
   };
 
   return (
@@ -160,7 +165,7 @@ export default function HomeDetailPage() {
               {canView ? (
                 applied ? (
                   <div style={{ textAlign: "center", background: C.greenTint, borderRadius: RADIUS.md, padding: "10px 12px" }}>
-                    <Pill tone="ok">✓ Applied · {APPLICATION_STATUS_LABEL[getApplications().find((a) => a.homeId === home.id)?.status] || APPLICATION_STATUS_LABEL["under-review"]}</Pill>
+                    <Pill tone="ok">✓ Applied · {APPLICATION_STATUS_LABEL[appStatus] || APPLICATION_STATUS_LABEL["under-review"]}</Pill>
                     <Muted size={11.5} style={{ marginTop: 6 }}>Our team is reviewing you for this home.</Muted>
                   </div>
                 ) : (
@@ -173,7 +178,7 @@ export default function HomeDetailPage() {
                     <Muted size={11.5} style={{ marginTop: 6 }}>We'll let you know the moment it's available{home.availableFrom ? ` (${home.availableFrom})` : ""}.</Muted>
                   </div>
                 ) : (
-                  <Button variant="primary" full onClick={() => { joinWaitlist(home.id); setWaitlisted(true); }}>Join the waitlist</Button>
+                  <Button variant="primary" full onClick={async () => { await joinWaitlist(home.id); setWaitlisted(true); }}>Join the waitlist</Button>
                 )
               ) : (
                 <div style={{ textAlign: "center", background: C.paper, border: `1px solid ${C.line}`, borderRadius: RADIUS.md, padding: "10px 12px" }}>

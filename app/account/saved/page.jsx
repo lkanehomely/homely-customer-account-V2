@@ -6,18 +6,23 @@ import HomeCard from "@/components/HomeCard";
 import { H, Muted, Button, Card, Pill, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY } from "@/lib/theme";
 import { getHomes } from "@/lib/homes";
-import { getSavedIds, getViewed } from "@/lib/data/savedHomes";
-import { getApplications, APPLICATION_STATUS_LABEL } from "@/lib/data/applications";
+import { getSavedIds, getViewed } from "@/lib/savedHomes";
+import { getApplications, APPLICATION_STATUS_LABEL } from "@/lib/applications";
 
 export default function SavedPage() {
   const [homes, setHomes] = useState([]);
+  const [savedIds, setSavedIds] = useState([]);
+  const [viewed, setViewed] = useState({});
+  const [apps, setApps] = useState([]);
   const [tick, setTick] = useState(0);
 
   useEffect(() => { getHomes().then(setHomes); }, []);
+  useEffect(() => {
+    getSavedIds().then(setSavedIds);
+    getViewed().then(setViewed);
+    getApplications().then(setApps);
+  }, [tick]);
 
-  const savedIds = getSavedIds();
-  const viewed = getViewed();
-  const apps = getApplications();
   const appMap = Object.fromEntries(apps.map((a) => [a.homeId, a]));
   const viewedIds = Object.keys(viewed).sort(
     (a, b) => new Date(viewed[b]?.lastViewed || 0) - new Date(viewed[a]?.lastViewed || 0)

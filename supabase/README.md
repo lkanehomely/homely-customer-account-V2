@@ -11,6 +11,7 @@ the prototype keeps running on its localStorage stub in the meantime.
 | `supabase/migrations/0002_homes_public.sql` | Public read on listings + public `homes-media` photo bucket. |
 | `supabase/migrations/0003_homes_shape.sql` | Aligns homes columns with the real listing shape (string beds/term/remaining, `sold` status). |
 | `supabase/migrations/0004_profile_income.sql` | Adds `profiles.income` (shown in the back-office). |
+| `supabase/migrations/0005_waitlist_per_home.sql` | Makes the waitlist per-home (PK becomes profile_id + home_id). |
 | `scripts/seed-homes.mjs` | Loads the 7 prototype listings into `homes`/`home_types`. |
 | `.env.local.example` | The env vars to fill in. |
 | `lib/supabase/env.js` | `SUPABASE_ENABLED` flag + env accessors. |
@@ -25,7 +26,8 @@ the prototype keeps running on its localStorage stub in the meantime.
 1. **Create a project** at [supabase.com](https://supabase.com) (region: EU/Ireland).
 2. **Run the migrations in order** — SQL Editor → paste and Run each of
    `0001_init.sql`, `0002_homes_public.sql`, `0003_homes_shape.sql`,
-   `0004_profile_income.sql`. (Or `supabase link` + `supabase db push`.)
+   `0004_profile_income.sql`, `0005_waitlist_per_home.sql`. (Or `supabase link`
+   + `supabase db push`.)
 3. **Fill env** — copy `.env.local.example` → `.env.local`, paste the Project
    URL + anon key + service-role key (Settings → API).
 4. **Seed homes** — load the 7 listings into `homes`/`home_types`:
