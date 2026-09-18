@@ -18,13 +18,22 @@ export default function AdminCustomer() {
   const [log, setLog] = useState([]);
   const [messages, setMessages] = useState([]);
   const [reply, setReply] = useState("");
+  const [pp, setPp] = useState(null); // property & plan draft (saved on demand)
+  const [ppSaved, setPpSaved] = useState(false);
 
   const refresh = () => getCustomer(id).then(setC);
   useEffect(() => { refresh(); getHomes().then(setHomes); getCustomerMessages(id).then(setMessages); }, [id]);
+  // Seed the draft from the record when the customer loads / changes (not on
+  // every refresh, so in-progress edits aren't clobbered).
+  useEffect(() => {
+    if (c) setPp({ assignedHomeId: c.assignedHomeId || "", moveInDate: c.moveInDate || "", rent: c.plan?.rent ?? "", termMonths: c.plan?.termMonths ?? "", estValue: c.plan?.estValue ?? "" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c?.id]);
   if (!c) return null;
 
   const ctx = customerCtx(c);
   const idx = stageIndex(c.stage);
+  const d = pp || {};
   const addLog = (text) => setLog((l) => [{ text, at: new Date() }, ...l]);
 
   const trySetStage = async (target) => {
@@ -35,9 +44,18 @@ export default function AdminCustomer() {
     addLog(`Stage set to "${stageMeta(target).label}"`);
     refresh();
   };
-  const assignHome = async (homeId) => { await assignProperty(id, homeId || null); const h = homes.find((x) => x.id === homeId); addLog(h ? `Assigned property: ${h.name}` : "Property unassigned"); refresh(); };
-  const changeMoveIn = async (date) => { await setMoveIn(id, date || null); addLog(date ? `Move-in date set: ${date}` : "Move-in date cleared"); refresh(); };
-  const changePlan = async (field, value) => { await setPlan(id, { [field]: value }); refresh(); };
+  const setPpField = (patch) => setPp((p) => ({ ...(p || {}), ...patch }));
+  const savePropertyPlan = async () => {
+    if (!pp) return;
+    const num = (v) => (v === "" || v == null ? null : Number(v));
+    await assignProperty(id, pp.assignedHomeId || null);
+    await setMoveIn(id, pp.moveInDate || null);
+    await setPlan(id, { rent: num(pp.rent), termMonths: num(pp.termMonths), estValue: num(pp.estValue) });
+    const h = homes.find((x) => x.id === pp.assignedHomeId);
+    addLog(`Saved property & plan${h ? ` · ${h.name}` : ""}${pp.moveInDate ? ` · move-in ${pp.moveInDate}` : ""}`);
+    setPpSaved(true); setTimeout(() => setPpSaved(false), 2500);
+    refresh();
+  };
   const reviewDoc = async (itemId, status) => { await reviewCustomerDoc(id, itemId, status); addLog(`${status === "accepted" ? "Accepted" : "Rejected"} a document`); refresh(); };
   const sendReply = async () => { const t = reply.trim(); if (!t) return; setReply(""); setMessages(await sendAdminMessage(id, t)); addLog("Replied to customer"); };
 
@@ -93,17 +111,22 @@ export default function AdminCustomer() {
           {/* Property + plan */}
           <Panel title="Property & plan">
             <Field label="Assigned property">
-              <select value={c.assignedHomeId || ""} onChange={(e) => assignHome(e.target.value)} style={input}>
+              <select value={d.assignedHomeId || ""} onChange={(e) => setPpField({ assignedHomeId: e.target.value })} style={input}>
                 <option value="">— none —</option>
                 {homes.map((h) => <option key={h.id} value={h.id}>{h.name}, {(h.town || "").split(",")[0]} ({h.status})</option>)}
               </select>
-              {!c.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
+              {!d.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-              <Field label="Move-in date"><input type="date" value={c.moveInDate || ""} onChange={(e) => changeMoveIn(e.target.value)} style={input} /></Field>
-              <Field label="Monthly rent (€)"><input type="number" value={c.plan?.rent || ""} onChange={(e) => changePlan("rent", Number(e.target.value))} style={input} placeholder="—" /></Field>
-              <Field label="Term (months)"><input type="number" value={c.plan?.termMonths || ""} onChange={(e) => changePlan("termMonths", Number(e.target.value))} style={input} placeholder="—" /></Field>
-              <Field label="Estimated value (€)"><input type="number" value={c.plan?.estValue || ""} onChange={(e) => changePlan("estValue", Number(e.target.value))} style={input} placeholder="—" /></Field>
+              <Field label="Move-in date"><input type="date" value={d.moveInDate || ""} onChange={(e) => setPpField({ moveInDate: e.target.value })} style={input} /></Field>
+              <Field label="Monthly rent (€)"><input type="number" value={d.rent ?? ""} onChange={(e) => setPpField({ rent: e.target.value })} style={input} placeholder="—" /></Field>
+              <Field label="Term (months)"><input type="number" value={d.termMonths ?? ""} onChange={(e) => setPpField({ termMonths: e.target.value })} style={input} placeholder="—" /></Field>
+              <Field label="Estimated value (€)"><input type="number" value={d.estValue ?? ""} onChange={(e) => setPpField({ estValue: e.target.value })} style={input} placeholder="—" /></Field>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
+              <button type="button" onClick={savePropertyPlan} disabled={!pp} style={{ background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.md, padding: "9px 16px", fontSize: 13, fontWeight: 600, cursor: pp ? "pointer" : "not-allowed", fontFamily: FONT }}>Save changes</button>
+              {ppSaved && <span style={{ fontSize: 12.5, color: C.green, fontWeight: 600 }}>✓ Saved</span>}
+              <span style={{ fontSize: 11.5, color: C.muted }}>A property + move-in date are needed to mark “Moved in”.</span>
             </div>
           </Panel>
 
