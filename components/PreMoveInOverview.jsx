@@ -7,6 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageIndex } from "@/lib/data/lifecycle";
 import { documentsProgress } from "@/lib/documents";
 import { loadProfile, saveProfile, HOME_PREFERENCES } from "@/lib/profile";
+import { currentUser } from "@/lib/session";
 import { getSavedIds, getViewed } from "@/lib/savedHomes";
 
 // Overview for customers who haven't moved in yet (getting ready / approved).
@@ -17,7 +18,7 @@ export default function PreMoveInOverview({ journey, stage }) {
   const [counts, setCounts] = useState({ saved: 0, viewings: 0 });
   const [profileDone, setProfileDone] = useState(true);
   const [pref, setPref] = useState(null);
-  const [firstName, setFirstName] = useState(journey.name);
+  const [firstName, setFirstName] = useState("there");
 
   useEffect(() => {
     documentsProgress().then(setDoc);
@@ -29,7 +30,11 @@ export default function PreMoveInOverview({ journey, stage }) {
       const p = await loadProfile();
       setProfileDone(!!(p.phone && p.dob && p.addressLine1));
       setPref(p.homePreference);
+      // Greet by the real profile name; if the profile is still sparse (new
+      // user), fall back to the signed-in identity, then a neutral "there" —
+      // never the demo persona.
       if (p.firstName) setFirstName(p.firstName);
+      else { const u = await currentUser(); if (u?.name) setFirstName(u.name); }
     })();
   }, []);
 

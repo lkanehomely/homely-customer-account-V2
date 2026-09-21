@@ -41,7 +41,8 @@ export default function AdminPropertiesPage() {
       {homes === null ? (
         <p style={{ color: "#8A8A90", fontSize: 13.5 }}>Loading…</p>
       ) : (
-        <div style={{ background: "#fff", border: "1px solid #E7E7EA", borderRadius: RADIUS.lg, overflow: "hidden" }}>
+        <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", background: "#fff", border: "1px solid #E7E7EA", borderRadius: RADIUS.lg }}>
+         <div style={{ minWidth: 640 }}>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr 0.9fr auto", gap: 12, padding: "11px 18px", borderBottom: "1px solid #EFEFF1", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9A9AA0", textTransform: "uppercase" }}>
             <span>Property</span><span>Location</span><span>Type</span><span>Status</span><span></span>
           </div>
@@ -61,6 +62,7 @@ export default function AdminPropertiesPage() {
             );
           })}
           {homes.length === 0 && <div style={{ padding: 22, color: "#9A9AA0", fontSize: 13.5 }}>No properties yet. Add your first.</div>}
+         </div>
         </div>
       )}
     </div>

@@ -1,7 +1,19 @@
-# Supabase setup (Stage A)
+# Supabase setup
 
 Everything here is **inert until you configure a project and flip the flag** —
 the prototype keeps running on its localStorage stub in the meantime.
+
+> **Status (2026-09-21): LIVE.** Connected to a Supabase project, migrations
+> `0001`–`0007` applied, the 7 listings seeded, and `NEXT_PUBLIC_USE_SUPABASE=1`
+> in `.env.local`. Staff back-office verified end to end (auth gate, customer
+> list, property create/edit through RLS). New migrations since Stage A:
+> `0007_applications_unique.sql` (one application per customer×home). The homes
+> seed can also be applied as SQL — see `supabase/seed-homes.sql` /
+> `supabase/apply-catchup-and-seed.sql` — when the service-role key isn't handy
+> for the Node seed script.
+>
+> **Staff granted** (`role = 'staff'`): `lucas@`, `andrew@`, `richie@`,
+> `jennie@ownhomely.com`. Grant/verify SQL: `supabase/grant-staff.sql`.
 
 ## What's scaffolded
 
@@ -13,6 +25,8 @@ the prototype keeps running on its localStorage stub in the meantime.
 | `supabase/migrations/0004_profile_income.sql` | Adds `profiles.income` (shown in the back-office). |
 | `supabase/migrations/0005_waitlist_per_home.sql` | Makes the waitlist per-home (PK becomes profile_id + home_id). |
 | `supabase/migrations/0006_assigned_property_label.sql` | Lets a customer be matched to an off-catalogue home they chose (free label). |
+| `supabase/migrations/0007_applications_unique.sql` | Unique `(profile_id, home_id)` on applications so `applyForHome` upserts (no duplicate applications). |
+| `supabase/migrations/0008_profile_role.sql` | Adds `profiles.role` mirrored from the auth role (signup + on change), so the back-office customer list excludes staff. |
 | `scripts/seed-homes.mjs` | Loads the 7 prototype listings into `homes`/`home_types`. |
 | `.env.local.example` | The env vars to fill in. |
 | `lib/supabase/env.js` | `SUPABASE_ENABLED` flag + env accessors. |

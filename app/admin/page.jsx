@@ -55,8 +55,9 @@ export default function AdminHome() {
         )}
       </div>
 
-      {/* Table */}
-      <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, overflow: "hidden" }}>
+      {/* Table (scrolls horizontally on narrow screens instead of clipping) */}
+      <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg }}>
+       <div style={{ minWidth: 680 }}>
         <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: C.muted }}>
           <span>Customer</span><span>Stage</span><span>Property</span><span>Documents</span><span>Last active</span>
         </div>
@@ -73,6 +74,7 @@ export default function AdminHome() {
           </Link>
         ))}
         {filtered.length === 0 && <div style={{ padding: 24, textAlign: "center", color: C.muted, fontSize: 13.5 }}>No customers match.</div>}
+       </div>
       </div>
     </div>
   );

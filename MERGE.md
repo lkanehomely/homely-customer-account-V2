@@ -1,3 +1,8 @@
+> **Superseded (2026-09-21).** We chose to deploy this app standalone at
+> `account.ownhomely.com` and integrate via links + the shared Supabase DB
+> instead of merging into Andrew's repo. See **`SUBDOMAIN-SETUP.md`**. Kept for
+> history in case a full in-repo merge is revisited later.
+
 # Merging the customer account into the Homely website
 
 Goal: fold this app into Andrew's website repo (the one serving **ownhomely.com**)

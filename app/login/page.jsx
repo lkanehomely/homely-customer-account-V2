@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [notice, setNotice] = useState(null);
 
   useEffect(() => {
-    currentUser().then((u) => { if (u) router.replace("/account"); });
+    currentUser().then((u) => { if (u) router.replace(u.isStaff ? "/admin" : "/account"); });
   }, [router]);
 
   const submit = async (e) => {
@@ -36,7 +36,9 @@ export default function LoginPage() {
       if (mode === "signin") {
         const { ok, error } = await signInWithPassword(email, password);
         if (!ok) { setError(error || "Couldn't sign in — check your details."); return; }
-        router.replace("/account");
+        // Staff land in the back-office; customers in their account.
+        const u = await currentUser();
+        router.replace(u?.isStaff ? "/admin" : "/account");
       } else {
         const [first, ...rest] = name.trim().split(" ");
         const { ok, error, needsConfirm } = await signUpWithPassword(email, password, {
