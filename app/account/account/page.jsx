@@ -7,7 +7,7 @@ import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
-import { signOut } from "@/lib/session";
+import { signOut, setPassword } from "@/lib/session";
 import { loadProfile, saveProfile, fullName, initials } from "@/lib/profile";
 import { ADVISOR } from "@/lib/data/messages";
 
@@ -138,33 +138,43 @@ export default function AccountPage() {
 }
 
 // ── Security (its own state so it doesn't touch the profile) ──────────────────
+// Set or change the password. No "current password" needed — the signed-in
+// session authorises the change, which also lets customers who arrived via a
+// magic link add a password for the first time.
 function SecuritySection() {
-  const [cur, setCur] = useState("");
   const [nw, setNw] = useState("");
   const [conf, setConf] = useState("");
   const [ok, setOk] = useState(false);
-  const [twoFA, setTwoFA] = useState(false);
-  const valid = cur && nw.length >= 8 && nw === conf;
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const valid = nw.length >= 8 && nw === conf && !busy;
+
+  const submit = async () => {
+    setErr(null); setBusy(true);
+    try {
+      const { ok: done, error } = await setPassword(nw);
+      if (!done) { setErr(error || "Couldn't update your password."); return; }
+      setOk(true); setNw(""); setConf("");
+      setTimeout(() => setOk(false), 2500);
+    } finally { setBusy(false); }
+  };
 
   return (
     <Card style={{ marginBottom: 16 }}>
-      <H size={17} style={{ marginBottom: 12 }}>Security</H>
-      <Row>
-        <Field label="Current password" type="password" value={cur} onChange={setCur} />
-        <span />
-      </Row>
+      <H size={17} style={{ marginBottom: 4 }}>Password</H>
+      <Muted size={12.5} style={{ marginBottom: 14 }}>
+        Set a password so you can sign in directly next time — handy if you got here from a magic link.
+      </Muted>
       <Row>
         <Field label="New password" type="password" value={nw} onChange={setNw} hint="At least 8 characters" />
         <Field label="Confirm new password" type="password" value={conf} onChange={setConf} />
       </Row>
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4 }}>
-        <Button variant="primary" size="sm" disabled={!valid} onClick={() => { setOk(true); setCur(""); setNw(""); setConf(""); setTimeout(() => setOk(false), 2200); }}>Update password</Button>
-        {ok && <Muted size={12} style={{ color: C.green }}>✓ Password updated</Muted>}
+        <Button variant="primary" size="sm" disabled={!valid} onClick={submit}>{busy ? "Saving…" : "Set password"}</Button>
+        {ok && <Muted size={12} style={{ color: C.green }}>✓ Password set</Muted>}
+        {err && <Muted size={12} style={{ color: C.danger }}>{err}</Muted>}
       </div>
-      <div style={{ borderTop: `1px solid ${C.lineSoft}`, marginTop: 14, paddingTop: 12 }}>
-        <Toggle label="Two-factor authentication" sub="Add a code from your phone when signing in" checked={twoFA} onChange={setTwoFA} />
-      </div>
-      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo — password and 2FA aren't wired to real auth yet.</Muted>}
+      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo — not wired to real auth.</Muted>}
     </Card>
   );
 }

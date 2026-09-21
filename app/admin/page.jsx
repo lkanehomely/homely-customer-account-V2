@@ -2,17 +2,42 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Pill } from "@/components/ui/kit";
+import { Pill, Button } from "@/components/ui/kit";
+import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta } from "@/lib/data/lifecycle";
-import { getCustomers, STAGE_TONE } from "@/lib/admin";
+import { getCustomers, STAGE_TONE, inviteCustomer } from "@/lib/admin";
 
 export default function AdminHome() {
   const [customers, setCustomers] = useState([]);
   const [q, setQ] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
 
-  useEffect(() => { getCustomers().then(setCustomers); }, []);
+  // Add-customer modal
+  const [addOpen, setAddOpen] = useState(false);
+  const [form, setForm] = useState({ firstName: "", lastName: "", email: "" });
+  const [addBusy, setAddBusy] = useState(false);
+  const [addError, setAddError] = useState(null);
+  const [addSent, setAddSent] = useState(null); // email of the last invite sent
+
+  const refresh = () => getCustomers().then(setCustomers);
+  useEffect(() => { refresh(); }, []);
+
+  const openAdd = () => { setForm({ firstName: "", lastName: "", email: "" }); setAddError(null); setAddSent(null); setAddOpen(true); };
+
+  const submitAdd = async () => {
+    setAddError(null);
+    setAddBusy(true);
+    try {
+      const { ok, error } = await inviteCustomer(form);
+      if (!ok) { setAddError(error || "Couldn't send the invite."); return; }
+      setAddSent(form.email.trim().toLowerCase());
+      setAddOpen(false);
+      refresh(); // the new customer shows up in the pipeline
+    } finally {
+      setAddBusy(false);
+    }
+  };
 
   const filtered = useMemo(() => customers.filter((c) => {
     if (stageFilter !== "all" && c.stage !== stageFilter) return false;
@@ -28,10 +53,52 @@ export default function AdminHome() {
 
   return (
     <div>
-      <div style={{ marginBottom: 18 }}>
-        <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: C.green }}>Customers</div>
-        <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy, margin: "4px 0 0" }}>All customers</h1>
+      <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
+        <div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: C.green }}>Customers</div>
+          <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy, margin: "4px 0 0" }}>All customers</h1>
+        </div>
+        <Button variant="primary" size="sm" onClick={openAdd}>+ Add customer</Button>
       </div>
+
+      {addSent && (
+        <div style={{ background: C.greenTint, border: `1px solid #CFE1D4`, color: C.greenDark, borderRadius: RADIUS.md, padding: "10px 14px", fontSize: 13, marginBottom: 16 }}>
+          Magic-link invite sent to <strong>{addSent}</strong>. They&apos;ll appear here once it&apos;s created; ask them to check their inbox (and spam) to sign in.
+        </div>
+      )}
+
+      <Modal
+        open={addOpen}
+        onClose={() => !addBusy && setAddOpen(false)}
+        title="Add a customer"
+        maxWidth={440}
+        actions={
+          <>
+            <Button variant="ghost" size="sm" onClick={() => setAddOpen(false)} disabled={addBusy}>Cancel</Button>
+            <Button variant="primary" size="sm" onClick={submitAdd} disabled={addBusy}>{addBusy ? "Sending…" : "Create & send magic link"}</Button>
+          </>
+        }
+      >
+        <p style={{ margin: "0 0 14px", fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
+          Creates the customer and emails them a magic link to sign into their account — no password needed. Re-sending to an existing email just sends a fresh link.
+        </p>
+        <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
+          <label style={{ flex: 1 }}>
+            <span style={addLabel}>First name</span>
+            <input style={addInput} value={form.firstName} onChange={(e) => setForm({ ...form, firstName: e.target.value })} placeholder="Sarah" />
+          </label>
+          <label style={{ flex: 1 }}>
+            <span style={addLabel}>Last name</span>
+            <input style={addInput} value={form.lastName} onChange={(e) => setForm({ ...form, lastName: e.target.value })} placeholder="Ryan" />
+          </label>
+        </div>
+        <label style={{ display: "block", marginBottom: 4 }}>
+          <span style={addLabel}>Email</span>
+          <input style={addInput} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="sarah@example.com"
+            onKeyDown={(e) => { if (e.key === "Enter" && !addBusy) submitAdd(); }} />
+        </label>
+        {addError && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10 }}>{addError}</p>}
+      </Modal>
 
       {/* Stage summary */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 18 }}>
@@ -79,3 +146,6 @@ export default function AdminHome() {
     </div>
   );
 }
+
+const addLabel = { fontSize: 12, fontWeight: 600, color: C.body, marginBottom: 5, display: "block" };
+const addInput = { width: "100%", padding: "9px 11px", borderRadius: RADIUS.md, border: `1px solid ${C.line}`, fontSize: 13.5, fontFamily: FONT, color: C.ink, background: "#fff", boxSizing: "border-box" };
