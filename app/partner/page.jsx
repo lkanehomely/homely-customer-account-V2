@@ -57,10 +57,29 @@ export default function PartnerOverview() {
         <Stat label="Gross monthly income" value={euro(k.grossMonthly)} sub={`${euro(k.annualGross, { compact: true })} p.a.`} />
       </div>
 
-      {/* Rolling LTV + value chart */}
-      <div style={{ marginBottom: 24 }}>
-        <SectionTitle sub="Projected annual portfolio value against outstanding debt — LTV falls as value grows and debt amortises.">Loan-to-value &amp; portfolio value</SectionTitle>
-        <Card><LtvChart series={series} /></Card>
+      {/* LTV chart + net income cashflow, side by side */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 16, marginBottom: 16 }} className="pt-cols">
+        <div>
+          <SectionTitle sub="Projected annual value vs outstanding debt — LTV falls as value grows.">Loan-to-value &amp; portfolio value</SectionTitle>
+          <Card><LtvChart series={series} /></Card>
+        </div>
+        <div>
+          <SectionTitle sub="Annualised, net of fee &amp; debt service.">Net income &amp; cashflow</SectionTitle>
+          <Card>
+            <CashRow label="Gross rental income" value={`+${euro(cf.grossAnnual)}`} note="Rent + option, p.a." />
+            <CashRow label={`Platform & management fee (${cf.feePct}%)`} value={`−${euro(cf.fee)}`} negative />
+            <CashRow label="Net operating income" value={euro(cf.noi)} strong divider />
+            <CashRow label={`Debt service · interest (${cf.ratePct}%)`} value={`−${euro(cf.interest)}`} negative />
+            <CashRow label="Net cashflow to equity" value={euro(cf.net)} accent divider note={`≈ ${euro(cf.netMonthly)}/mo`} />
+          </Card>
+        </div>
+      </div>
+
+      {/* Return metrics */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 24 }}>
+        <Stat label="Net operating yield" value={`${cf.netYield.toFixed(1)}%`} sub="NOI on portfolio value" />
+        <Stat label="Cash-on-cash return" value={`${cf.cashOnCash.toFixed(1)}%`} sub="Net cashflow on equity" />
+        <Stat label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "—"} sub="NOI ÷ interest" />
       </div>
 
       {/* Equity/debt + allocation */}
@@ -100,27 +119,6 @@ export default function PartnerOverview() {
           </Card>
         </div>
         <style>{`@media (max-width: 820px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
-      </div>
-
-      {/* Net income & cashflow */}
-      <div style={{ marginBottom: 24 }}>
-        <SectionTitle sub="Annualised, from occupied units — net of the platform fee and debt service.">Net income &amp; cashflow</SectionTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 16 }} className="pt-cols">
-          <Card>
-            <CashRow label="Gross rental income" value={`+${euro(cf.grossAnnual)}`} note="Rent + option, p.a." />
-            <CashRow label={`Platform & management fee (${cf.feePct}%)`} value={`−${euro(cf.fee)}`} negative />
-            <CashRow label="Net operating income" value={euro(cf.noi)} strong divider />
-            <CashRow label={`Debt service · interest (${cf.ratePct}%)`} value={`−${euro(cf.interest)}`} negative />
-            <CashRow label="Net cashflow to equity" value={euro(cf.net)} accent divider note={`≈ ${euro(cf.netMonthly)}/mo`} />
-          </Card>
-          <Card style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
-            <BigKpi label="Net operating yield" value={`${cf.netYield.toFixed(1)}%`} sub="NOI on portfolio value" />
-            <div style={{ height: 1, background: P.lineSoft }} />
-            <BigKpi label="Cash-on-cash return" value={`${cf.cashOnCash.toFixed(1)}%`} sub="Net cashflow on equity" />
-            <div style={{ height: 1, background: P.lineSoft }} />
-            <BigKpi label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "—"} sub="NOI ÷ interest" />
-          </Card>
-        </div>
       </div>
 
       {/* Units + right rail */}
@@ -196,7 +194,7 @@ export default function PartnerOverview() {
 // ── Rolling LTV + value chart (inline SVG, dual axis) ────────────────────────
 function LtvChart({ series }) {
   if (!series || series.length < 2) return <Muted>Not enough data to chart yet.</Muted>;
-  const W = 760, H = 300, padL = 58, padR = 48, padT = 18, padB = 36;
+  const W = 760, H = 200, padL = 56, padR = 46, padT = 16, padB = 28;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const maxVal = Math.max(...series.map((p) => p.value)) * 1.08;
   const maxLtv = Math.min(100, Math.ceil(Math.max(...series.map((p) => p.ltv)) / 10) * 10 + 10);
