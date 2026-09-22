@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, euro, fmtDate } from "@/components/partner/kit";
-import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
+import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, cashflow, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
@@ -30,6 +30,7 @@ export default function PartnerOverview() {
   const milestones = upcomingMilestones(properties, 5);
   const series = ltvSeries(properties);
   const counties = allocationByCounty(properties);
+  const cf = cashflow(properties);
 
   return (
     <div>
@@ -99,6 +100,27 @@ export default function PartnerOverview() {
           </Card>
         </div>
         <style>{`@media (max-width: 820px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
+      </div>
+
+      {/* Net income & cashflow */}
+      <div style={{ marginBottom: 24 }}>
+        <SectionTitle sub="Annualised, from occupied units — net of the platform fee and debt service.">Net income &amp; cashflow</SectionTitle>
+        <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 16 }} className="pt-cols">
+          <Card>
+            <CashRow label="Gross rental income" value={`+${euro(cf.grossAnnual)}`} note="Rent + option, p.a." />
+            <CashRow label={`Platform & management fee (${cf.feePct}%)`} value={`−${euro(cf.fee)}`} negative />
+            <CashRow label="Net operating income" value={euro(cf.noi)} strong divider />
+            <CashRow label={`Debt service · interest (${cf.ratePct}%)`} value={`−${euro(cf.interest)}`} negative />
+            <CashRow label="Net cashflow to equity" value={euro(cf.net)} accent divider note={`≈ ${euro(cf.netMonthly)}/mo`} />
+          </Card>
+          <Card style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 16 }}>
+            <BigKpi label="Net operating yield" value={`${cf.netYield.toFixed(1)}%`} sub="NOI on portfolio value" />
+            <div style={{ height: 1, background: P.lineSoft }} />
+            <BigKpi label="Cash-on-cash return" value={`${cf.cashOnCash.toFixed(1)}%`} sub="Net cashflow on equity" />
+            <div style={{ height: 1, background: P.lineSoft }} />
+            <BigKpi label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "—"} sub="NOI ÷ interest" />
+          </Card>
+        </div>
       </div>
 
       {/* Units + right rail */}
@@ -253,6 +275,26 @@ function MiniKpi({ label, value }) {
     <div>
       <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>{label}</div>
       <div style={{ fontSize: 14.5, fontWeight: 600, color: P.ink, marginTop: 3 }}>{value}</div>
+    </div>
+  );
+}
+function CashRow({ label, value, note, negative, strong, accent, divider }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, padding: "11px 0", borderTop: divider ? `1px solid ${P.line}` : "none", marginTop: divider ? 2 : 0 }}>
+      <span style={{ fontSize: strong || accent ? 14 : 13, fontWeight: strong || accent ? 600 : 400, color: strong || accent ? P.ink : P.body }}>{label}</span>
+      <span style={{ textAlign: "right", whiteSpace: "nowrap" }}>
+        <span style={{ fontFamily: PSERIF, fontSize: accent ? 20 : strong ? 17 : 14.5, fontWeight: 600, color: accent ? P.green : negative ? P.muted : P.ink }}>{value}</span>
+        {note && <span style={{ display: "block", fontSize: 11, color: P.muted, marginTop: 2 }}>{note}</span>}
+      </span>
+    </div>
+  );
+}
+function BigKpi({ label, value, sub }) {
+  return (
+    <div>
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+      <div style={{ fontFamily: PSERIF, fontSize: 26, fontWeight: 500, color: P.ink, marginTop: 5, letterSpacing: "-0.02em" }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, color: P.muted, marginTop: 2 }}>{sub}</div>}
     </div>
   );
 }

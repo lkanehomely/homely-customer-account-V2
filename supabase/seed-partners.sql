@@ -24,9 +24,9 @@ insert into public.partner_properties
    income_to_date, expected_income, current_value, projected_value, yield_pct, term_months, start_date, loan_amount)
 values
   ('22222222-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'clos-na-croise',  'occupied',  'Niamh Byrne',       1850, 350, 12000, 34200, 117600, 312000, 360000, 7.4, 48, '2025-11-01', 195000),
-  ('22222222-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'the-bailey',       'purchased', 'Sarah & Tom Kelly', 2600, 400, 15000, 108000, 108000, 525000, 525000, 6.8, 30, '2024-06-01', 300000),
+  ('22222222-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'the-bailey',       'purchased', 'Sarah & Tom Kelly', 2600, 400, 15000, 108000, 108000, 525000, 525000, 6.8, 30, '2024-06-01', 0),
   ('22222222-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', 'hazel-mews',       'reserved',  'Liam Walsh',        1650, 300, 10000, 10000, 80200, 268000, 300000, 8.1, 36, '2027-02-01', 175000),
-  ('22222222-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', 'riverside-manor',  'available', null,                1800, 350, 11000, 0, 103200, 298000, 335000, 7.0, 48, null, 190000)
+  ('22222222-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', 'riverside-manor',  'occupied',  'Aoife & Mark Doyle', 1800, 350, 11000, 23650, 103200, 298000, 335000, 7.0, 48, '2025-09-01', 190000)
 on conflict (partner_id, home_id) do update set
   occupancy_status = excluded.occupancy_status, occupier_name = excluded.occupier_name,
   monthly_rent = excluded.monthly_rent, monthly_option_fee = excluded.monthly_option_fee, upfront_payment = excluded.upfront_payment,
@@ -52,7 +52,10 @@ insert into public.partner_milestones (partner_property_id, label, due_date, sta
   ('22222222-0000-0000-0000-000000000003', 'Scheduled move-in',              '2027-02-01', 'upcoming',    'move-in',   1),
   ('22222222-0000-0000-0000-000000000003', 'Year-1 valuation',               '2028-02-01', 'upcoming',    'valuation', 2),
   ('22222222-0000-0000-0000-000000000003', 'Target purchase',                '2030-02-01', 'upcoming',    'purchase',  3),
-  ('22222222-0000-0000-0000-000000000004', 'Available to let — matching occupier', '2026-09-10', 'in-progress', 'tenancy', 0);
+  ('22222222-0000-0000-0000-000000000004', 'Tenancy commenced', '2025-09-01', 'done',     'tenancy',   0),
+  ('22222222-0000-0000-0000-000000000004', 'Occupier moved in', '2025-09-20', 'done',     'move-in',   1),
+  ('22222222-0000-0000-0000-000000000004', 'Year-1 valuation',  '2026-09-01', 'done',     'valuation', 2),
+  ('22222222-0000-0000-0000-000000000004', 'Target purchase',   '2029-09-01', 'upcoming', 'purchase',  3);
 
 -- ── Payment schedule (contracted rent + option). kind is unused by the app;
 --    'distribution' is just a valid enum value. status: paid | due | scheduled.
@@ -74,7 +77,13 @@ insert into public.partner_payments (partner_property_id, label, due_date, amoun
   ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option — August 2026',    '2026-08-01', 3000, 'distribution', 'paid'),
   -- Hazel Mews (reserved, move-in Feb 2027) — first receipts scheduled
   ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option — February 2027',  '2027-02-01', 1950, 'distribution', 'scheduled'),
-  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option — March 2027',     '2027-03-01', 1950, 'distribution', 'scheduled');
+  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option — March 2027',     '2027-03-01', 1950, 'distribution', 'scheduled'),
+  -- Riverside Manor (occupied) — €2,150/mo
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — June 2026',      '2026-06-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — July 2026',      '2026-07-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — August 2026',    '2026-08-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — September 2026', '2026-09-01', 2150, 'distribution', 'due'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — October 2026',   '2026-10-01', 2150, 'distribution', 'scheduled');
 
 -- ── Documents (5 categories; portfolio-wide + per property) ──────────────────
 delete from public.partner_documents where partner_id = '11111111-1111-1111-1111-111111111111';
