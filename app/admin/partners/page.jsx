@@ -8,7 +8,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { getPartners, invitePartner, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 
 const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
-const TYPE_TONE = { capital: { bg: "#E4F2EA", fg: "#2E5A42" }, development: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
+const TYPE_TONE = { capital: { bg: "#E4F2EA", fg: "#2E5A42" }, institutional: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
 
 export default function AdminPartnersPage() {
   const [partners, setPartners] = useState(null);
@@ -36,7 +36,7 @@ export default function AdminPartnersPage() {
   const filtered = useMemo(() => (partners || []).filter((p) =>
     !q || `${p.name} ${p.email} ${p.contact}`.toLowerCase().includes(q.toLowerCase())), [partners, q]);
 
-  const totalCommitted = (partners || []).reduce((a, p) => a + (p.committed || 0), 0);
+  const totalValue = (partners || []).reduce((a, p) => a + (p.value || 0), 0);
 
   return (
     <div>
@@ -89,9 +89,9 @@ export default function AdminPartnersPage() {
       {/* Summary */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginBottom: 18 }}>
         <SummaryTile label="Partners" value={(partners || []).length} />
-        <SummaryTile label="Capital committed" value={euro(totalCommitted)} />
+        <SummaryTile label="Portfolio value" value={euro(totalValue)} />
+        <SummaryTile label="Properties" value={(partners || []).reduce((a, p) => a + (p.propertyCount || 0), 0)} />
         <SummaryTile label="Capital partners" value={(partners || []).filter((p) => p.type === "capital").length} />
-        <SummaryTile label="Development partners" value={(partners || []).filter((p) => p.type === "development").length} />
       </div>
 
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partners…"
@@ -100,7 +100,7 @@ export default function AdminPartnersPage() {
       <div style={{ overflowX: "auto", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg }}>
         <div style={{ minWidth: 680 }}>
           <div style={{ display: "grid", gridTemplateColumns: "2fr 1.1fr 1.4fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: C.muted }}>
-            <span>Partner</span><span>Type</span><span>Contact</span><span>Developments</span><span>Committed</span>
+            <span>Partner</span><span>Type</span><span>Contact</span><span>Properties</span><span>Portfolio value</span>
           </div>
           {(filtered || []).map((p) => {
             const tone = TYPE_TONE[p.type] || TYPE_TONE.investor;
@@ -113,7 +113,7 @@ export default function AdminPartnersPage() {
                 <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 999 }}>{PARTNER_TYPE_LABEL[p.type]}</span></span>
                 <span style={{ fontSize: 13, color: C.body }}>{p.contact || "—"}</span>
                 <span style={{ fontSize: 13, color: C.body }}>{p.propertyCount}</span>
-                <span style={{ fontSize: 13, color: C.ink, fontWeight: 600 }}>{euro(p.committed)}</span>
+                <span style={{ fontSize: 13, color: C.ink, fontWeight: 600 }}>{euro(p.value)}</span>
               </Link>
             );
           })}

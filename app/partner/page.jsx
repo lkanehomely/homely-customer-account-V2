@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { P, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Stat, Pill, H, Eyebrow, Muted, Bar, SectionTitle, EmptyState, Figure, euro, fmtDate } from "@/components/partner/kit";
-import { P as PP, PRADIUS as PPR } from "@/lib/partnerTheme";
-import { getPartnerContext, portfolioKpis, allPayments, upcomingMilestones, milestoneProgress, STATUS_META } from "@/lib/partners";
+import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
+import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, euro, fmtDate } from "@/components/partner/kit";
+import { getPartnerContext, portfolioKpis, upcomingMilestones, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
@@ -14,112 +13,87 @@ export default function PartnerOverview() {
 
   const { partner, properties, activity } = ctx;
 
-  // Real partner with nothing assigned yet — clean empty state, never sample data.
   if (properties.length === 0) {
     const rm = partner?.relationshipManager;
     return (
       <div>
-        <div style={{ background: `linear-gradient(135deg, ${PP.navy} 0%, ${PP.navyDeep} 100%)`, borderRadius: PPR.xl, padding: "26px 28px", color: "#fff", marginBottom: 22 }}>
-          <Eyebrow color={PP.greenBright}>Portfolio overview</Eyebrow>
-          <h1 style={{ margin: "8px 0 6px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}>Welcome, {partner?.contact?.split(" ")[0] || partner?.name}</h1>
-          <p style={{ margin: 0, color: "#B9C7DA", fontSize: 14, maxWidth: 620, lineHeight: 1.55 }}>{partner?.name} · Homely programme partner</p>
-        </div>
-        <EmptyState
-          title="No developments assigned yet"
-          message={`Your portfolio will appear here as soon as ${rm ? rm : "your Homely relationship manager"} assigns your first development. You'll then be able to track construction progress, drawdowns, distributions and milestones.`}
-          action={rm ? <a href={`mailto:${partner?.rmEmail || "partners@ownhomely.com"}`} style={{ color: PP.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Contact {rm} →</a> : null}
-        />
+        <Eyebrow>Portfolio overview</Eyebrow>
+        <H size={34} as="h1" style={{ margin: "8px 0 24px" }}>Welcome, {partner?.contact?.split(" ")[0] || partner?.name}</H>
+        <EmptyState title="No properties assigned yet"
+          message={`Your portfolio will appear here as soon as ${rm || "your Homely relationship manager"} adds your first property. You'll then track income, value, occupiers and milestones.`}
+          action={rm ? <a href={`mailto:${partner?.rmEmail || "partners@ownhomely.com"}`} style={{ color: P.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Contact {rm} →</a> : null} />
       </div>
     );
   }
 
   const k = portfolioKpis(properties);
-  const milestones = upcomingMilestones(properties, 4);
-  const nextDist = allPayments(properties).filter((p) => p.kind === "distribution" && p.status !== "paid").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  const milestones = upcomingMilestones(properties, 5);
 
   return (
     <div>
-      {/* Hero */}
-      <div style={{ background: `linear-gradient(135deg, ${P.navy} 0%, ${P.navyDeep} 100%)`, borderRadius: PRADIUS.xl, padding: "26px 28px", color: "#fff", marginBottom: 22, position: "relative", overflow: "hidden" }}>
-        <div style={{ position: "absolute", right: -40, top: -40, width: 220, height: 220, borderRadius: "50%", background: "radial-gradient(circle, rgba(31,184,119,0.25), transparent 70%)" }} />
-        <Eyebrow color={P.greenBright}>Portfolio overview</Eyebrow>
-        <h1 style={{ margin: "8px 0 6px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}>Welcome back, {partner?.contact?.split(" ")[0] || partner?.name}</h1>
-        <p style={{ margin: 0, color: "#B9C7DA", fontSize: 14, maxWidth: 640, lineHeight: 1.55 }}>
-          {partner?.name} holds {k.propertiesCount} {k.propertiesCount === 1 ? "development" : "developments"} in the Homely programme.
-          {nextDist ? ` Next distribution ${fmtDate(nextDist.date)} · ${euro(nextDist.amount)}.` : ""}
-        </p>
-        <div style={{ display: "flex", gap: 26, marginTop: 20, flexWrap: "wrap" }}>
-          <HeroStat label="Capital committed" value={euro(k.committed, { compact: true })} />
-          <HeroStat label="Capital deployed" value={euro(k.deployed, { compact: true })} sub={`${Math.round((k.deployed / (k.committed || 1)) * 100)}% drawn`} />
-          <HeroStat label="Portfolio value (your share)" value={euro(k.currentValue, { compact: true })} sub={`${k.gain >= 0 ? "+" : ""}${k.gain.toFixed(1)}% vs entry`} />
-          <HeroStat label="Blended yield" value={`${k.blendedYield.toFixed(1)}%`} />
-        </div>
+      <Eyebrow>Portfolio overview</Eyebrow>
+      <H size={34} as="h1" style={{ margin: "8px 0 4px" }}>Welcome back, {partner?.contact?.split(" ")[0] || partner?.name}</H>
+      <Muted style={{ marginBottom: 22 }}>{partner?.name} · {properties.length} {properties.length === 1 ? "property" : "properties"} in the Homely programme</Muted>
+
+      {/* Headline band */}
+      <div style={{ background: P.greenDark, borderRadius: PRADIUS.md, padding: "24px 26px", color: "#fff", marginBottom: 16, display: "flex", gap: 40, flexWrap: "wrap" }}>
+        <Head label="Income to date" value={euro(k.incomeToDate)} />
+        <Divider />
+        <Head label="Total expected income" value={euro(k.expectedIncome)} sub="Over contracted terms" />
+        <Divider />
+        <Head label="Current portfolio value" value={euro(k.currentValue)} sub={`${k.growth >= 0 ? "+" : ""}${k.growth.toFixed(1)}% projected`} />
       </div>
 
       {/* KPI row */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 14, marginBottom: 24 }}>
-        <Stat label="Active developments" value={k.active} sub={`${k.propertiesCount} total in portfolio`} />
-        <Stat label="Units in progress" value={k.unitsInProgress} sub="Across active schemes" />
-        <Stat label="Distributions YTD" value={euro(k.ytdDistributions, { compact: true })} delta="2026" deltaTone="navy" />
-        <Stat label="Next drawdown" value={nextDrawdown(properties)} sub="Scheduled" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 26 }}>
+        <Stat label="Projected portfolio value" value={euro(k.projectedValue)} />
+        <Stat label="Portfolio yield" value={`${k.yieldPct.toFixed(1)}%`} sub="Blended, per annum" />
+        <Stat label="No. of units" value={k.units} sub="Across the portfolio" />
+        <Stat label="Expected income" value={euro(k.expectedIncome, { compact: true })} sub="Full contracted value" />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 22, alignItems: "start" }} className="pt-cols">
-        {/* Portfolio snapshot */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: 26, alignItems: "start" }} className="pt-cols">
+        {/* Portfolio units */}
         <div>
-          <SectionTitle action="View portfolio →" href="/partner/portfolio">Your developments</SectionTitle>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {properties.map((p) => {
+          <SectionTitle action="View portfolio →" href="/partner/portfolio">Portfolio units</SectionTitle>
+          <Card pad={0} style={{ overflow: "hidden" }}>
+            {properties.map((p, i) => {
               const meta = STATUS_META[p.status] || {};
-              const prog = milestoneProgress(p);
               return (
-                <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ textDecoration: "none" }}>
-                  <Card pad={0} style={{ overflow: "hidden", cursor: "pointer" }}>
-                    <div style={{ display: "flex", alignItems: "stretch" }}>
-                      <div style={{ width: 6, background: p.tone, flexShrink: 0 }} />
-                      <div style={{ padding: "16px 18px", flex: 1, minWidth: 0 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                          <div style={{ minWidth: 0 }}>
-                            <H size={16}>{p.name}</H>
-                            <Muted size={12.5} style={{ marginTop: 2 }}>{p.town}, Co. {p.county} · {p.type} · {p.units} units</Muted>
-                          </div>
-                          <Pill tone={meta.tone}>{meta.label}</Pill>
-                        </div>
-                        <div style={{ display: "flex", gap: 22, marginTop: 14, flexWrap: "wrap" }}>
-                          <Mini label="Committed" value={euro(p.capital.committed, { compact: true })} />
-                          <Mini label="Ownership" value={`${p.capital.ownershipPct}%`} />
-                          <Mini label="Proj. yield" value={`${p.capital.projectedYieldPct}%`} />
-                          <Mini label="Applicant" value={p.applicant?.name || "—"} />
-                        </div>
-                        <div style={{ marginTop: 14 }}>
-                          <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, color: P.muted, marginBottom: 5 }}>
-                            <span>Build progress</span><span style={{ fontWeight: 600, color: P.ink }}>{prog}%</span>
-                          </div>
-                          <Bar pct={prog} />
-                        </div>
-                      </div>
-                    </div>
-                  </Card>
+                <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", textDecoration: "none" }}>
+                  <div style={{ width: 60, height: 46, borderRadius: PRADIUS.sm, background: p.tone || P.greenTint, flexShrink: 0, overflow: "hidden" }}>
+                    {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontFamily: PSERIF, fontSize: 15.5, fontWeight: 500, color: P.ink }}>{p.name}</div>
+                    <div style={{ fontSize: 12, color: P.muted }}>{p.town}, Co. {p.county} · {p.occupier || "Available"}</div>
+                  </div>
+                  <div style={{ textAlign: "right", flexShrink: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: P.ink, fontFamily: PSERIF }}>{euro(p.currentValue, { compact: true })}</div>
+                    <div style={{ fontSize: 11.5, color: P.muted }}>{p.yieldPct}% yield</div>
+                  </div>
+                  <div style={{ flexShrink: 0, width: 88, textAlign: "right" }}><Tag tone={meta.tone}>{meta.label}</Tag></div>
                 </Link>
               );
             })}
-          </div>
+          </Card>
         </div>
 
         {/* Right rail */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
           <div>
-            <SectionTitle action="All payments →" href="/partner/payments">Upcoming milestones</SectionTitle>
-            <Card>
-              {milestones.length === 0 && <Muted>No upcoming milestones.</Muted>}
+            <SectionTitle>Upcoming milestones</SectionTitle>
+            <Card pad={0} style={{ overflow: "hidden" }}>
+              {milestones.length === 0 && <div style={{ padding: 16 }}><Muted>No upcoming milestones.</Muted></div>}
               {milestones.map((m, i) => (
-                <div key={m.propertyId + m.id} style={{ display: "flex", gap: 12, padding: "10px 0", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 9, background: m.status === "in-progress" ? P.greenTint : P.navyTint, color: m.status === "in-progress" ? P.greenDark : P.navy, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 12, fontWeight: 700 }}>
-                    {fmtDate(m.date).split(" ")[1]}
+                <div key={m.propertyId + m.id} style={{ display: "flex", gap: 12, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
+                  <div style={{ width: 42, textAlign: "center", flexShrink: 0 }}>
+                    <div style={{ fontSize: 11, color: P.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>{fmtDate(m.date).split(" ")[1]}</div>
+                    <div style={{ fontFamily: PSERIF, fontSize: 18, color: P.ink, lineHeight: 1 }}>{new Date(m.date).getDate()}</div>
                   </div>
-                  <div style={{ minWidth: 0 }}>
+                  <div style={{ minWidth: 0, borderLeft: `1px solid ${P.lineSoft}`, paddingLeft: 12 }}>
                     <div style={{ fontSize: 13, fontWeight: 600, color: P.ink }}>{m.label}</div>
-                    <div style={{ fontSize: 11.5, color: P.muted }}>{m.propertyName} · {fmtDate(m.date)}{m.status === "in-progress" ? " · in progress" : ""}</div>
+                    <div style={{ fontSize: 11.5, color: P.muted }}>{m.propertyName} · {MILESTONE_TYPE_LABEL[m.type] || "Milestone"} · {new Date(m.date).getFullYear()}</div>
                   </div>
                 </div>
               ))}
@@ -128,11 +102,11 @@ export default function PartnerOverview() {
 
           <div>
             <SectionTitle>Recent activity</SectionTitle>
-            <Card>
-              {(activity || []).length === 0 && <Muted>No recent activity.</Muted>}
+            <Card pad={0} style={{ overflow: "hidden" }}>
+              {(activity || []).length === 0 && <div style={{ padding: 16 }}><Muted>No recent activity.</Muted></div>}
               {(activity || []).slice(0, 5).map((a, i) => (
-                <div key={a.id} style={{ display: "flex", gap: 11, padding: "10px 0", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 999, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
+                <div key={a.id} style={{ display: "flex", gap: 11, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
+                  <span style={{ width: 7, height: 7, borderRadius: PRADIUS.sm, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div>
                     <div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div>
@@ -149,33 +123,18 @@ export default function PartnerOverview() {
   );
 }
 
-function HeroStat({ label, value, sub }) {
+function Head({ label, value, sub }) {
   return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: "#7E90A8" }}>{label}</div>
-      <div style={{ fontSize: 24, fontWeight: 700, color: "#fff", marginTop: 5, letterSpacing: "-0.02em" }}>{value}</div>
-      {sub && <div style={{ fontSize: 11.5, color: P.greenBright, marginTop: 2 }}>{sub}</div>}
+      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: P.greenBright }}>{label}</div>
+      <div style={{ fontFamily: PSERIF, fontSize: 30, fontWeight: 500, color: "#fff", marginTop: 8, letterSpacing: "-0.02em" }}>{value}</div>
+      {sub && <div style={{ fontSize: 12, color: "#B9CCC0", marginTop: 3 }}>{sub}</div>}
     </div>
   );
 }
-
-function Mini({ label, value }) {
-  return (
-    <div>
-      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: P.muted }}>{label}</div>
-      <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink, marginTop: 3 }}>{value}</div>
-    </div>
-  );
+function Divider() {
+  return <div style={{ width: 1, background: "rgba(255,255,255,0.12)", alignSelf: "stretch" }} className="pt-hidesm" />;
 }
-
 function dotColor(type) {
-  return { distribution: P.green, milestone: P.blue, report: P.amber, applicant: P.navySoft }[type] || P.muted;
-}
-
-function nextDrawdown(properties) {
-  const next = properties
-    .flatMap((p) => p.payments)
-    .filter((p) => p.kind === "drawdown" && p.status === "scheduled")
-    .sort((a, b) => (a.date < b.date ? -1 : 1))[0];
-  return next ? euro(next.amount, { compact: true }) : "—";
+  return { payment: P.green, milestone: P.blue, document: P.amber, valuation: P.greenBright }[type] || P.muted;
 }

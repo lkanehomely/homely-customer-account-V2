@@ -17,7 +17,8 @@ export default function AdminPartnerDetail() {
   if (missing) return <p style={{ fontFamily: FONT, color: C.muted }}>Partner not found. <Link href="/admin/partners">← All partners</Link></p>;
   if (!p) return <p style={{ fontFamily: FONT, color: C.muted }}>Loading…</p>;
 
-  const committed = (p.properties || []).reduce((a, x) => a + (x.capital?.committed || 0), 0);
+  const value = (p.properties || []).reduce((a, x) => a + (x.currentValue || 0), 0);
+  const income = (p.properties || []).reduce((a, x) => a + (x.incomeToDate || 0), 0);
 
   return (
     <div style={{ fontFamily: FONT, color: C.ink }}>
@@ -37,22 +38,22 @@ export default function AdminPartnerDetail() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 20 }}>
-        <Tile label="Developments" value={(p.properties || []).length} />
-        <Tile label="Capital committed" value={euro(committed || p.committed)} />
-        <Tile label="Partner since" value={p.since ? new Date(p.since).toLocaleDateString("en-IE", { month: "short", year: "numeric" }) : "—"} />
+        <Tile label="Properties" value={(p.properties || []).length} />
+        <Tile label="Portfolio value" value={euro(value)} />
+        <Tile label="Income to date" value={euro(income)} />
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase", marginBottom: 12 }}>Assigned developments</div>
-        {(p.properties || []).length === 0 && <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No developments assigned yet. Assign this partner to a property from the property editor.</p>}
+        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase", marginBottom: 12 }}>Assigned properties</div>
+        {(p.properties || []).length === 0 && <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No properties assigned yet. Assign this partner to a property from the property editor.</p>}
         {(p.properties || []).map((prop) => (
           <div key={prop.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid #F1F2F3" }}>
             <div>
               <div style={{ fontSize: 14, fontWeight: 600, color: C.navy }}>{prop.name}</div>
-              <div style={{ fontSize: 12, color: C.muted }}>{prop.town}{prop.county ? `, Co. ${prop.county}` : ""}{prop.capital?.ownershipPct ? ` · ${prop.capital.ownershipPct}% equity` : ""}</div>
+              <div style={{ fontSize: 12, color: C.muted }}>{prop.town}{prop.county ? `, Co. ${prop.county}` : ""}{prop.occupier ? ` · ${prop.occupier}` : ""}</div>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{euro(prop.capital?.committed)}</span>
+              <span style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{euro(prop.currentValue)}</span>
               <Link href={`/admin/properties/${prop.id}`} style={{ fontSize: 12.5, color: C.green, fontWeight: 600, textDecoration: "none" }}>Edit →</Link>
             </div>
           </div>

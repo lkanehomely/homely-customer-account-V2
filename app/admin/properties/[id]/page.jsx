@@ -11,7 +11,7 @@ import { getPartners, assignPartnerToProperty, assignApplicantToProperty, getPro
 import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
-const BUILD_STATUSES = ["in-construction", "fit-out", "complete", "handed-over", "reserved"];
+const OCCUPANCY_STATUSES = ["available", "reserved", "occupied", "purchased"];
 
 const BLANK = {
   id: "", name: "", town: "", county: "", propertyType: "", beds: "", baths: "",
@@ -234,7 +234,7 @@ function ProgrammeAssignment({ homeId }) {
   const [current, setCurrent] = useState(null);
   const [partnerId, setPartnerId] = useState("");
   const [applicantId, setApplicantId] = useState("");
-  const [terms, setTerms] = useState({ committed: "", deployed: "", ownershipPct: "", projectedYieldPct: "", termMonths: "36", buildStatus: "in-construction" });
+  const [terms, setTerms] = useState({ monthlyRent: "", monthlyOptionFee: "", upfrontPayment: "", incomeToDate: "", expectedIncome: "", currentValue: "", projectedValue: "", yieldPct: "", termMonths: "48", occupancyStatus: "available" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState(null);
@@ -287,14 +287,18 @@ function ProgrammeAssignment({ homeId }) {
           </select>
         </div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-          <Mini label="Committed (€)"><input style={inpSm} type="number" value={terms.committed} onChange={(e) => setT({ committed: e.target.value })} placeholder="2400000" /></Mini>
-          <Mini label="Deployed (€)"><input style={inpSm} type="number" value={terms.deployed} onChange={(e) => setT({ deployed: e.target.value })} placeholder="1680000" /></Mini>
-          <Mini label="Ownership (%)"><input style={inpSm} type="number" value={terms.ownershipPct} onChange={(e) => setT({ ownershipPct: e.target.value })} placeholder="45" /></Mini>
-          <Mini label="Proj. yield (%)"><input style={inpSm} type="number" value={terms.projectedYieldPct} onChange={(e) => setT({ projectedYieldPct: e.target.value })} placeholder="7.4" /></Mini>
-          <Mini label="Term (months)"><input style={inpSm} type="number" value={terms.termMonths} onChange={(e) => setT({ termMonths: e.target.value })} placeholder="36" /></Mini>
-          <Mini label="Build status">
-            <select style={inpSm} value={terms.buildStatus} onChange={(e) => setT({ buildStatus: e.target.value })}>
-              {BUILD_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+          <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
+          <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>
+          <Mini label="Upfront (€)"><input style={inpSm} type="number" value={terms.upfrontPayment} onChange={(e) => setT({ upfrontPayment: e.target.value })} placeholder="12000" /></Mini>
+          <Mini label="Income to date (€)"><input style={inpSm} type="number" value={terms.incomeToDate} onChange={(e) => setT({ incomeToDate: e.target.value })} placeholder="34200" /></Mini>
+          <Mini label="Expected income (€)"><input style={inpSm} type="number" value={terms.expectedIncome} onChange={(e) => setT({ expectedIncome: e.target.value })} placeholder="117600" /></Mini>
+          <Mini label="Current value (€)"><input style={inpSm} type="number" value={terms.currentValue} onChange={(e) => setT({ currentValue: e.target.value })} placeholder="312000" /></Mini>
+          <Mini label="Projected value (€)"><input style={inpSm} type="number" value={terms.projectedValue} onChange={(e) => setT({ projectedValue: e.target.value })} placeholder="360000" /></Mini>
+          <Mini label="Yield (%)"><input style={inpSm} type="number" value={terms.yieldPct} onChange={(e) => setT({ yieldPct: e.target.value })} placeholder="7.4" /></Mini>
+          <Mini label="Term (months)"><input style={inpSm} type="number" value={terms.termMonths} onChange={(e) => setT({ termMonths: e.target.value })} placeholder="48" /></Mini>
+          <Mini label="Occupancy status">
+            <select style={inpSm} value={terms.occupancyStatus} onChange={(e) => setT({ occupancyStatus: e.target.value })}>
+              {OCCUPANCY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </Mini>
         </div>
