@@ -21,18 +21,18 @@ on conflict (id) do update set
 -- ── partner_properties (rent-to-own economics + occupier) ────────────────────
 insert into public.partner_properties
   (id, partner_id, home_id, occupancy_status, occupier_name, monthly_rent, monthly_option_fee, upfront_payment,
-   income_to_date, expected_income, current_value, projected_value, yield_pct, term_months, start_date)
+   income_to_date, expected_income, current_value, projected_value, yield_pct, term_months, start_date, loan_amount)
 values
-  ('22222222-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'clos-na-croise',  'occupied',  'Niamh Byrne',       1850, 350, 12000, 34200, 117600, 312000, 360000, 7.4, 48, '2025-11-01'),
-  ('22222222-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'the-bailey',       'purchased', 'Sarah & Tom Kelly', 2600, 400, 15000, 108000, 108000, 525000, 525000, 6.8, 30, '2024-06-01'),
-  ('22222222-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', 'hazel-mews',       'reserved',  'Liam Walsh',        1650, 300, 10000, 10000, 80200, 268000, 300000, 8.1, 36, '2027-02-01'),
-  ('22222222-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', 'riverside-manor',  'available', null,                1800, 350, 11000, 0, 103200, 298000, 335000, 7.0, 48, null)
+  ('22222222-0000-0000-0000-000000000001', '11111111-1111-1111-1111-111111111111', 'clos-na-croise',  'occupied',  'Niamh Byrne',       1850, 350, 12000, 34200, 117600, 312000, 360000, 7.4, 48, '2025-11-01', 195000),
+  ('22222222-0000-0000-0000-000000000002', '11111111-1111-1111-1111-111111111111', 'the-bailey',       'purchased', 'Sarah & Tom Kelly', 2600, 400, 15000, 108000, 108000, 525000, 525000, 6.8, 30, '2024-06-01', 300000),
+  ('22222222-0000-0000-0000-000000000003', '11111111-1111-1111-1111-111111111111', 'hazel-mews',       'reserved',  'Liam Walsh',        1650, 300, 10000, 10000, 80200, 268000, 300000, 8.1, 36, '2027-02-01', 175000),
+  ('22222222-0000-0000-0000-000000000004', '11111111-1111-1111-1111-111111111111', 'riverside-manor',  'available', null,                1800, 350, 11000, 0, 103200, 298000, 335000, 7.0, 48, null, 190000)
 on conflict (partner_id, home_id) do update set
   occupancy_status = excluded.occupancy_status, occupier_name = excluded.occupier_name,
   monthly_rent = excluded.monthly_rent, monthly_option_fee = excluded.monthly_option_fee, upfront_payment = excluded.upfront_payment,
   income_to_date = excluded.income_to_date, expected_income = excluded.expected_income,
   current_value = excluded.current_value, projected_value = excluded.projected_value, yield_pct = excluded.yield_pct,
-  term_months = excluded.term_months, start_date = excluded.start_date;
+  term_months = excluded.term_months, start_date = excluded.start_date, loan_amount = excluded.loan_amount;
 
 -- ── Milestones (mtype: tenancy | move-in | valuation | option | purchase) ────
 delete from public.partner_milestones where partner_property_id in

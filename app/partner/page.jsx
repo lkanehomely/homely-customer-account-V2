@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, euro, fmtDate } from "@/components/partner/kit";
-import { getPartnerContext, portfolioKpis, upcomingMilestones, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
+import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
@@ -28,6 +28,8 @@ export default function PartnerOverview() {
 
   const k = portfolioKpis(properties);
   const milestones = upcomingMilestones(properties, 5);
+  const series = ltvSeries(properties);
+  const counties = allocationByCounty(properties);
 
   return (
     <div>
@@ -39,21 +41,68 @@ export default function PartnerOverview() {
       <div style={{ background: P.greenDark, borderRadius: PRADIUS.md, padding: "24px 26px", color: "#fff", marginBottom: 16, display: "flex", gap: 40, flexWrap: "wrap" }}>
         <Head label="Income to date" value={euro(k.incomeToDate)} />
         <Divider />
-        <Head label="Total expected income" value={euro(k.expectedIncome)} sub="Over contracted terms" />
-        <Divider />
         <Head label="Current portfolio value" value={euro(k.currentValue)} sub={`${k.growth >= 0 ? "+" : ""}${k.growth.toFixed(1)}% projected`} />
+        <Divider />
+        <Head label="Net equity" value={euro(k.equity)} sub={`LTV ${k.ltv.toFixed(1)}%`} />
       </div>
 
-      {/* KPI row */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 26 }}>
-        <Stat label="Projected portfolio value" value={euro(k.projectedValue)} />
-        <Stat label="Portfolio yield" value={`${k.yieldPct.toFixed(1)}%`} sub="Blended, per annum" />
-        <Stat label="No. of units" value={k.units} sub="Across the portfolio" />
-        <Stat label="Expected income" value={euro(k.expectedIncome, { compact: true })} sub="Full contracted value" />
+      {/* KPI grid */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))", gap: 12, marginBottom: 24 }}>
+        <Stat label="Total expected income" value={euro(k.expectedIncome, { compact: true })} sub="Over contracted terms" />
+        <Stat label="Projected portfolio value" value={euro(k.projectedValue, { compact: true })} />
+        <Stat label="Portfolio yield" value={`${k.yieldPct.toFixed(1)}%`} sub="Blended, p.a." />
+        <Stat label="Portfolio LTV" value={`${k.ltv.toFixed(1)}%`} sub={`${euro(k.loan, { compact: true })} debt`} />
+        <Stat label="Occupancy" value={`${Math.round(k.occupancyRate)}%`} sub={`${k.occupied} of ${k.units} let`} />
+        <Stat label="Gross monthly income" value={euro(k.grossMonthly)} sub={`${euro(k.annualGross, { compact: true })} p.a.`} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: 26, alignItems: "start" }} className="pt-cols">
-        {/* Portfolio units */}
+      {/* Rolling LTV + value chart */}
+      <div style={{ marginBottom: 24 }}>
+        <SectionTitle sub="Projected annual portfolio value against outstanding debt — LTV falls as value grows and debt amortises.">Loan-to-value &amp; portfolio value</SectionTitle>
+        <Card><LtvChart series={series} /></Card>
+      </div>
+
+      {/* Equity/debt + allocation */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 24 }} className="pt-cols">
+        <div>
+          <SectionTitle>Capital structure</SectionTitle>
+          <Card>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 10 }}>
+              <LegendItem color={P.green} label="Equity" value={euro(k.equity)} />
+              <LegendItem color={P.greenTint} border label="Debt" value={euro(k.loan)} right />
+            </div>
+            <div style={{ display: "flex", height: 24, borderRadius: PRADIUS.sm, overflow: "hidden", border: `1px solid ${P.lineSoft}` }}>
+              <div style={{ width: `${100 - k.ltv}%`, background: P.green }} title={`Equity ${euro(k.equity)}`} />
+              <div style={{ width: `${k.ltv}%`, background: P.greenTint, borderLeft: `1px solid ${P.line}` }} title={`Debt ${euro(k.loan)}`} />
+            </div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginTop: 12, paddingTop: 12, borderTop: `1px solid ${P.lineSoft}` }}>
+              <MiniKpi label="Portfolio value" value={euro(k.currentValue, { compact: true })} />
+              <MiniKpi label="Loan-to-value" value={`${k.ltv.toFixed(1)}%`} />
+              <MiniKpi label="Equity ratio" value={`${(100 - k.ltv).toFixed(1)}%`} />
+            </div>
+          </Card>
+        </div>
+        <div>
+          <SectionTitle>Allocation by county</SectionTitle>
+          <Card>
+            {counties.map((c, i) => (
+              <div key={c.county} style={{ marginBottom: i === counties.length - 1 ? 0 : 12 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, marginBottom: 5 }}>
+                  <span style={{ color: P.ink, fontWeight: 500 }}>Co. {c.county}</span>
+                  <span style={{ color: P.muted }}>{euro(c.value, { compact: true })} · {Math.round(c.pct)}%</span>
+                </div>
+                <div style={{ height: 8, background: P.surfaceAlt, borderRadius: PRADIUS.sm, overflow: "hidden", border: `1px solid ${P.lineSoft}` }}>
+                  <div style={{ width: `${c.pct}%`, height: "100%", background: P.green }} />
+                </div>
+              </div>
+            ))}
+          </Card>
+        </div>
+        <style>{`@media (max-width: 820px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
+      </div>
+
+      {/* Units + right rail */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: 26, alignItems: "start" }} className="pt-cols2">
         <div>
           <SectionTitle action="View portfolio →" href="/partner/portfolio">Portfolio units</SectionTitle>
           <Card pad={0} style={{ overflow: "hidden" }}>
@@ -79,7 +128,6 @@ export default function PartnerOverview() {
           </Card>
         </div>
 
-        {/* Right rail */}
         <div style={{ display: "flex", flexDirection: "column", gap: 26 }}>
           <div>
             <SectionTitle>Upcoming milestones</SectionTitle>
@@ -118,7 +166,63 @@ export default function PartnerOverview() {
         </div>
       </div>
 
-      <style>{`@media (max-width: 900px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
+      <style>{`@media (max-width: 900px){ .pt-cols2 { grid-template-columns: 1fr !important; } }`}</style>
+    </div>
+  );
+}
+
+// ── Rolling LTV + value chart (inline SVG, dual axis) ────────────────────────
+function LtvChart({ series }) {
+  if (!series || series.length < 2) return <Muted>Not enough data to chart yet.</Muted>;
+  const W = 760, H = 300, padL = 58, padR = 48, padT = 18, padB = 36;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxVal = Math.max(...series.map((p) => p.value)) * 1.08;
+  const maxLtv = Math.min(100, Math.ceil(Math.max(...series.map((p) => p.ltv)) / 10) * 10 + 10);
+  const n = series.length;
+  const bandW = plotW / n;
+  const barW = Math.min(46, bandW * 0.5);
+  const x = (i) => padL + bandW * i + bandW / 2;
+  const yVal = (v) => padT + plotH - (v / maxVal) * plotH;
+  const yLtv = (v) => padT + plotH - (v / maxLtv) * plotH;
+  const gridVals = [0, 0.25, 0.5, 0.75, 1].map((f) => f * maxVal);
+  const linePts = series.map((p, i) => `${x(i)},${yLtv(p.ltv)}`).join(" ");
+
+  return (
+    <div>
+      {/* Legend */}
+      <div style={{ display: "flex", gap: 20, marginBottom: 8, fontSize: 12, color: P.muted }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 12, height: 12, background: P.greenTint, border: `1px solid ${P.line}`, display: "inline-block" }} /> Portfolio value</span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><span style={{ width: 16, height: 2, background: P.green, display: "inline-block" }} /> Loan-to-value (%)</span>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" style={{ display: "block", height: "auto" }} role="img" aria-label="Rolling loan-to-value and portfolio value by year">
+        {/* Gridlines + left axis (value) */}
+        {gridVals.map((v, i) => (
+          <g key={i}>
+            <line x1={padL} y1={yVal(v)} x2={W - padR} y2={yVal(v)} stroke={P.lineSoft} strokeWidth="1" />
+            <text x={padL - 8} y={yVal(v) + 4} textAnchor="end" fontSize="11" fill={P.muted} fontFamily="var(--font-poppins)">{euro(v, { compact: true })}</text>
+          </g>
+        ))}
+        {/* Right axis (LTV) */}
+        {[0, maxLtv / 2, maxLtv].map((v, i) => (
+          <text key={i} x={W - padR + 8} y={yLtv(v) + 4} textAnchor="start" fontSize="11" fill={P.muted} fontFamily="var(--font-poppins)">{Math.round(v)}%</text>
+        ))}
+        {/* Value bars */}
+        {series.map((p, i) => (
+          <rect key={i} x={x(i) - barW / 2} y={yVal(p.value)} width={barW} height={padT + plotH - yVal(p.value)} fill={P.greenTint} stroke={P.line} strokeWidth="1" rx="1" />
+        ))}
+        {/* LTV line */}
+        <polyline points={linePts} fill="none" stroke={P.green} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {series.map((p, i) => (
+          <g key={i}>
+            <circle cx={x(i)} cy={yLtv(p.ltv)} r="4" fill={P.green} />
+            <text x={x(i)} y={yLtv(p.ltv) - 10} textAnchor="middle" fontSize="11" fontWeight="600" fill={P.ink} fontFamily="var(--font-poppins)">{p.ltv.toFixed(0)}%</text>
+          </g>
+        ))}
+        {/* X axis labels */}
+        {series.map((p, i) => (
+          <text key={i} x={x(i)} y={H - 12} textAnchor="middle" fontSize="11.5" fill={P.muted} fontFamily="var(--font-poppins)">{p.year}</text>
+        ))}
+      </svg>
     </div>
   );
 }
@@ -128,12 +232,29 @@ function Head({ label, value, sub }) {
     <div>
       <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: P.greenBright }}>{label}</div>
       <div style={{ fontFamily: PSERIF, fontSize: 30, fontWeight: 500, color: "#fff", marginTop: 8, letterSpacing: "-0.02em" }}>{value}</div>
-      {sub && <div style={{ fontSize: 12, color: "#B9CCC0", marginTop: 3 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 12, color: "#B9C7DA", marginTop: 3 }}>{sub}</div>}
     </div>
   );
 }
-function Divider() {
-  return <div style={{ width: 1, background: "rgba(255,255,255,0.12)", alignSelf: "stretch" }} className="pt-hidesm" />;
+function Divider() { return <div style={{ width: 1, background: "rgba(255,255,255,0.12)", alignSelf: "stretch" }} />; }
+function LegendItem({ color, border, label, value, right }) {
+  return (
+    <div style={{ textAlign: right ? "right" : "left" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 7, justifyContent: right ? "flex-end" : "flex-start" }}>
+        <span style={{ width: 11, height: 11, background: color, border: border ? `1px solid ${P.line}` : "none", display: "inline-block" }} />
+        <span style={{ fontSize: 12, color: P.muted }}>{label}</span>
+      </div>
+      <div style={{ fontFamily: PSERIF, fontSize: 19, fontWeight: 500, color: P.ink, marginTop: 4 }}>{value}</div>
+    </div>
+  );
+}
+function MiniKpi({ label, value }) {
+  return (
+    <div>
+      <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+      <div style={{ fontSize: 14.5, fontWeight: 600, color: P.ink, marginTop: 3 }}>{value}</div>
+    </div>
+  );
 }
 function dotColor(type) {
   return { payment: P.green, milestone: P.blue, document: P.amber, valuation: P.greenBright }[type] || P.muted;

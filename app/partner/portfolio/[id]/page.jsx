@@ -85,6 +85,9 @@ export default function PartnerPropertyDetail() {
               <Row label="Current value" value={euro(p.currentValue)} />
               <Row label="Projected value" value={euro(p.projectedValue)} />
               <Row label="Projected growth" value={`${growth >= 0 ? "+" : ""}${growth.toFixed(1)}%`} />
+              <Row label="Outstanding loan" value={euro(p.loanAmount)} />
+              <Row label="Net equity" value={euro(p.currentValue - (p.loanAmount || 0))} strong />
+              <Row label="Loan-to-value" value={`${p.currentValue ? ((p.loanAmount || 0) / p.currentValue * 100).toFixed(1) : "0"}%`} />
               <Row label="Yield (p.a.)" value={`${p.yieldPct}%`} />
               <Row label="Term" value={p.termMonths ? `${p.termMonths} months` : "—"} />
               <Row label="Start date" value={fmtDate(p.startDate)} />

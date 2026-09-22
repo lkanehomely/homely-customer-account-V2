@@ -21,17 +21,17 @@ on conflict (id) do update set
 -- ── partner_properties ───────────────────────────────────────────────────────
 insert into public.partner_properties
   (id, partner_id, home_id, occupancy_status, occupier_name, monthly_rent, monthly_option_fee, upfront_payment,
-   income_to_date, expected_income, current_value, projected_value, yield_pct, term_months, start_date)
+   income_to_date, expected_income, current_value, projected_value, yield_pct, term_months, start_date, loan_amount)
 values
-  ('33333333-0000-0000-0000-000000000001', '55555555-5555-5555-5555-555555555555', 'castletroy-development', 'occupied', 'Dáithí Ó Ceallaigh', 1750, 300, 11000, 22000, 98400, 289000, 320000, 7.2, 48, '2026-03-01'),
-  ('33333333-0000-0000-0000-000000000002', '55555555-5555-5555-5555-555555555555', 'cushina-avenue',        'reserved', 'The Nolan Family',   1500, 250, 9000,  9000,  73000, 245000, 275000, 7.6, 36, '2027-01-01'),
-  ('44444444-0000-0000-0000-000000000001', '66666666-6666-6666-6666-666666666666', 'kylemore',              'occupied', 'Cormac Brennan',     3200, 500, 20000, 44400, 177600, 585000, 640000, 6.2, 48, '2025-08-01')
+  ('33333333-0000-0000-0000-000000000001', '55555555-5555-5555-5555-555555555555', 'castletroy-development', 'occupied', 'Dáithí Ó Ceallaigh', 1750, 300, 11000, 22000, 98400, 289000, 320000, 7.2, 48, '2026-03-01', 185000),
+  ('33333333-0000-0000-0000-000000000002', '55555555-5555-5555-5555-555555555555', 'cushina-avenue',        'reserved', 'The Nolan Family',   1500, 250, 9000,  9000,  73000, 245000, 275000, 7.6, 36, '2027-01-01', 160000),
+  ('44444444-0000-0000-0000-000000000001', '66666666-6666-6666-6666-666666666666', 'kylemore',              'occupied', 'Cormac Brennan',     3200, 500, 20000, 44400, 177600, 585000, 640000, 6.2, 48, '2025-08-01', 360000)
 on conflict (partner_id, home_id) do update set
   occupancy_status = excluded.occupancy_status, occupier_name = excluded.occupier_name,
   monthly_rent = excluded.monthly_rent, monthly_option_fee = excluded.monthly_option_fee, upfront_payment = excluded.upfront_payment,
   income_to_date = excluded.income_to_date, expected_income = excluded.expected_income,
   current_value = excluded.current_value, projected_value = excluded.projected_value, yield_pct = excluded.yield_pct,
-  term_months = excluded.term_months, start_date = excluded.start_date;
+  term_months = excluded.term_months, start_date = excluded.start_date, loan_amount = excluded.loan_amount;
 
 -- ── Milestones ───────────────────────────────────────────────────────────────
 delete from public.partner_milestones where partner_property_id in
