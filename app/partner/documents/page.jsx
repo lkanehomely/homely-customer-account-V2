@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { P } from "@/lib/partnerTheme";
-import { Card, Pill, H, Eyebrow, Muted, Button, fmtDate } from "@/components/partner/kit";
+import { Card, Pill, H, Eyebrow, Muted, Button, EmptyState, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext } from "@/lib/partners";
 
 export default function PartnerDocuments() {
@@ -16,6 +16,16 @@ export default function PartnerDocuments() {
   }, [ctx]);
 
   if (!ctx) return <Muted>Loading…</Muted>;
+
+  if ((ctx.documents || []).length === 0) {
+    return (
+      <div>
+        <Eyebrow>Data room</Eyebrow>
+        <H size={25} as="h1" style={{ margin: "6px 0 18px" }}>Reports & documents</H>
+        <EmptyState title="No documents yet" message="Agreements, appraisals, construction updates and quarterly reports will appear here as your relationship manager shares them." />
+      </div>
+    );
+  }
 
   const propName = (pid) => ctx.properties.find((p) => p.id === pid)?.name || "Portfolio-wide";
   const docs = (ctx.documents || [])

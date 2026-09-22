@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { P } from "@/lib/partnerTheme";
-import { Card, Stat, Pill, H, Eyebrow, Muted, euro, fmtDate } from "@/components/partner/kit";
+import { Card, Stat, Pill, H, Eyebrow, Muted, EmptyState, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, allPayments } from "@/lib/partners";
 
 const KIND = {
@@ -35,6 +35,16 @@ export default function PartnerPayments() {
   }, [ctx, tab]);
 
   if (!ctx) return <Muted>Loading…</Muted>;
+
+  if (ctx.properties.length === 0) {
+    return (
+      <div>
+        <Eyebrow>Cash movements</Eyebrow>
+        <H size={25} as="h1" style={{ margin: "6px 0 18px" }}>Payments & drawdowns</H>
+        <EmptyState title="No movements yet" message="Drawdowns and distributions appear here once you have a development in your portfolio." />
+      </div>
+    );
+  }
 
   const all = allPayments(ctx.properties);
   const drawn = all.filter((r) => r.kind === "drawdown" && r.status === "paid").reduce((a, r) => a + r.amount, 0);

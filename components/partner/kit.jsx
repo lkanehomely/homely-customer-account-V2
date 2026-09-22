@@ -149,6 +149,20 @@ export function Bar({ pct, tone = "green", height = 8 }) {
   );
 }
 
+// Empty state — shown to a real partner with nothing assigned yet.
+export function EmptyState({ title, message, action }) {
+  return (
+    <div style={{ background: P.surface, border: `1px dashed ${P.line}`, borderRadius: PRADIUS.lg, padding: "48px 28px", textAlign: "center" }}>
+      <div style={{ width: 52, height: 52, borderRadius: 14, background: P.navyTint, display: "grid", placeItems: "center", margin: "0 auto 16px" }}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke={P.navy} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v16"/><path d="M14 9h4a1 1 0 0 1 1 1v11"/><path d="M8 8h2M8 12h2M8 16h2"/></svg>
+      </div>
+      <H size={18} style={{ marginBottom: 6 }}>{title}</H>
+      <Muted style={{ maxWidth: 420, margin: "0 auto" }}>{message}</Muted>
+      {action && <div style={{ marginTop: 18 }}>{action}</div>}
+    </div>
+  );
+}
+
 export function euro(n, { compact = false } = {}) {
   if (n == null || isNaN(n)) return "—";
   if (compact && Math.abs(n) >= 1000) {

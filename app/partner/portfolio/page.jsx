@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { P, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Pill, H, Eyebrow, Muted, Bar, euro } from "@/components/partner/kit";
+import { Card, Pill, H, Eyebrow, Muted, Bar, EmptyState, euro } from "@/components/partner/kit";
 import { getPartnerContext, milestoneProgress, STATUS_META } from "@/lib/partners";
 
 const FILTERS = [
@@ -17,6 +17,16 @@ export default function PartnerPortfolio() {
   const [filter, setFilter] = useState("all");
   useEffect(() => { getPartnerContext().then(setCtx); }, []);
   if (!ctx) return <Muted>Loading…</Muted>;
+
+  if (ctx.properties.length === 0) {
+    return (
+      <div>
+        <Eyebrow>Homely programme</Eyebrow>
+        <H size={25} as="h1" style={{ margin: "6px 0 18px" }}>Portfolio</H>
+        <EmptyState title="No developments yet" message="Once your relationship manager assigns a development to you, it'll show here with its capital position, build progress and assigned applicant." />
+      </div>
+    );
+  }
 
   const properties = ctx.properties.filter((p) => {
     if (filter === "all") return true;

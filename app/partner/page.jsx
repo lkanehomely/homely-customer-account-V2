@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { P, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Stat, Pill, H, Eyebrow, Muted, Bar, SectionTitle, Figure, euro, fmtDate } from "@/components/partner/kit";
+import { Card, Stat, Pill, H, Eyebrow, Muted, Bar, SectionTitle, EmptyState, Figure, euro, fmtDate } from "@/components/partner/kit";
+import { P as PP, PRADIUS as PPR } from "@/lib/partnerTheme";
 import { getPartnerContext, portfolioKpis, allPayments, upcomingMilestones, milestoneProgress, STATUS_META } from "@/lib/partners";
 
 export default function PartnerOverview() {
@@ -12,6 +13,26 @@ export default function PartnerOverview() {
   if (!ctx) return <Muted>Loading…</Muted>;
 
   const { partner, properties, activity } = ctx;
+
+  // Real partner with nothing assigned yet — clean empty state, never sample data.
+  if (properties.length === 0) {
+    const rm = partner?.relationshipManager;
+    return (
+      <div>
+        <div style={{ background: `linear-gradient(135deg, ${PP.navy} 0%, ${PP.navyDeep} 100%)`, borderRadius: PPR.xl, padding: "26px 28px", color: "#fff", marginBottom: 22 }}>
+          <Eyebrow color={PP.greenBright}>Portfolio overview</Eyebrow>
+          <h1 style={{ margin: "8px 0 6px", fontSize: 26, fontWeight: 700, letterSpacing: "-0.02em" }}>Welcome, {partner?.contact?.split(" ")[0] || partner?.name}</h1>
+          <p style={{ margin: 0, color: "#B9C7DA", fontSize: 14, maxWidth: 620, lineHeight: 1.55 }}>{partner?.name} · Homely programme partner</p>
+        </div>
+        <EmptyState
+          title="No developments assigned yet"
+          message={`Your portfolio will appear here as soon as ${rm ? rm : "your Homely relationship manager"} assigns your first development. You'll then be able to track construction progress, drawdowns, distributions and milestones.`}
+          action={rm ? <a href={`mailto:${partner?.rmEmail || "partners@ownhomely.com"}`} style={{ color: PP.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Contact {rm} →</a> : null}
+        />
+      </div>
+    );
+  }
+
   const k = portfolioKpis(properties);
   const milestones = upcomingMilestones(properties, 4);
   const nextDist = allPayments(properties).filter((p) => p.kind === "distribution" && p.status !== "paid").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
