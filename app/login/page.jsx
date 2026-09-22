@@ -130,7 +130,7 @@ export default function LoginPage() {
           </h1>
           <p style={{ margin: "0 0 20px", color: mutedCol, fontSize: 13.5, lineHeight: 1.5 }}>
             {isPartner
-              ? "Access your portfolio under the Homely programme — track construction progress, drawdowns, distributions and milestones."
+              ? "Access your portfolio under the Homely programme — track performance, income, tenant progress and milestones."
               : mode === "signin"
                 ? "Sign in to upload documents, track your journey, and manage your homes."
                 : "One account for your whole journey — from applying to owning."}
