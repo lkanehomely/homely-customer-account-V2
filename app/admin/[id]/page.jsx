@@ -8,6 +8,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
 import { getCustomer, setCustomerStage, assignProperty, setMoveIn, setPlan, reviewCustomerDoc, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/admin";
 import { getHomes } from "@/lib/homes";
+import { getPropertyOwners } from "@/lib/partnersAdmin";
 import { REQUIRED_ITEMS, STATUS_META } from "@/lib/documents";
 import { HOME_PREFERENCES } from "@/lib/data/profile";
 
@@ -20,9 +21,10 @@ export default function AdminCustomer() {
   const [reply, setReply] = useState("");
   const [pp, setPp] = useState(null); // property & plan draft (saved on demand)
   const [ppSaved, setPpSaved] = useState(false);
+  const [owners, setOwners] = useState({});
 
   const refresh = () => getCustomer(id).then(setC);
-  useEffect(() => { refresh(); getHomes().then(setHomes); getCustomerMessages(id).then(setMessages); }, [id]);
+  useEffect(() => { refresh(); getHomes().then(setHomes); getCustomerMessages(id).then(setMessages); getPropertyOwners().then(setOwners); }, [id]);
   // Seed the draft from the record when the customer loads / changes (not on
   // every refresh, so in-progress edits aren't clobbered).
   useEffect(() => {
@@ -132,6 +134,9 @@ export default function AdminCustomer() {
                 <input style={{ ...input, marginTop: 8 }} value={d.assignedLabel || ""} onChange={(e) => setPpField({ assignedLabel: e.target.value })} placeholder="Address of the home they found, e.g. 14 Oak Rise, Maynooth, Co. Kildare" />
               )}
               {d.assignedHomeId !== "__own__" && !d.assignedHomeId && c.assignedProperty && <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Currently: {c.assignedProperty}</div>}
+              {c.assignedHomeId && owners[c.assignedHomeId]?.owner && (
+                <div style={{ fontSize: 11.5, color: C.muted, marginTop: 4 }}>Owner: <span style={{ color: C.ink, fontWeight: 600 }}>{owners[c.assignedHomeId].owner}</span></div>
+              )}
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <Field label="Move-in date"><input type="date" value={d.moveInDate || ""} onChange={(e) => setPpField({ moveInDate: e.target.value })} style={input} /></Field>

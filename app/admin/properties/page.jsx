@@ -5,6 +5,7 @@ import Link from "next/link";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHomes, STATUS_LABEL } from "@/lib/homes";
+import { getPropertyOwners } from "@/lib/partnersAdmin";
 
 const STATUS_TONE = {
   available: { bg: "#E4F2EA", fg: "#2E5A42" },
@@ -16,8 +17,9 @@ const STATUS_TONE = {
 
 export default function AdminPropertiesPage() {
   const [homes, setHomes] = useState(null);
+  const [owners, setOwners] = useState({});
 
-  useEffect(() => { getHomes().then(setHomes); }, []);
+  useEffect(() => { getHomes().then(setHomes); getPropertyOwners().then(setOwners); }, []);
 
   return (
     <div style={{ fontFamily: FONT, color: C.ink }}>
@@ -42,20 +44,22 @@ export default function AdminPropertiesPage() {
         <p style={{ color: "#8A8A90", fontSize: 13.5 }}>Loading…</p>
       ) : (
         <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", background: "#fff", border: "1px solid #E7E7EA", borderRadius: RADIUS.lg }}>
-         <div style={{ minWidth: 640 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr 0.9fr auto", gap: 12, padding: "11px 18px", borderBottom: "1px solid #EFEFF1", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9A9AA0", textTransform: "uppercase" }}>
-            <span>Property</span><span>Location</span><span>Type</span><span>Status</span><span></span>
+         <div style={{ minWidth: 820 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr 1.2fr 1.2fr 0.9fr auto", gap: 12, padding: "11px 18px", borderBottom: "1px solid #EFEFF1", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", color: "#9A9AA0", textTransform: "uppercase" }}>
+            <span>Property</span><span>Location</span><span>Owner</span><span>Occupier</span><span>Status</span><span></span>
           </div>
           {homes.map((h) => {
             const tone = STATUS_TONE[h.status] || STATUS_TONE.let;
+            const a = owners[h.id] || {};
             return (
-              <div key={h.id} style={{ display: "grid", gridTemplateColumns: "2fr 1.3fr 1fr 0.9fr auto", gap: 12, padding: "13px 18px", borderBottom: "1px solid #F3F3F5", alignItems: "center" }}>
+              <div key={h.id} style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr 1.2fr 1.2fr 0.9fr auto", gap: 12, padding: "13px 18px", borderBottom: "1px solid #F3F3F5", alignItems: "center" }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontWeight: 600, fontSize: 14, color: "#1c1c22" }}>{h.name}</div>
                   <div style={{ fontSize: 12, color: "#9A9AA0" }}>{h.beds} · from €{(h.monthly || 0).toLocaleString()}/mo</div>
                 </div>
                 <span style={{ fontSize: 13, color: "#4A4A50" }}>{h.town || h.county}</span>
-                <span style={{ fontSize: 13, color: "#4A4A50" }}>{h.propertyType}</span>
+                <span style={{ fontSize: 13, color: a.owner ? "#4A4A50" : "#B7B7BD" }}>{a.owner || "Unassigned"}</span>
+                <span style={{ fontSize: 13, color: a.occupier ? "#4A4A50" : "#B7B7BD" }}>{a.occupier || "—"}</span>
                 <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 2 }}>{STATUS_LABEL[h.status] || h.status}</span></span>
                 <Link href={`/admin/properties/${h.id}`} style={{ fontSize: 13, color: C.green, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Edit →</Link>
               </div>
