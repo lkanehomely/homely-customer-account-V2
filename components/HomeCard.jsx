@@ -57,7 +57,7 @@ export default function HomeCard({ home, onChange }) {
           {home.status === "available" && home.remaining && <Pill tone="gold">{home.remaining}</Pill>}
         </div>
         <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
-          style={{ position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 999, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}>
+          style={{ position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 4, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}>
           <span key={pop} style={{ display: "grid", placeItems: "center", animation: pop ? "hm-pop .4s ease" : "none" }}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill={saved ? C.coral : "none"} stroke={saved ? C.coral : C.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M12 20s-7-4.5-9.2-8.5C1.3 8.5 3 5.5 6 5.5c1.9 0 3.2 1.2 4 2.3.8-1.1 2.1-2.3 4-2.3 3 0 4.7 3 3.2 6C19 15.5 12 20 12 20z"/>

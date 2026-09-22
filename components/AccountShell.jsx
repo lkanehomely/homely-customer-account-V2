@@ -133,7 +133,7 @@ export default function AccountShell({ children }) {
             {unread > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
           </Link>
           <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }}>
-            <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
+            <div aria-hidden style={{ width: 34, height: 34, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
             <div style={{ lineHeight: 1.2 }}>
               <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
               <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
@@ -193,9 +193,7 @@ export default function AccountShell({ children }) {
         .hm-panel {
           flex: 1; min-height: 0; overflow-y: auto;
           background: ${C.paper};
-          border-top-left-radius: 30px;
-          padding: 28px 30px 60px;
-          box-shadow: -6px -6px 24px rgba(0,0,0,0.06);
+          padding: 28px 32px 60px;
         }
         .hm-bottomnav { display: none; }
         .hm-more-sheet { display: none; }
@@ -215,7 +213,6 @@ export default function AccountShell({ children }) {
             animation: hm-fade-up .2s ease both;
           }
           .hm-panel {
-            border-top-left-radius: 22px; border-top-right-radius: 22px;
             padding: 22px 18px 110px; overflow-y: visible;
           }
           .hm-bottomnav {
@@ -228,4 +225,4 @@ export default function AccountShell({ children }) {
   );
 }
 
-const iconBtn = { width: 34, height: 34, borderRadius: 999, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };
+const iconBtn = { width: 34, height: 34, borderRadius: 4, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };

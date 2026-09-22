@@ -78,7 +78,7 @@ export default function AdminCustomer() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, margin: "12px 0 20px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
+          <div style={{ width: 48, height: 48, borderRadius: 4, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
           <div>
             <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, color: C.navy }}>{c.name}</div>
             <div style={{ fontSize: 13, color: C.muted }}>{c.email} · {c.phone}</div>

@@ -56,7 +56,7 @@ export default function AdminPropertiesPage() {
                 </div>
                 <span style={{ fontSize: 13, color: "#4A4A50" }}>{h.town || h.county}</span>
                 <span style={{ fontSize: 13, color: "#4A4A50" }}>{h.propertyType}</span>
-                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 999 }}>{STATUS_LABEL[h.status] || h.status}</span></span>
+                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 2 }}>{STATUS_LABEL[h.status] || h.status}</span></span>
                 <Link href={`/admin/properties/${h.id}`} style={{ fontSize: 13, color: C.green, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Edit →</Link>
               </div>
             );
