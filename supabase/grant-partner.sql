@@ -13,7 +13,9 @@
 update auth.users
 set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"partner"}'::jsonb
 where email in (
-  'ronan@clorte.ie'          -- ← replace with the partner's email(s)
+  'ronan@clorte.ie',         -- Clorte Capital
+  'grace@ashford.ie',        -- Ashford Capital Partners (test)
+  'aine@tamzin.ie'           -- Tamzin Property Partners (test)
 );
 
 -- 2) Link the auth user to their partner directory row (create the row first in

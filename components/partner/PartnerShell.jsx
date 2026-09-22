@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
 import { P, PFONT, PRADIUS } from "@/lib/partnerTheme";
+import { fmtDate } from "@/components/partner/kit";
 import { currentUser, signOut } from "@/lib/session";
 import { getPartnerContext } from "@/lib/partners";
 
@@ -41,6 +42,9 @@ export default function PartnerShell({ children }) {
   const [user, setUser] = useState(null);
   const [partner, setPartner] = useState(null);
   const [source, setSource] = useState("sample");
+  const [activity, setActivity] = useState([]);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [seen, setSeen] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -51,10 +55,26 @@ export default function PartnerShell({ children }) {
       setUser(u);
       const ctx = await getPartnerContext();
       if (!active) return;
-      setPartner(ctx.partner); setSource(ctx.source); setReady(true);
+      setPartner(ctx.partner); setSource(ctx.source);
+      const acts = ctx.activity || [];
+      setActivity(acts);
+      // Unread if there's activity newer than what this viewer last opened.
+      try {
+        const last = window.localStorage.getItem("homely.partner.notifSeen");
+        setSeen(!!(acts[0] && last === acts[0].date) || acts.length === 0);
+      } catch { setSeen(acts.length === 0); }
+      setReady(true);
     })();
     return () => { active = false; };
   }, [router]);
+
+  const toggleNotif = () => {
+    setNotifOpen((o) => !o);
+    if (!notifOpen) {
+      setSeen(true);
+      try { if (activity[0]) window.localStorage.setItem("homely.partner.notifSeen", activity[0].date); } catch {}
+    }
+  };
 
   if (!ready) {
     return <div style={{ minHeight: "100vh", display: "grid", placeItems: "center", color: P.muted, fontFamily: PFONT, background: P.paper }}>Loading your portfolio…</div>;
@@ -105,7 +125,30 @@ export default function PartnerShell({ children }) {
               Staff preview · sample data
             </span>
           )}
-          <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFDCD3" size={17} /></button>
+          <div style={{ position: "relative" }}>
+            <button aria-label="Notifications" onClick={toggleNotif} style={iconBtn}>
+              <Icon name="bell" color="#CFDCD3" size={17} />
+              {!seen && <span style={{ position: "absolute", top: 6, right: 7, width: 8, height: 8, borderRadius: 999, background: P.greenBright, border: `1.5px solid ${P.greenDark}` }} />}
+            </button>
+            {notifOpen && (
+              <>
+                <div onClick={() => setNotifOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }} />
+                <div style={{ position: "absolute", top: 44, right: 0, width: 320, maxWidth: "86vw", background: P.surface, border: `1px solid ${P.line}`, borderRadius: PRADIUS.md, boxShadow: "0 14px 40px rgba(11,30,56,0.22)", zIndex: 41, overflow: "hidden" }}>
+                  <div style={{ padding: "12px 16px", borderBottom: `1px solid ${P.lineSoft}`, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: P.muted }}>Notifications</div>
+                  <div style={{ maxHeight: 340, overflowY: "auto" }}>
+                    {activity.length === 0 && <div style={{ padding: 18, fontSize: 13, color: P.muted }}>No recent activity.</div>}
+                    {activity.map((a, i) => (
+                      <div key={a.id} style={{ display: "flex", gap: 10, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
+                        <span style={{ width: 7, height: 7, borderRadius: PRADIUS.sm, background: P.green, marginTop: 5, flexShrink: 0 }} />
+                        <div><div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div><div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div></div>
+                      </div>
+                    ))}
+                  </div>
+                  <Link href="/partner" onClick={() => setNotifOpen(false)} style={{ display: "block", padding: "11px 16px", borderTop: `1px solid ${P.lineSoft}`, fontSize: 12.5, fontWeight: 600, color: P.green, textDecoration: "none", textAlign: "center" }}>View overview</Link>
+                </div>
+              </>
+            )}
+          </div>
           <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 4 }}>
             <div aria-hidden style={{ width: 34, height: 34, borderRadius: PRADIUS.sm, background: P.greenBright, color: P.greenDark, display: "grid", placeItems: "center", fontWeight: 700, fontSize: 13 }}>{initials}</div>
             <div style={{ lineHeight: 1.2 }}>
