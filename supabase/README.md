@@ -104,3 +104,30 @@ journey-stage control) — there is no partial staff scope.
   bucket; owners and staff only.
 - **Service-role key** bypasses RLS — use it only in server route handlers
   (admin writes, HubSpot sync), never in the browser.
+
+## Partner portal (investor / development partners)
+
+The partner portal (`/partner`) reads live Supabase end-to-end via
+`lib/partners.js` + `lib/partnersAdmin.js`. It falls back to the sample
+portfolio (`lib/data/partners.js`) only when a partner has no assigned
+developments yet, so onboarding never shows an empty shell.
+
+**To take it live** (SQL Editor, in order):
+
+1. **Schema** — run `supabase/migrations/0009_partners.sql` (partners,
+   partner_properties, partner_milestones, partner_payments, partner_documents,
+   RLS, and the `partner` role on `profiles`).
+2. **Seed a portfolio** — run `supabase/seed-partners.sql` (Clorte Capital +
+   3 developments mapped to the real homes `clos-na-croise`, `the-bailey`,
+   `hazel-mews`, with milestones, payments, documents). Idempotent.
+3. **Create the partner login** — Admin → Partners → *Add partner* (emails a
+   magic link and seeds the `partners` row), or Auth → Users → Add user.
+4. **Grant the role** — run `supabase/grant-partner.sql` (edit the email list).
+   It sets `app_metadata.role = 'partner'` and links `partners.auth_user_id` by
+   email. Takes effect on next sign-in.
+
+**Assignments.** Staff assign a partner (with capital terms) and an applicant to
+a development from the property editor (Admin → Properties → *Programme
+assignment*). Assigning an applicant writes their lifecycle **and** a name/stage
+snapshot onto `partner_properties` — partners see who's assigned and their stage
+but **never** read the applicant's `profiles`/`customer_lifecycle` rows.

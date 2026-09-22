@@ -7,8 +7,11 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHome, COUNTIES } from "@/lib/homes";
 import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
+import { getPartners, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment } from "@/lib/partnersAdmin";
+import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
+const BUILD_STATUSES = ["in-construction", "fit-out", "complete", "handed-over", "reserved"];
 
 const BLANK = {
   id: "", name: "", town: "", county: "", propertyType: "", beds: "", baths: "",
@@ -175,6 +178,10 @@ export default function AdminPropertyEditor() {
         <button type="button" onClick={() => set({ types: [...(h.types || []), { name: "", spec: "", rent: "", option: "", note: "" }] })} style={btnGhost}>+ Add type</button>
       </Section>
 
+      {isNew
+        ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
+        : <ProgrammeAssignment homeId={id} />}
+
       {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "9px 12px" }}>{error}</p>}
 
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 18, flexWrap: "wrap" }}>
@@ -214,3 +221,109 @@ const inp = { width: "100%", padding: "9px 11px", borderRadius: 8, border: "1px 
 const inpSm = { ...inp, padding: "7px 9px", fontSize: 12.5 };
 const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 13.5, fontWeight: 600, padding: "10px 18px", borderRadius: 8, fontFamily: FONT };
 const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 600, padding: "8px 14px", borderRadius: 8, fontFamily: FONT, cursor: "pointer" };
+
+// ── Programme assignment ─────────────────────────────────────────────────────
+// Link a development to an investor/development partner (with capital terms) and
+// to the applicant who will live there. Partner → partner_properties; applicant
+// → the existing customer_lifecycle.assigned_home_id, so it feeds both the
+// applicant's account and the partner portal. Persists once migration 0009 is
+// applied; before that (or when Supabase is off) it confirms without saving.
+function ProgrammeAssignment({ homeId }) {
+  const [partners, setPartners] = useState([]);
+  const [customers, setCustomers] = useState([]);
+  const [current, setCurrent] = useState(null);
+  const [partnerId, setPartnerId] = useState("");
+  const [applicantId, setApplicantId] = useState("");
+  const [terms, setTerms] = useState({ committed: "", deployed: "", ownershipPct: "", projectedYieldPct: "", termMonths: "36", buildStatus: "in-construction" });
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [err, setErr] = useState(null);
+
+  useEffect(() => {
+    getPartners().then(setPartners);
+    getCustomers().then(setCustomers);
+    getPropertyAssignment(homeId).then((a) => { setCurrent(a); if (a?.partnerId) setPartnerId(a.partnerId); });
+  }, [homeId]);
+
+  const savePartner = async () => {
+    if (!partnerId) { setErr("Choose a partner first."); return; }
+    setErr(null); setMsg(null); setBusy(true);
+    try {
+      const { ok, error, simulated } = await assignPartnerToProperty(partnerId, homeId, terms);
+      if (!ok) { setErr(error || "Couldn't assign the partner."); return; }
+      const name = partners.find((p) => p.id === partnerId)?.name;
+      setMsg(simulated ? `Assigned ${name} (preview — persists once migration 0009 is applied).` : `Assigned ${name} to this development.`);
+    } finally { setBusy(false); }
+  };
+
+  const saveApplicant = async () => {
+    if (!applicantId) { setErr("Choose an applicant first."); return; }
+    setErr(null); setMsg(null); setBusy(true);
+    try {
+      const { ok, error, simulated } = await assignApplicantToProperty(homeId, applicantId);
+      if (!ok) { setErr(error || "Couldn't assign the applicant."); return; }
+      const name = customers.find((c) => c.id === applicantId)?.name;
+      setMsg(simulated ? `Assigned ${name} (preview — persists once Supabase is connected).` : `Assigned ${name} to this development.`);
+    } finally { setBusy(false); }
+  };
+
+  const setT = (patch) => setTerms((t) => ({ ...t, ...patch }));
+
+  return (
+    <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 4 }}>Programme assignment</div>
+      <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
+        Assign an investor/development partner and the applicant for this home. Feeds the partner portal and the applicant&apos;s account.
+        {current?.partnerName ? ` Currently assigned to ${current.partnerName}.` : ""}
+      </p>
+
+      {/* Partner */}
+      <div style={{ marginBottom: 16 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "#4A4A50", marginBottom: 6, display: "block" }}>Partner</span>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+          <select style={{ ...inp, flex: 2, minWidth: 200 }} value={partnerId} onChange={(e) => setPartnerId(e.target.value)}>
+            <option value="">Select a partner…</option>
+            {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
+          <Mini label="Committed (€)"><input style={inpSm} type="number" value={terms.committed} onChange={(e) => setT({ committed: e.target.value })} placeholder="2400000" /></Mini>
+          <Mini label="Deployed (€)"><input style={inpSm} type="number" value={terms.deployed} onChange={(e) => setT({ deployed: e.target.value })} placeholder="1680000" /></Mini>
+          <Mini label="Ownership (%)"><input style={inpSm} type="number" value={terms.ownershipPct} onChange={(e) => setT({ ownershipPct: e.target.value })} placeholder="45" /></Mini>
+          <Mini label="Proj. yield (%)"><input style={inpSm} type="number" value={terms.projectedYieldPct} onChange={(e) => setT({ projectedYieldPct: e.target.value })} placeholder="7.4" /></Mini>
+          <Mini label="Term (months)"><input style={inpSm} type="number" value={terms.termMonths} onChange={(e) => setT({ termMonths: e.target.value })} placeholder="36" /></Mini>
+          <Mini label="Build status">
+            <select style={inpSm} value={terms.buildStatus} onChange={(e) => setT({ buildStatus: e.target.value })}>
+              {BUILD_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </Mini>
+        </div>
+        <button type="button" onClick={savePartner} disabled={busy} style={{ ...btnPrimary, marginTop: 12, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign partner</button>
+      </div>
+
+      {/* Applicant */}
+      <div style={{ borderTop: "1px solid #EFEFF1", paddingTop: 14 }}>
+        <span style={{ fontSize: 12, fontWeight: 600, color: "#4A4A50", marginBottom: 6, display: "block" }}>Applicant</span>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <select style={{ ...inp, flex: 2, minWidth: 200 }} value={applicantId} onChange={(e) => setApplicantId(e.target.value)}>
+            <option value="">Select an applicant…</option>
+            {customers.map((c) => <option key={c.id} value={c.id}>{c.name} — {c.email}</option>)}
+          </select>
+          <button type="button" onClick={saveApplicant} disabled={busy} style={{ ...btnPrimary, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign applicant</button>
+        </div>
+      </div>
+
+      {msg && <p style={{ color: C.greenDark, fontSize: 12.5, background: C.greenTint, border: "1px solid #CFE1D4", borderRadius: 8, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{msg}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{err}</p>}
+    </div>
+  );
+}
+
+function Mini({ label, children }) {
+  return (
+    <label style={{ display: "block", minWidth: 110, flex: 1 }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: "#8A8A90", marginBottom: 4, display: "block" }}>{label}</span>
+      {children}
+    </label>
+  );
+}

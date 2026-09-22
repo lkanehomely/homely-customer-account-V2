@@ -21,6 +21,7 @@ export default function AdminLayout({ children }) {
           <nav style={{ display: "flex", gap: 4 }}>
             <Link href="/admin" style={{ color: "#CFE0D5", textDecoration: "none", fontSize: 13, padding: "5px 10px", borderRadius: 7 }}>Customers</Link>
             <Link href="/admin/properties" style={{ color: "#CFE0D5", textDecoration: "none", fontSize: 13, padding: "5px 10px", borderRadius: 7 }}>Properties</Link>
+            <Link href="/admin/partners" style={{ color: "#CFE0D5", textDecoration: "none", fontSize: 13, padding: "5px 10px", borderRadius: 7 }}>Partners</Link>
           </nav>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

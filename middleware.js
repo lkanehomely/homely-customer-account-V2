@@ -11,5 +11,5 @@ export async function middleware(request) {
 
 export const config = {
   // Run on app routes, skip static assets and image optimisation.
-  matcher: ["/account/:path*", "/admin/:path*", "/login"],
+  matcher: ["/account/:path*", "/admin/:path*", "/partner/:path*", "/login"],
 };
