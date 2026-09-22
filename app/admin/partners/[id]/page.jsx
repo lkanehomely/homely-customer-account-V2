@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
-import { getPartner, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
+import { getPartner, PARTNER_TYPE_LABEL, DOC_CATEGORIES, getPartnerDocuments, uploadPartnerDocument, deletePartnerDocument } from "@/lib/partnersAdmin";
+import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 
 const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
 
@@ -60,12 +61,99 @@ export default function AdminPartnerDetail() {
         ))}
       </div>
 
+      <DocumentManager partnerId={p.id} properties={p.properties || []} />
+
       <div style={{ background: "#F1F6F2", border: "1px solid #D6E5D9", borderRadius: RADIUS.md, padding: "12px 14px", fontSize: 12.5, color: "#3B5545", lineHeight: 1.5 }}>
-        To assign this partner to a development (with capital terms) and link an applicant, open the property in <Link href="/admin/properties" style={{ color: C.green, fontWeight: 600 }}>Properties</Link> → the <strong>Programme assignment</strong> section.
+        To assign this partner to a property (with income terms) and link an occupier, open the property in <Link href="/admin/properties" style={{ color: C.green, fontWeight: 600 }}>Properties</Link> → the <strong>Programme assignment</strong> section.
       </div>
     </div>
   );
 }
+
+// Staff data-room manager: list + upload + remove partner documents.
+function DocumentManager({ partnerId, properties }) {
+  const [docs, setDocs] = useState(null);
+  const [file, setFile] = useState(null);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(DOC_CATEGORIES[0]);
+  const [homeId, setHomeId] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const refresh = () => getPartnerDocuments(partnerId).then(setDocs);
+  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [partnerId]);
+
+  const propName = (hid) => (hid ? properties.find((p) => p.id === hid)?.name || hid : "Portfolio-wide");
+
+  const upload = async () => {
+    setErr(null);
+    if (!file) { setErr("Choose a file to upload."); return; }
+    setBusy(true);
+    try {
+      const { ok, error, simulated } = await uploadPartnerDocument(partnerId, { file, title, category, homeId: homeId || null });
+      if (!ok) { setErr(error || "Upload failed."); return; }
+      if (simulated) { setErr("Connect Supabase with a staff login to upload real files."); return; }
+      setFile(null); setTitle(""); setHomeId(""); refresh();
+    } finally { setBusy(false); }
+  };
+
+  const remove = async (d) => {
+    if (!confirm(`Remove "${d.title}"? This deletes the file.`)) return;
+    await deletePartnerDocument(d.id, d.storagePath);
+    refresh();
+  };
+
+  return (
+    <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase", marginBottom: 12 }}>Data-room documents</div>
+
+      {docs === null ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>Loading…</p>
+        : docs.length === 0 ? <p style={{ fontSize: 13.5, color: C.muted, margin: "0 0 14px" }}>No documents yet — upload the first below.</p>
+        : (
+          <div style={{ marginBottom: 14 }}>
+            {docs.map((d) => (
+              <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid #F1F2F3" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: C.navy }}>{d.title}</div>
+                  <div style={{ fontSize: 12, color: C.muted }}>{d.category} · {propName(d.homeId)}{d.size ? ` · ${d.size}` : ""}</div>
+                </div>
+                <button type="button" onClick={() => remove(d)} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+      {/* Upload */}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", borderTop: docs && docs.length ? "none" : `1px solid #F1F2F3`, paddingTop: 6 }}>
+        <label style={{ flex: 2, minWidth: 180 }}>
+          <span style={dlbl}>Title</span>
+          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement — Clós na Croise" />
+        </label>
+        <label style={{ flex: 1, minWidth: 150 }}>
+          <span style={dlbl}>Category</span>
+          <select style={dinp} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {DOC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+        <label style={{ flex: 1, minWidth: 150 }}>
+          <span style={dlbl}>Property (optional)</span>
+          <select style={dinp} value={homeId} onChange={(e) => setHomeId(e.target.value)}>
+            <option value="">Portfolio-wide</option>
+            {properties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+        <input type="file" onChange={(e) => { setFile(e.target.files?.[0] || null); if (!title && e.target.files?.[0]) setTitle(e.target.files[0].name.replace(/\.[^.]+$/, "")); }} style={{ fontSize: 12.5, fontFamily: FONT }} />
+        <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 600, padding: "8px 16px", borderRadius: RADIUS.md, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload document"}</button>
+      </div>
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+    </div>
+  );
+}
+
+const dlbl = { fontSize: 11.5, fontWeight: 600, color: C.body, marginBottom: 5, display: "block" };
+const dinp = { width: "100%", padding: "8px 10px", borderRadius: RADIUS.md, border: `1px solid ${C.line}`, fontSize: 13, fontFamily: FONT, color: C.ink, background: "#fff", boxSizing: "border-box" };
 
 function Tile({ label, value }) {
   return (

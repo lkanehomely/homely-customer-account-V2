@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { P, PFONT, PSERIF, PRADIUS } from "@/lib/partnerTheme";
+import { getDocumentUrl } from "@/lib/partners";
 
 // ── Partner portal UI kit ────────────────────────────────────────────────────
 // Homely marketing-site styling: Lora serif headings, Poppins body, forest green
@@ -160,6 +162,26 @@ export function EmptyState({ title, message, action }) {
       <Muted style={{ maxWidth: 440, margin: "0 auto" }}>{message}</Muted>
       {action && <div style={{ marginTop: 18 }}>{action}</div>}
     </div>
+  );
+}
+
+// Download a data-room file via a short-lived signed URL. Shows "Unavailable"
+// when there's no stored file yet (e.g. sample documents).
+export function DownloadButton({ path }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const onClick = async () => {
+    setErr(false); setBusy(true);
+    try { const url = await getDocumentUrl(path); if (url) window.open(url, "_blank", "noopener"); else setErr(true); }
+    finally { setBusy(false); }
+  };
+  return (
+    <button type="button" onClick={onClick} disabled={busy}
+      title={err ? "This document isn't available to download yet" : "Download"}
+      style={{ border: `1px solid ${P.line}`, background: "#fff", color: err ? P.muted : P.ink, fontSize: 12.5, fontWeight: 500,
+        padding: "8px 15px", borderRadius: PRADIUS.sm, cursor: busy ? "default" : "pointer", fontFamily: PFONT, whiteSpace: "nowrap" }}>
+      {busy ? "…" : err ? "Unavailable" : "Download"}
+    </button>
   );
 }
 

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, euro, fmtDate } from "@/components/partner/kit";
+import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, DownloadButton, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerProperty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 
 const SCHED_TONE = { received: "green", due: "amber", upcoming: "muted" };
@@ -170,7 +170,7 @@ export default function PartnerPropertyDetail() {
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink }}>{d.title}</div>
                 <div style={{ fontSize: 11.5, color: P.muted }}>{d.category} · {fmtDate(d.date)} · {d.size}</div>
               </div>
-              <button type="button" style={{ border: `1px solid ${P.line}`, background: "#fff", color: P.ink, fontSize: 12.5, fontWeight: 500, padding: "7px 14px", borderRadius: PRADIUS.sm, cursor: "pointer", fontFamily: "inherit" }}>Download</button>
+              <DownloadButton path={d.storagePath} />
             </div>
           ))}
         </Card>

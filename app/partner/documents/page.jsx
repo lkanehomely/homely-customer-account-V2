@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { P, PRADIUS } from "@/lib/partnerTheme";
-import { Card, H, Eyebrow, Muted, Tabs, EmptyState, fmtDate } from "@/components/partner/kit";
+import { Card, H, Eyebrow, Muted, Tabs, EmptyState, DownloadButton, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, DOC_CATEGORIES } from "@/lib/partners";
 
 export default function PartnerDocuments() {
@@ -35,7 +35,7 @@ export default function PartnerDocuments() {
                 <div style={{ fontSize: 14, fontWeight: 600, color: P.ink }}>{d.title}</div>
                 <div style={{ fontSize: 11.5, color: P.muted, marginTop: 2 }}>{propName(d.propertyId)} · {fmtDate(d.date)} · {d.size}</div>
               </div>
-              <button type="button" style={{ border: `1px solid ${P.line}`, background: "#fff", color: P.ink, fontSize: 12.5, fontWeight: 500, padding: "8px 15px", borderRadius: PRADIUS.sm, cursor: "pointer", fontFamily: "inherit" }}>Download</button>
+              <DownloadButton path={d.storagePath} />
             </div>
           ))}
         </Card>

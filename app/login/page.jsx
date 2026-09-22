@@ -41,7 +41,7 @@ export default function LoginPage() {
   const [notice, setNotice] = useState(null);
 
   const isPartner = portal === "partner";
-  const brand = isPartner ? P.navy : C.green;
+  const brand = isPartner ? P.green : C.green;
   const paper = isPartner ? P.paper : C.paper;
   const ink = isPartner ? P.ink : C.navy;
   const bodyCol = isPartner ? P.body : C.body;
@@ -95,7 +95,7 @@ export default function LoginPage() {
 
   const tab = (key, label) => {
     const active = portal === key;
-    const activeBg = key === "partner" ? P.navy : C.green;
+    const activeBg = key === "partner" ? P.green : C.green;
     return (
       <button type="button" onClick={() => switchPortal(key)} aria-pressed={active}
         style={{ flex: 1, padding: "9px 12px", borderRadius: 999, border: "none", cursor: "pointer",
@@ -121,7 +121,7 @@ export default function LoginPage() {
 
         <Card pad={24} style={isPartner ? { borderColor: P.lineSoft, boxShadow: "0 1px 2px rgba(8,27,51,0.05), 0 10px 30px rgba(8,27,51,0.07)" } : undefined}>
           {isPartner && (
-            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: P.navyTint, color: P.navy, borderRadius: 999, padding: "4px 11px", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>
+            <div style={{ display: "inline-flex", alignItems: "center", gap: 7, background: P.greenTint, color: P.green, borderRadius: 999, padding: "4px 11px", fontSize: 11, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>
               Homely Partner Portal
             </div>
           )}
