@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHome, COUNTIES } from "@/lib/homes";
 import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
-import { getPartners, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment } from "@/lib/partnersAdmin";
+import { getPartners, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES } from "@/lib/partnersAdmin";
 import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
@@ -180,7 +180,7 @@ export default function AdminPropertyEditor() {
 
       {isNew
         ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
-        : <ProgrammeAssignment homeId={id} />}
+        : <><ProgrammeAssignment homeId={id} /><PropertyDocuments homeId={id} /></>}
 
       {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "9px 12px" }}>{error}</p>}
 
@@ -331,3 +331,85 @@ function Mini({ label, children }) {
     </label>
   );
 }
+
+// ── Property documents & agreements ──────────────────────────────────────────
+// Homely adds the property's tenancy / purchase-option / platform-services
+// agreements here. All go to the owner's data room; those marked "visible to
+// tenant" also appear in the occupier's account.
+function PropertyDocuments({ homeId }) {
+  const [docs, setDocs] = useState(null);
+  const [file, setFile] = useState(null);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(DOC_CATEGORIES[0]);
+  const [tenantVisible, setTenantVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const refresh = () => getPropertyDocuments(homeId).then(setDocs);
+  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [homeId]);
+
+  const upload = async () => {
+    setErr(null);
+    if (!file) { setErr("Choose a file to upload."); return; }
+    setBusy(true);
+    try {
+      const { ok, error, simulated } = await uploadPropertyDocument(homeId, { file, title, category, tenantVisible });
+      if (!ok) { setErr(error || "Upload failed."); return; }
+      if (simulated) { setErr("Connect Supabase with a staff login to upload real files."); return; }
+      setFile(null); setTitle(""); setTenantVisible(false); refresh();
+    } finally { setBusy(false); }
+  };
+  const remove = async (d) => {
+    if (!confirm(`Remove "${d.title}"? This deletes the file.`)) return;
+    await deletePartnerDocument(d.id, d.storagePath); refresh();
+  };
+
+  return (
+    <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 4 }}>Documents & agreements</div>
+      <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
+        Tenancy, purchase-option, platform-services and other agreements for this property. All appear in the owner&apos;s data room; tick <strong>visible to tenant</strong> for the occupier to see it too.
+      </p>
+
+      {docs === null ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>Loading…</p>
+        : docs.length === 0 ? <p style={{ fontSize: 13.5, color: C.muted, margin: "0 0 14px" }}>No documents yet.</p>
+        : (
+          <div style={{ marginBottom: 14 }}>
+            {docs.map((d) => (
+              <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid #F1F2F3" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: C.navy }}>{d.title}</div>
+                  <div style={{ fontSize: 12, color: C.muted }}>{d.category}{d.size ? ` · ${d.size}` : ""} · {d.tenantVisible ? "Owner + tenant" : "Owner only"}</div>
+                </div>
+                <button type="button" onClick={() => remove(d)} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <label style={{ flex: 2, minWidth: 180 }}>
+          <span style={dlbl}>Title</span>
+          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement — 12 Clós na Croise" />
+        </label>
+        <label style={{ flex: 1, minWidth: 160 }}>
+          <span style={dlbl}>Category</span>
+          <select style={dinp} value={category} onChange={(e) => setCategory(e.target.value)}>
+            {DOC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </label>
+      </div>
+      <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
+        <input type="file" onChange={(e) => { setFile(e.target.files?.[0] || null); if (!title && e.target.files?.[0]) setTitle(e.target.files[0].name.replace(/\.[^.]+$/, "")); }} style={{ fontSize: 12.5, fontFamily: FONT }} />
+        <label style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13, color: C.body, cursor: "pointer" }}>
+          <input type="checkbox" checked={tenantVisible} onChange={(e) => setTenantVisible(e.target.checked)} /> Visible to tenant
+        </label>
+        <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 600, padding: "8px 16px", borderRadius: RADIUS.md, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload document"}</button>
+      </div>
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+    </div>
+  );
+}
+
+const dlbl = { fontSize: 11.5, fontWeight: 600, color: "#4A4A50", marginBottom: 5, display: "block" };
+const dinp = { width: "100%", padding: "8px 10px", borderRadius: RADIUS.md, border: "1px solid #DADADE", fontSize: 13, fontFamily: FONT, color: "#1c1c22", background: "#fff", boxSizing: "border-box" };

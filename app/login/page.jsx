@@ -35,7 +35,8 @@ export default function LoginPage() {
   const [mode, setMode] = useState("signin"); // "signin" | "create"
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
@@ -72,10 +73,9 @@ export default function LoginPage() {
         const u = await currentUser();
         router.replace(destinationFor(u)); // land by role, whichever tab was used
       } else {
-        const [first, ...rest] = name.trim().split(" ");
         const { ok, error, needsConfirm } = await signUpWithPassword(email, password, {
-          first_name: first || "",
-          last_name: rest.join(" "),
+          first_name: firstName.trim(),
+          last_name: lastName.trim(),
         });
         if (!ok) { setError(error || "Couldn't create your account."); return; }
         if (needsConfirm) { setNotice("Check your email to confirm your account, then sign in."); setMode("signin"); return; }
@@ -138,9 +138,15 @@ export default function LoginPage() {
 
           <form onSubmit={submit}>
             {mode === "create" && !isPartner && (
-              <div style={{ marginBottom: 14 }}>
-                <label style={labelSt} htmlFor="name">Full name</label>
-                <input id="name" style={field} value={name} onChange={(e) => setName(e.target.value)} placeholder="Sarah Ryan" />
+              <div style={{ display: "flex", gap: 10, marginBottom: 14 }}>
+                <div style={{ flex: 1 }}>
+                  <label style={labelSt} htmlFor="firstName">First name</label>
+                  <input id="firstName" style={field} value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Sarah" autoComplete="given-name" />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <label style={labelSt} htmlFor="lastName">Last name</label>
+                  <input id="lastName" style={field} value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Ryan" autoComplete="family-name" />
+                </div>
               </div>
             )}
             <div style={{ marginBottom: 14 }}>

@@ -19,6 +19,7 @@ import {
   persistDocStatus,
   uploadDocument,
 } from "@/lib/documents";
+import { getTenantAgreements, getAgreementUrl } from "@/lib/agreements";
 
 export default function DocumentsPage() {
   const [docs, setDocs] = useState(null);
@@ -28,7 +29,8 @@ export default function DocumentsPage() {
   const [celebrate, setCelebrate] = useState(0);
 
   const [profile, setProfile] = useState(null);
-  useEffect(() => { loadDocStatus().then(setDocs); loadProfile().then(setProfile); }, []);
+  const [agreements, setAgreements] = useState([]);
+  useEffect(() => { loadDocStatus().then(setDocs); loadProfile().then(setProfile); getTenantAgreements().then(setAgreements); }, []);
   useEffect(() => { if (docs) persistDocStatus(docs); }, [docs]);
   if (!docs) return null;
 
@@ -77,6 +79,8 @@ export default function DocumentsPage() {
       <Muted size={14} style={{ marginTop: 6, marginBottom: 18 }}>
         Upload each item once. We check them as they come in — watch your progress fill up.
       </Muted>
+
+      {agreements.length > 0 && <AgreementsCard agreements={agreements} />}
 
       {/* Completion card */}
       <div style={{ position: "relative", overflow: "hidden", background: `linear-gradient(120deg, ${C.greenTint}, #FFF)`, border: `1px solid ${C.line}`, borderRadius: RADIUS.lg, padding: 20, marginBottom: 20 }}>
@@ -223,6 +227,45 @@ function DocRow({ item, status, onUpload, isNext, optional, last }) {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+// Executed agreements Homely shares with the occupier (tenancy, purchase option).
+function AgreementsCard({ agreements }) {
+  return (
+    <Card style={{ marginBottom: 20 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 12, flexWrap: "wrap", marginBottom: 8 }}>
+        <div>
+          <Eyebrow>From Homely</Eyebrow>
+          <H size={18} style={{ marginTop: 4 }}>Your agreements</H>
+        </div>
+        <Link href="/account/payments" style={{ fontSize: 13, color: C.green, fontWeight: 600, textDecoration: "none" }}>Payment evidence →</Link>
+      </div>
+      {agreements.map((a, i) => <AgreementRow key={a.id} a={a} first={i === 0} />)}
+    </Card>
+  );
+}
+
+function AgreementRow({ a, first }) {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const open = async () => {
+    setErr(false); setBusy(true);
+    try { const url = await getAgreementUrl(a.storagePath); if (url) window.open(url, "_blank", "noopener"); else setErr(true); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: first ? "none" : `1px solid ${C.lineSoft}` }}>
+      <div style={{ width: 32, height: 32, borderRadius: 4, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 10.5, fontWeight: 700 }}>PDF</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 600, color: C.ink }}>{a.title}</div>
+        <div style={{ fontSize: 11.5, color: C.muted }}>{a.category}{a.size ? ` · ${a.size}` : ""}</div>
+      </div>
+      <button type="button" onClick={open} disabled={busy}
+        style={{ border: `1px solid ${C.line}`, background: "#fff", color: err ? C.muted : C.ink, fontSize: 12.5, fontWeight: 600, padding: "7px 14px", borderRadius: 4, cursor: busy ? "default" : "pointer", fontFamily: FONT }}>
+        {busy ? "…" : err ? "Unavailable" : "Download"}
+      </button>
     </div>
   );
 }
