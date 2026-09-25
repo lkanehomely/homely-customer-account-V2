@@ -51,6 +51,9 @@ export default function AdminPropertiesPage() {
           {homes.map((h) => {
             const tone = STATUS_TONE[h.status] || STATUS_TONE.let;
             const a = owners[h.id] || {};
+            // Only show an occupier once the home is reserved (or beyond) — an
+            // available / coming-soon home has no occupier yet.
+            const occupier = ["reserved", "sold", "let"].includes(h.status) ? a.occupier : null;
             return (
               <div key={h.id} style={{ display: "grid", gridTemplateColumns: "1.7fr 1fr 1.2fr 1.2fr 0.9fr auto", gap: 12, padding: "13px 18px", borderBottom: "1px solid #F3F3F5", alignItems: "center" }}>
                 <div style={{ minWidth: 0 }}>
@@ -59,7 +62,7 @@ export default function AdminPropertiesPage() {
                 </div>
                 <span style={{ fontSize: 13, color: "#4A4A50" }}>{h.town || h.county}</span>
                 <span style={{ fontSize: 13, color: a.owner ? "#4A4A50" : "#B7B7BD" }}>{a.owner || "Unassigned"}</span>
-                <span style={{ fontSize: 13, color: a.occupier ? "#4A4A50" : "#B7B7BD" }}>{a.occupier || "—"}</span>
+                <span style={{ fontSize: 13, color: occupier ? "#4A4A50" : "#B7B7BD" }}>{occupier || "—"}</span>
                 <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 2 }}>{STATUS_LABEL[h.status] || h.status}</span></span>
                 <Link href={`/admin/properties/${h.id}`} style={{ fontSize: 13, color: C.green, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Edit →</Link>
               </div>

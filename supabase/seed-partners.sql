@@ -10,7 +10,7 @@
 
 -- ── Partner (with company/contact details) ──────────────────────────────────
 insert into public.partners (id, name, type, contact, email, company, company_reg, address, phone, since, relationship_manager, rm_email)
-values ('11111111-1111-1111-1111-111111111111', 'Clorte Capital', 'capital', 'Rónán Clorte', 'ronan@clorte.ie',
+values ('11111111-1111-1111-1111-111111111111', 'Clorte Capital', 'development', 'Rónán Clorte', 'ronan@clorte.ie',
         'Clorte Capital Partners Ltd', 'IE 678421', '14 Fitzwilliam Square, Dublin 2, D02 XY45', '+353 1 442 8890',
         '2025-03-01', 'Fiona McElroy', 'fiona@ownhomely.com')
 on conflict (id) do update set

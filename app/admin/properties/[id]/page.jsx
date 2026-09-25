@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHome, COUNTIES } from "@/lib/homes";
 import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
-import { getPartners, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES } from "@/lib/partnersAdmin";
+import { getPartners, invitePartner, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
@@ -238,12 +238,34 @@ function ProgrammeAssignment({ homeId }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState(null);
+  const [newOpen, setNewOpen] = useState(false);
+  const [np, setNp] = useState({ name: "", type: "development", contact: "", email: "" });
+  const [npBusy, setNpBusy] = useState(false);
 
   useEffect(() => {
     getPartners().then(setPartners);
     getCustomers().then(setCustomers);
     getPropertyAssignment(homeId).then((a) => { setCurrent(a); if (a?.partnerId) setPartnerId(a.partnerId); });
   }, [homeId]);
+
+  // Create a partner inline (no need to leave the property page) and select them.
+  const createPartner = async () => {
+    setErr(null); setMsg(null);
+    if (!np.name.trim()) { setErr("Enter the partner / fund name."); return; }
+    setNpBusy(true);
+    try {
+      const { ok, error, simulated } = await invitePartner(np);
+      if (!ok) { setErr(error || "Couldn't create the partner."); return; }
+      if (simulated) { setMsg(`“${np.name.trim()}” will be created and invited once Supabase is connected.`); setNewOpen(false); return; }
+      const list = await getPartners();
+      setPartners(list);
+      const created = list.find((p) => (p.email || "").toLowerCase() === np.email.trim().toLowerCase());
+      if (created) setPartnerId(created.id);
+      setMsg(`Created ${np.name.trim()} and sent them a portal invite${created ? " — selected below" : ""}.`);
+      setNewOpen(false);
+      setNp({ name: "", type: "development", contact: "", email: "" });
+    } finally { setNpBusy(false); }
+  };
 
   const savePartner = async () => {
     if (!partnerId) { setErr("Choose a partner first."); return; }
@@ -280,12 +302,25 @@ function ProgrammeAssignment({ homeId }) {
       {/* Partner */}
       <div style={{ marginBottom: 16 }}>
         <span style={{ fontSize: 12, fontWeight: 600, color: "#4A4A50", marginBottom: 6, display: "block" }}>Partner</span>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select style={{ ...inp, flex: 2, minWidth: 200 }} value={partnerId} onChange={(e) => setPartnerId(e.target.value)}>
             <option value="">Select a partner…</option>
             {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
+          <button type="button" onClick={() => { setNewOpen((o) => !o); setErr(null); }} style={{ background: "none", border: "1px solid #CBD8CF", color: C.green, borderRadius: 8, padding: "8px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{newOpen ? "Cancel" : "+ New partner"}</button>
         </div>
+        {newOpen && (
+          <div style={{ marginTop: 10, padding: "12px 14px", border: "1px dashed #CBD8CF", borderRadius: 10, background: "#F7FAF8" }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: C.green, marginBottom: 10 }}>New partner</div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <Mini label="Partner / fund name"><input style={inpSm} value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} placeholder="Clorte Capital" /></Mini>
+              <Mini label="Type"><select style={inpSm} value={np.type} onChange={(e) => setNp({ ...np, type: e.target.value })}>{PARTNER_TYPES.map((t) => <option key={t} value={t}>{PARTNER_TYPE_LABEL[t]}</option>)}</select></Mini>
+              <Mini label="Primary contact"><input style={inpSm} value={np.contact} onChange={(e) => setNp({ ...np, contact: e.target.value })} placeholder="Rónán Clorte" /></Mini>
+              <Mini label="Email"><input style={inpSm} type="email" value={np.email} onChange={(e) => setNp({ ...np, email: e.target.value })} placeholder="ronan@clorte.ie" /></Mini>
+            </div>
+            <button type="button" onClick={createPartner} disabled={npBusy} style={{ ...btnPrimary, marginTop: 10, opacity: npBusy ? 0.5 : 1, cursor: npBusy ? "not-allowed" : "pointer" }}>{npBusy ? "Creating…" : "Create & select"}</button>
+          </div>
+        )}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
           <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
           <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>

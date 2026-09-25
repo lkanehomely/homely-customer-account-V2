@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
+import HeaderSearch from "@/components/HeaderSearch";
 import { C, FONT, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
@@ -126,17 +127,20 @@ export default function AccountShell({ children }) {
       {/* Main column — green ground with a rounded content panel nested inside */}
       <div className="hm-main" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: C.greenDeep }}>
         {/* Top bar (sits on the green) */}
-        <header style={{ height: 58, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 12, padding: "0 22px 0 26px" }}>
-          <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
-          <Link href="/account/messages" aria-label="Messages" style={{ ...iconBtn, position: "relative", textDecoration: "none" }}>
-            <Icon name="chat" color="#CFE0D5" size={17} />
-            {unread > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
-          </Link>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }}>
-            <div aria-hidden style={{ width: 34, height: 34, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
-            <div style={{ lineHeight: 1.2 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
-              <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
+        <header style={{ height: 58, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "0 22px 0 26px" }}>
+          <HeaderSearch sections={NAV.filter((n) => !isLocked(n.href, caps))} />
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
+            <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
+            <Link href="/account/messages" aria-label="Messages" style={{ ...iconBtn, position: "relative", textDecoration: "none" }}>
+              <Icon name="chat" color="#CFE0D5" size={17} />
+              {unread > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
+            </Link>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }} className="hm-userchip">
+              <div aria-hidden style={{ width: 34, height: 34, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
+              <div style={{ lineHeight: 1.2 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
+                <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
+              </div>
             </div>
           </div>
         </header>
@@ -219,6 +223,9 @@ export default function AccountShell({ children }) {
             display: flex; position: fixed; bottom: 0; left: 0; right: 0;
             background: ${C.surface}; border-top: 1px solid ${C.line}; z-index: 30;
           }
+        }
+        @media (max-width: 560px) {
+          .hm-userchip > div:last-child { display: none; }
         }
       `}</style>
     </div>

@@ -8,13 +8,13 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { getPartners, invitePartner, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 
 const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
-const TYPE_TONE = { capital: { bg: "#E4F2EA", fg: "#2E5A42" }, institutional: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
+const TYPE_TONE = { development: { bg: "#E4F2EA", fg: "#2E5A42" }, institutional: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
 
 export default function AdminPartnersPage() {
   const [partners, setPartners] = useState(null);
   const [q, setQ] = useState("");
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", type: "capital", contact: "", email: "" });
+  const [form, setForm] = useState({ name: "", type: "development", contact: "", email: "" });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [sent, setSent] = useState(null);
@@ -22,7 +22,7 @@ export default function AdminPartnersPage() {
   const refresh = () => getPartners().then(setPartners);
   useEffect(() => { refresh(); }, []);
 
-  const openAdd = () => { setForm({ name: "", type: "capital", contact: "", email: "" }); setErr(null); setSent(null); setAddOpen(true); };
+  const openAdd = () => { setForm({ name: "", type: "development", contact: "", email: "" }); setErr(null); setSent(null); setAddOpen(true); };
   const submit = async () => {
     setErr(null); setBusy(true);
     try {
@@ -91,7 +91,7 @@ export default function AdminPartnersPage() {
         <SummaryTile label="Partners" value={(partners || []).length} />
         <SummaryTile label="Portfolio value" value={euro(totalValue)} />
         <SummaryTile label="Properties" value={(partners || []).reduce((a, p) => a + (p.propertyCount || 0), 0)} />
-        <SummaryTile label="Capital partners" value={(partners || []).filter((p) => p.type === "capital").length} />
+        <SummaryTile label="Development partners" value={(partners || []).filter((p) => p.type === "development").length} />
       </div>
 
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search partners…"
