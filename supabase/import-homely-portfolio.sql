@@ -33,8 +33,8 @@ insert into public.homes (
     'Apartment', '1 bed', 1, null, 'A',
     1700, 420, 330000, null, null,
     null, '/homes/riverside-dev/0176-1.jpg',
-    array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg'],
-    array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump'],
+    to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
+    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
     '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey.',
     false
   ),
@@ -45,8 +45,8 @@ insert into public.homes (
     'Apartment', '1 bed', 1, null, 'A',
     1700, 420, 330000, null, null,
     null, '/homes/riverside-dev/0176-1.jpg',
-    array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg'],
-    array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump'],
+    to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
+    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
     '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey.',
     false
   ),
@@ -57,8 +57,8 @@ insert into public.homes (
     'Apartment', '1 bed', 1, null, 'A',
     1700, 420, 330000, null, null,
     null, '/homes/riverside-dev/0176-1.jpg',
-    array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg'],
-    array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump'],
+    to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
+    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
     '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey. Newly built.',
     false
   ),
@@ -70,8 +70,8 @@ insert into public.homes (
     'Apartment', '3 bed', 1, null, 'B',
     1850, 400, 285000, null, null,
     null, '/homes/ballivor/Kitchen-Area.jpg',
-    array['/homes/ballivor/Kitchen-Area.jpg','/homes/ballivor/Living-Room-Illustration.jpg','/homes/ballivor/Back-Bedroom.jpg','/homes/ballivor/Main-Bathroom.jpg'],
-    array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER B-Rated','Air Source Heat Pump'],
+    to_jsonb(array['/homes/ballivor/Kitchen-Area.jpg','/homes/ballivor/Living-Room-Illustration.jpg','/homes/ballivor/Back-Bedroom.jpg','/homes/ballivor/Main-Bathroom.jpg']),
+    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER B-Rated','Air Source Heat Pump']),
     '3-bedroom ground floor apartment with own door access and parking. Recently refurbished.',
     false
   ),
@@ -84,8 +84,8 @@ insert into public.homes (
     null, '2-4 bed', null, null, null,
     1850, 400, 350000, null, null,
     null, '/homes/ext/newtown-castletroy.jpg',
-    array['/homes/ext/newtown-castletroy.jpg','/homes/home-7.jpg','/homes/home-8.jpg','/homes/home-9.jpg'],
-    array['New-build scheme','2 to 4 bedrooms','Convenient Limerick location'],
+    to_jsonb(array['/homes/ext/newtown-castletroy.jpg','/homes/home-7.jpg','/homes/home-8.jpg','/homes/home-9.jpg']),
+    to_jsonb(array['New-build scheme','2 to 4 bedrooms','Convenient Limerick location']),
     'A new Homely/Alchemy scheme coming to Castletroy, Co. Limerick in Q1 2028. A mix of two to four-bedroom homes from €350,000. Join the waitlist to be first to hear.',
     false
   ),
@@ -96,8 +96,8 @@ insert into public.homes (
     null, '3 bed', null, null, null,
     1700, 400, 350000, null, null,
     null, '/homes/home-7.jpg',
-    array['/homes/home-7.jpg','/homes/home-8.jpg','/homes/home-9.jpg'],
-    array['New build','3 bedrooms','Co. Kildare location'],
+    to_jsonb(array['/homes/home-7.jpg','/homes/home-8.jpg','/homes/home-9.jpg']),
+    to_jsonb(array['New build','3 bedrooms','Co. Kildare location']),
     'New-build 3-bedroom homes coming to Athy, Co. Kildare in Q2 2027. Join the waitlist to register your interest.',
     false
   ),
@@ -108,8 +108,8 @@ insert into public.homes (
     null, '3 bed', null, null, null,
     1700, 400, 350000, null, null,
     null, '/homes/homely/cushina-outside.jpg',
-    array['/homes/homely/cushina-outside.jpg','/homes/homely/cushina-kitchen.jpg','/homes/homely/cushina-living.jpg','/homes/homely/cushina-dining.jpg','/homes/homely/cushina-bedroom.jpg','/homes/homely/cushina-bathroom.jpg','/homes/homely/cushina-garden.jpg'],
-    array['New build','3 bedrooms','Co. Laois location','On the Dublin commuter rail line'],
+    to_jsonb(array['/homes/homely/cushina-outside.jpg','/homes/homely/cushina-kitchen.jpg','/homes/homely/cushina-living.jpg','/homes/homely/cushina-dining.jpg','/homes/homely/cushina-bedroom.jpg','/homes/homely/cushina-bathroom.jpg','/homes/homely/cushina-garden.jpg']),
+    to_jsonb(array['New build','3 bedrooms','Co. Laois location','On the Dublin commuter rail line']),
     'New-build 3-bedroom homes coming to Portarlington, Co. Laois in Q2 2027. Join the waitlist to register your interest.',
     false
   )
