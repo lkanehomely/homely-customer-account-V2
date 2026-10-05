@@ -15,7 +15,7 @@ const OCCUPANCY_STATUSES = ["available", "reserved", "occupied", "purchased"];
 
 const BLANK = {
   id: "", name: "", town: "", county: "", propertyType: "", beds: "", baths: "",
-  sizeSqm: "", ber: "", monthly: "", price: "", setupFee: "", term: "", status: "available",
+  sizeSqm: "", ber: "", monthly: "", option: "", price: "", setupFee: "", term: "", status: "available",
   remaining: "", availableFrom: "", tone: "#9FE1CB", photo: "", gallery: [], features: [],
   types: [], blurb: "", placeholder: false,
 };
@@ -132,7 +132,8 @@ export default function AdminPropertyEditor() {
           <Field label="Size (m²)"><input style={inp} type="number" value={h.sizeSqm} onChange={(e) => set({ sizeSqm: e.target.value })} placeholder="111" /></Field>
         </Row>
         <Row>
-          <Field label="Monthly (€)"><input style={inp} type="number" value={h.monthly} onChange={(e) => set({ monthly: e.target.value })} placeholder="1800" /></Field>
+          <Field label="Monthly rent (€)"><input style={inp} type="number" value={h.monthly} onChange={(e) => set({ monthly: e.target.value })} placeholder="1800" /></Field>
+          <Field label="Option fee / month (€)"><input style={inp} type="number" value={h.option} onChange={(e) => set({ option: e.target.value })} placeholder="420" /></Field>
           <Field label="Price (€)"><input style={inp} type="number" value={h.price} onChange={(e) => set({ price: e.target.value })} placeholder="395000" /></Field>
           <Field label="Setup fee (€)"><input style={inp} type="number" value={h.setupFee} onChange={(e) => set({ setupFee: e.target.value })} placeholder="10000" /></Field>
         </Row>
