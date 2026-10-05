@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Pill } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta, stageIndex, checkRequirements, REQUIREMENT_LABEL } from "@/lib/data/lifecycle";
-import { getCustomer, setCustomerStage, assignProperty, setMoveIn, setPlan, reviewCustomerDoc, customerCtx, STAGE_TONE, getCustomerMessages, sendAdminMessage } from "@/lib/admin";
+import { getCustomer, setCustomerStage, assignProperty, setMoveIn, setPlan, reviewCustomerDoc, customerCtx, STAGE_TONE } from "@/lib/admin";
 import { getHomes } from "@/lib/homes";
 import { getPropertyOwners } from "@/lib/partnersAdmin";
 import { REQUIRED_ITEMS, STATUS_META } from "@/lib/documents";
@@ -17,14 +17,12 @@ export default function AdminCustomer() {
   const [c, setC] = useState(null);
   const [homes, setHomes] = useState([]);
   const [log, setLog] = useState([]);
-  const [messages, setMessages] = useState([]);
-  const [reply, setReply] = useState("");
   const [pp, setPp] = useState(null); // property & plan draft (saved on demand)
   const [ppSaved, setPpSaved] = useState(false);
   const [owners, setOwners] = useState({});
 
   const refresh = () => getCustomer(id).then(setC);
-  useEffect(() => { refresh(); getHomes().then(setHomes); getCustomerMessages(id).then(setMessages); getPropertyOwners().then(setOwners); }, [id]);
+  useEffect(() => { refresh(); getHomes().then(setHomes); getPropertyOwners().then(setOwners); }, [id]);
   // Seed the draft from the record when the customer loads / changes (not on
   // every refresh, so in-progress edits aren't clobbered).
   useEffect(() => {
@@ -69,7 +67,6 @@ export default function AdminCustomer() {
     refresh();
   };
   const reviewDoc = async (itemId, status) => { await reviewCustomerDoc(id, itemId, status); addLog(`${status === "accepted" ? "Accepted" : "Rejected"} a document`); refresh(); };
-  const sendReply = async () => { const t = reply.trim(); if (!t) return; setReply(""); setMessages(await sendAdminMessage(id, t)); addLog("Replied to customer"); };
 
   const input = { width: "100%", padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13.5, background: "#fff", color: C.ink };
 
@@ -174,28 +171,6 @@ export default function AdminCustomer() {
             </div>
           </Panel>
 
-          {/* Messages */}
-          <Panel title="Messages" hint={c.live ? "Shown in the customer's account" : undefined}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto", marginBottom: 12 }}>
-              {messages.length === 0 && <div style={{ fontSize: 12.5, color: C.muted }}>No messages yet.</div>}
-              {messages.map((m, i) => {
-                const staff = m.from === "advisor";
-                return (
-                  <div key={i} style={{ display: "flex", justifyContent: staff ? "flex-end" : "flex-start" }}>
-                    <div style={{ maxWidth: "80%", background: staff ? C.green : "#F1F2F3", color: staff ? "#fff" : C.ink, borderRadius: 12, padding: "8px 12px", fontSize: 13, lineHeight: 1.45 }}>
-                      {m.text}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <input value={reply} onChange={(e) => setReply(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sendReply(); }}
-                aria-label="Reply to customer" placeholder="Reply as advisor…"
-                style={{ flex: 1, padding: "9px 12px", borderRadius: RADIUS.md, border: "1px solid #DDDEDF", fontFamily: FONT, fontSize: 13, background: "#fff" }} />
-              <button type="button" onClick={sendReply} disabled={!reply.trim()} style={{ background: reply.trim() ? C.green : "#DDDEDF", color: "#fff", border: "none", borderRadius: RADIUS.md, padding: "9px 16px", fontSize: 13, fontWeight: 600, cursor: reply.trim() ? "pointer" : "not-allowed", fontFamily: FONT }}>Send</button>
-            </div>
-          </Panel>
         </div>
 
         {/* Right column */}
@@ -210,7 +185,6 @@ export default function AdminCustomer() {
 
           <Panel title="Quick actions">
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              <ActionBtn onClick={() => addLog("Message sent to customer")}>Message customer</ActionBtn>
               <ActionBtn onClick={() => addLog("Reminder sent: upload documents")}>Send document reminder</ActionBtn>
               <ActionBtn onClick={() => addLog("Viewing invite sent")}>Invite to a viewing</ActionBtn>
             </div>

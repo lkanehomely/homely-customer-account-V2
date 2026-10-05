@@ -62,8 +62,12 @@ export function Button({
   };
   if (href) {
     const external = href.startsWith("http");
+    const protocol = href.startsWith("mailto:") || href.startsWith("tel:");
     if (external) {
       return <a href={href} style={common} target="_blank" rel="noreferrer">{children}</a>;
+    }
+    if (protocol) {
+      return <a href={href} style={common}>{children}</a>;
     }
     // Internal links use next/link for client-side nav (no full reload / auth flash).
     return <Link href={href} style={common}>{children}</Link>;

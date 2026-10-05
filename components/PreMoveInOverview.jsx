@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
+import ContactTeam from "@/components/ContactTeam";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageIndex } from "@/lib/data/lifecycle";
 import { documentsProgress } from "@/lib/documents";
@@ -128,6 +129,11 @@ export default function PreMoveInOverview({ journey, stage }) {
           </Card>
         </>
       )}
+
+      {/* Contact the team */}
+      <div style={{ marginBottom: 18 }}>
+        <ContactTeam />
+      </div>
 
       {/* Quick links */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>

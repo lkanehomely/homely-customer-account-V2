@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
+import ContactTeam from "@/components/ContactTeam";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { DEMO_MODE } from "@/lib/demo";
 import { signOut, setPassword } from "@/lib/session";
 import { loadProfile, saveProfile, fullName, initials } from "@/lib/profile";
-import { ADVISOR } from "@/lib/data/messages";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -40,14 +39,12 @@ export default function AccountPage() {
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 600, color: C.navy }}>{fullName(p)}</div>
           <Muted size={13}>{p.email} · member since {memberSince}</Muted>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, background: C.greenTint, borderRadius: RADIUS.md, padding: "8px 12px" }}>
-          <div style={{ width: 34, height: 34, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 12 }}>{ADVISOR.initials}</div>
-          <div style={{ lineHeight: 1.25 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 600, color: C.ink }}>{ADVISOR.name}</div>
-            <Link href="/account/messages" style={{ fontSize: 11.5, color: C.green, fontWeight: 600, textDecoration: "none" }}>Message advisor →</Link>
-          </div>
-        </div>
       </Card>
+
+      {/* Contact the team */}
+      <div style={{ marginBottom: 16 }}>
+        <ContactTeam />
+      </div>
 
       {/* Personal details */}
       <Section title="Personal details" saved={saved === "personal"} onSave={() => save("personal")}

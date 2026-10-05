@@ -5,6 +5,7 @@ import Link from "next/link";
 import RingHouse from "@/components/RingHouse";
 import Achievements from "@/components/Achievements";
 import PreMoveInOverview from "@/components/PreMoveInOverview";
+import ContactTeam from "@/components/ContactTeam";
 import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
 import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
@@ -159,6 +160,8 @@ export default function OverviewPage() {
               </div>
             ))}
           </Card>
+
+          <ContactTeam variant="compact" />
         </div>
       </div>
 

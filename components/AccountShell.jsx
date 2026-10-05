@@ -10,7 +10,6 @@ import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { currentUser, signOut } from "@/lib/session";
 import { seedIfEmpty } from "@/lib/savedHomes";
 import { isFreshDemo } from "@/lib/demoAccount";
-import { getUnread } from "@/lib/messages";
 import { getStage, capabilities } from "@/lib/lifecycle";
 
 // `mobile` items appear in the bottom bar; the rest live in the "More" sheet.
@@ -22,7 +21,6 @@ const NAV = [
   { href: "/account/saved", label: "My Saved Homes", short: "Saved", icon: "heart" },
   { href: "/account/calculator", label: "Affordability", short: "Afford", icon: "calc" },
   { href: "/account/payments", label: "Payments", short: "Payments", icon: "card" },
-  { href: "/account/messages", label: "Messages", short: "Messages", icon: "chat", unread: true },
   { href: "/account/updates", label: "News & updates", short: "Updates", icon: "news" },
   { href: "/account/account", label: "Account", short: "Account", icon: "user" },
 ];
@@ -57,7 +55,6 @@ export default function AccountShell({ children }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
   const [user, setUser] = useState(null);
-  const [unread, setUnread] = useState(0);
   const [moreOpen, setMoreOpen] = useState(false);
   const [stage, setStageValue] = useState("moved-in");
 
@@ -69,18 +66,16 @@ export default function AccountShell({ children }) {
       if (!u) { router.replace("/login"); return; }
       if (!SUPABASE_ENABLED && !isFreshDemo()) seedIfEmpty(); // seed sample history only for the default demo, not a fresh sign-up
       setUser(u);
-      getUnread().then(setUnread);
       setStageValue(await getStage());
       setReady(true);
     })();
     return () => { active = false; };
   }, [router]);
 
-  // The layout persists across client-side nav, so refresh the route-derived bits
-  // (unread, stage) whenever the route changes, and close the mobile sheet. The
-  // signed-in user is set once on mount above.
+  // The layout persists across client-side nav, so refresh the route-derived
+  // stage whenever the route changes, and close the mobile sheet. The signed-
+  // in user is set once on mount above.
   useEffect(() => {
-    getUnread().then(setUnread);
     getStage().then(setStageValue);
     setMoreOpen(false);
   }, [pathname]);
@@ -115,8 +110,6 @@ export default function AccountShell({ children }) {
                 <span style={{ flex: 1 }}>{item.label}</span>
                 {locked ? (
                   <Icon name="lock" color={C.sage} size={14} />
-                ) : item.unread && unread > 0 ? (
-                  <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 10.5, fontWeight: 700, padding: "1px 7px" }}>{unread}</span>
                 ) : null}
               </Link>
             );
@@ -131,10 +124,6 @@ export default function AccountShell({ children }) {
           <HeaderSearch sections={NAV.filter((n) => !isLocked(n.href, caps))} />
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
             <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
-            <Link href="/account/messages" aria-label="Messages" style={{ ...iconBtn, position: "relative", textDecoration: "none" }}>
-              <Icon name="chat" color="#CFE0D5" size={17} />
-              {unread > 0 && <span style={{ position: "absolute", top: 5, right: 5, width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
-            </Link>
             <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }} className="hm-userchip">
               <div aria-hidden style={{ width: 34, height: 34, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
               <div style={{ lineHeight: 1.2 }}>
@@ -160,7 +149,6 @@ export default function AccountShell({ children }) {
                 <Link key={item.href} href={item.href} style={{ display: "flex", alignItems: "center", gap: 12, padding: "12px 8px", textDecoration: "none", color: active ? C.green : C.ink, fontWeight: active ? 600 : 500, fontSize: 15, borderRadius: RADIUS.md, background: active ? C.greenTint : "transparent" }}>
                   <Icon name={item.icon} color={active ? C.green : C.muted} />
                   <span style={{ flex: 1 }}>{item.label}</span>
-                  {item.unread && unread > 0 ? <span style={{ background: C.coral, color: "#5b2a2f", borderRadius: 999, fontSize: 11, fontWeight: 700, padding: "1px 8px" }}>{unread}</span> : null}
                 </Link>
               );
             })}
@@ -183,7 +171,6 @@ export default function AccountShell({ children }) {
           style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 3, padding: "8px 0", background: "none", border: "none", cursor: "pointer", position: "relative" }}>
           <Icon name="more" color={moreOpen ? C.green : C.muted} />
           <span style={{ fontSize: 10, color: moreOpen ? C.green : C.muted, fontWeight: 500 }}>More</span>
-          {unread > 0 && <span style={{ position: "absolute", top: 6, right: "34%", width: 7, height: 7, borderRadius: 999, background: C.coral }} />}
         </button>
       </nav>
 
