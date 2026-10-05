@@ -108,6 +108,8 @@ export default function AccountPage() {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
           <Button variant="ghost" size="sm" onClick={() => flash("data")}>Download my data</Button>
           <Button variant="ghost" size="sm" onClick={() => setCloseOpen(true)}>Close my account</Button>
+          <Button variant="ghost" size="sm" href="/privacy">Privacy Policy</Button>
+          <Button variant="ghost" size="sm" href="/terms">Terms of use</Button>
         </div>
         {saved === "data" && <Muted size={12} style={{ marginTop: 10, color: C.green }}>✓ We'll email your data export shortly.</Muted>}
       </Card>

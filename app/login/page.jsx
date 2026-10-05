@@ -190,6 +190,12 @@ export default function LoginPage() {
         <p style={{ textAlign: "center", marginTop: 16, fontSize: 12 }}>
           <a href="https://ownhomely.com" style={{ color: mutedCol }}>← Back to ownhomely.com</a>
         </p>
+        <p style={{ textAlign: "center", marginTop: 10, fontSize: 11.5, color: mutedCol, lineHeight: 1.55 }}>
+          By continuing you agree to our{" "}
+          <a href="/terms" style={{ color: isPartner ? P.greenDark : C.green, fontWeight: 600 }}>Terms of use</a>{" "}
+          and{" "}
+          <a href="/privacy" style={{ color: isPartner ? P.greenDark : C.green, fontWeight: 600 }}>Privacy Policy</a>.
+        </p>
       </div>
     </div>
   );
