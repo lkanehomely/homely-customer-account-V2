@@ -7,7 +7,7 @@ import { C, RADIUS } from "@/lib/theme";
 // old in-app Messages thread (which was hard to staff) with a single clear
 // path to the team.
 const CONTACT_EMAIL =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "hello@ownhomely.com";
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "info@ownhomely.com";
 const BOOKING_URL =
   process.env.NEXT_PUBLIC_SUPPORT_BOOKING_URL ||
   "https://mrolivinglimited.pipedrive.com/scheduler/kGAL6ZCz/homely-discovery-call";

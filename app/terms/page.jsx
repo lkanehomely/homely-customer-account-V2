@@ -11,10 +11,11 @@ export default function Terms() {
     <LegalPage title="Terms of Use" lastUpdated="October 2026">
       <p className="todo">
         <b>Scaffold.</b> This is a working first draft to be reviewed and finalised
-        by Homely Technologies Limited before go-live. Placeholders marked <b>[TBC]</b>
-        need legal review. These terms govern use of the account app and partner
-        portal — your separate rent-to-own tenancy, purchase and partnership
-        agreements are covered by their own contracts.
+        by Homely Technologies Limited before go-live. The remaining <b>[TBC]</b>
+        markers (company number and final liability clause) need legal sign-off.
+        These terms govern use of the account app and partner portal — your
+        separate rent-to-own tenancy, purchase and partnership agreements are
+        covered by their own contracts.
       </p>
 
       <h2>1. About these terms</h2>
@@ -22,9 +23,9 @@ export default function Terms() {
         These Terms of Use (the &quot;Terms&quot;) govern your access to and use
         of the Homely customer account and the Homely partner portal (together,
         the &quot;Service&quot;) operated by{" "}
-        <strong>Homely Technologies Limited</strong>, [registered office address
-        — TBC], company number [TBC]. By creating an account or signing in, you
-        agree to these Terms.
+        <strong>Homely Technologies Limited</strong>, 33 Dawson Street, Dublin
+        2, D02 V974, Ireland (company number [TBC]). By creating an account or
+        signing in, you agree to these Terms.
       </p>
       <p>
         If you do not agree, do not use the Service. Your separate rent-to-own
@@ -166,8 +167,9 @@ export default function Terms() {
       <h2>13. Contact</h2>
       <p>
         Questions about these Terms? Email{" "}
-        <a href="mailto:hello@ownhomely.com">hello@ownhomely.com</a> or write to
-        Homely Technologies Limited, [registered office address — TBC].
+        <a href="mailto:info@ownhomely.com">info@ownhomely.com</a> or write to
+        Homely Technologies Limited, 33 Dawson Street, Dublin 2, D02 V974,
+        Ireland.
       </p>
     </LegalPage>
   );

@@ -11,10 +11,10 @@ export default function Privacy() {
     <LegalPage title="Privacy Policy" lastUpdated="October 2026">
       <p className="todo">
         <b>Scaffold.</b> This is a working first draft to be reviewed and finalised
-        by Homely Technologies Limited before go-live. Placeholders marked <b>[TBC]</b>
-        need legal review — in particular, the registered company number, the
-        final processor list once CRM wiring is decided, and specific retention
-        periods.
+        by Homely Technologies Limited before go-live. The remaining <b>[TBC]</b>
+        markers (company number, final processor list once CRM wiring is
+        decided, international-transfers wording, specific retention periods and
+        final liability clause) need legal sign-off.
       </p>
 
       <h2>1. Who we are</h2>
@@ -26,12 +26,12 @@ export default function Privacy() {
       <p>
         <strong>Homely Technologies Limited</strong>
         <br />
-        [Registered office address — TBC]
+        33 Dawson Street, Dublin 2, D02 V974, Ireland
         <br />
         Company number: [TBC]
         <br />
         Email:{" "}
-        <a href="mailto:privacy@ownhomely.com">privacy@ownhomely.com</a> [TBC]
+        <a href="mailto:info@ownhomely.com">info@ownhomely.com</a>
       </p>
       <p>
         &quot;We&quot;, &quot;us&quot; and &quot;our&quot; refer to Homely
@@ -200,8 +200,8 @@ export default function Privacy() {
       </ul>
       <p>
         To exercise any of these rights, email{" "}
-        <a href="mailto:privacy@ownhomely.com">privacy@ownhomely.com</a> [TBC].
-        You also have the right to lodge a complaint with the Data Protection
+        <a href="mailto:info@ownhomely.com">info@ownhomely.com</a>. You also
+        have the right to lodge a complaint with the Data Protection
         Commission (<a href="https://www.dataprotection.ie">www.dataprotection.ie</a>)
         if you believe we have handled your data unlawfully.
       </p>
@@ -225,9 +225,9 @@ export default function Privacy() {
       <h2>10. Contact us</h2>
       <p>
         Questions about this policy, or about how we handle your data? Email{" "}
-        <a href="mailto:privacy@ownhomely.com">privacy@ownhomely.com</a> [TBC]
-        or write to us at Homely Technologies Limited, [registered office
-        address — TBC].
+        <a href="mailto:info@ownhomely.com">info@ownhomely.com</a> or write to
+        us at Homely Technologies Limited, 33 Dawson Street, Dublin 2, D02 V974,
+        Ireland.
       </p>
     </LegalPage>
   );
