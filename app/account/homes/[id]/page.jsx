@@ -121,32 +121,41 @@ export default function HomeDetailPage() {
             </div>
           )}
 
-          {/* Home types */}
+          {/* Unit types */}
           {home.types?.length > 0 && (
             <div style={{ marginTop: 26 }}>
-              <H size={18} style={{ marginBottom: 12 }}>Home types</H>
+              <H size={18} style={{ marginBottom: 12 }}>Available unit types</H>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {home.types.map((t, i) => (
-                  <Card key={i} pad={16} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                    <div>
-                      {t.note && <div style={{ marginBottom: 4 }}><Pill tone={/reserved/i.test(t.note) ? "navy" : "gold"}>{t.note}</Pill></div>}
-                      <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 600, color: C.navy }}>{t.name}</div>
-                      <Muted size={12.5}>{t.spec}</Muted>
-                    </div>
-                    <div style={{ textAlign: "right" }}>
-                      {t.rent ? (
-                        <>
-                          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 700, color: C.green }}>{euro(t.rent)}<span style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>/mo</span></div>
-                          {t.option && <Muted size={11.5}>+ {euro(t.option)} option</Muted>}
-                        </>
-                      ) : (
-                        <Muted size={12}>Price on application</Muted>
-                      )}
-                    </div>
-                  </Card>
-                ))}
+                {home.types.map((t, i) => {
+                  const specLine = t.spec || [t.beds, t.propertyType, t.sizeSqm ? `${t.sizeSqm} m²` : null].filter(Boolean).join(" · ");
+                  const badge = t.status === "reserved" ? { tone: "navy", label: "Reserved" }
+                              : t.status === "sold" ? { tone: "navy", label: "Sold" }
+                              : (typeof t.availableCount === "number" && t.availableCount > 0) ? { tone: "gold", label: `${t.availableCount} available` }
+                              : t.remaining ? { tone: "gold", label: t.remaining }
+                              : t.note ? { tone: /reserved/i.test(t.note) ? "navy" : "gold", label: t.note }
+                              : null;
+                  return (
+                    <Card key={i} pad={16} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+                      <div>
+                        {badge && <div style={{ marginBottom: 4 }}><Pill tone={badge.tone}>{badge.label}</Pill></div>}
+                        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 600, color: C.navy }}>{t.name}</div>
+                        {specLine && <Muted size={12.5}>{specLine}</Muted>}
+                      </div>
+                      <div style={{ textAlign: "right" }}>
+                        {t.rent ? (
+                          <>
+                            <div style={{ fontFamily: FONT_DISPLAY, fontSize: 16, fontWeight: 700, color: C.green }}>{euro(t.rent)}<span style={{ fontSize: 12, fontWeight: 500, color: C.muted }}>/mo</span></div>
+                            {t.option && <Muted size={11.5}>+ {euro(t.option)} option</Muted>}
+                          </>
+                        ) : (
+                          <Muted size={12}>Price on application</Muted>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
               </div>
-              <Muted size={11.5} style={{ marginTop: 10 }}>Indicative figures, final pricing confirmed on application.</Muted>
+              {home.placeholder && <Muted size={11.5} style={{ marginTop: 10 }}>Indicative figures, final pricing confirmed on application.</Muted>}
             </div>
           )}
         </div>

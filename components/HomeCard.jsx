@@ -31,6 +31,16 @@ export default function HomeCard({ home, onChange }) {
   const plan = planForHome(home);
   const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
 
+  // Multi-unit development: list the dev at summary level, show per-unit on detail.
+  const isDev = (home.types?.length ?? 0) > 0;
+  const unitTypeCount = isDev ? home.types.length : 0;
+  const unitsAvailable = isDev
+    ? home.types.map((u) => u.availableCount).filter((n) => typeof n === "number").reduce((a, b) => a + b, 0) || null
+    : null;
+  const fromRent = isDev
+    ? home.types.map((u) => u.rent).filter((n) => typeof n === "number").sort((a, b) => a - b)[0]
+    : home.monthly;
+
   const heart = async (e) => {
     e.preventDefault();
     const v = await toggleSaved(home.id);
@@ -54,7 +64,11 @@ export default function HomeCard({ home, onChange }) {
         <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: home.status === "sold" ? "grayscale(0.5)" : "none" }} />
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
           <Pill tone={STATUS_TONE[home.status]}>{STATUS_LABEL[home.status]}</Pill>
-          {home.status === "available" && home.remaining && <Pill tone="gold">{home.remaining}</Pill>}
+          {home.status !== "sold" && isDev && unitsAvailable ? (
+            <Pill tone="gold">{unitsAvailable} home{unitsAvailable === 1 ? "" : "s"} available</Pill>
+          ) : home.status === "available" && home.remaining ? (
+            <Pill tone="gold">{home.remaining}</Pill>
+          ) : null}
         </div>
         <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
           style={{ position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 4, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}>
@@ -72,11 +86,22 @@ export default function HomeCard({ home, onChange }) {
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, fontWeight: 600, color: C.navy }}>{home.name}</div>
           <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>{home.town}</div>
           <div style={{ display: "flex", gap: 8, fontSize: 12.5, color: C.body, marginBottom: 12 }}>
-            <span>{home.beds}</span><span style={{ color: C.line }}>·</span><span>{home.baths} bath</span><span style={{ color: C.line }}>·</span><span>{home.sizeSqm} m²</span>
+            {isDev ? (
+              <>
+                <span>{unitTypeCount} unit type{unitTypeCount === 1 ? "" : "s"}</span>
+                {home.beds && <><span style={{ color: C.line }}>·</span><span>{home.beds}</span></>}
+              </>
+            ) : (
+              <>
+                {home.beds && <span>{home.beds}</span>}
+                {home.baths != null && <><span style={{ color: C.line }}>·</span><span>{home.baths} bath</span></>}
+                {home.sizeSqm != null && <><span style={{ color: C.line }}>·</span><span>{home.sizeSqm} m²</span></>}
+              </>
+            )}
           </div>
           <div style={{ marginBottom: 10 }}>
-            <span style={{ fontSize: 11.5, color: C.muted }}>{priceLabel} </span>
-            <span style={{ fontFamily: FONT_DISPLAY, fontSize: 19, fontWeight: 700, color: C.green }}>{euro(home.monthly)}</span>
+            <span style={{ fontSize: 11.5, color: C.muted }}>{isDev ? "From" : priceLabel} </span>
+            <span style={{ fontFamily: FONT_DISPLAY, fontSize: 19, fontWeight: 700, color: C.green }}>{euro(fromRent)}</span>
             <span style={{ fontSize: 12.5, fontWeight: 500, color: C.muted }}>/mo</span>
           </div>
         </Link>

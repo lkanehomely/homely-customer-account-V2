@@ -1,33 +1,43 @@
 -- ============================================================================
--- Import the live Homely portfolio into Supabase, source-of-truth for the
+-- Import the live Homely portfolio into Supabase — source of truth for the
 -- homely-website listings and the account app's /admin/properties catalogue.
--- Idempotent — ON CONFLICT upserts; re-runs are safe. Replaces the earlier
--- import-website-homes.sql which carried the website's prior placeholder data.
+-- Idempotent — ON CONFLICT upserts; home_types for the touched homes are
+-- deleted and re-inserted.
 --
 -- Source: "Homely Available Homes Portfolio.xlsx" (2026-10-05 — Lucas).
---   Available Now:  4 listings
---   Coming Soon:    3 schemes
 --
--- Prerequisites: migrations 0016, 0017 and 0018 applied first (adds the per-
--- unit fields, numeric size_sqm, and homes.option).
+-- Model:
+--   * `homes` row with no `home_types`  = single-unit listing (one-off home).
+--   * `homes` row WITH `home_types`     = multi-unit development; each unit
+--     type carries beds / propertyType / size / rent / option / available_count
+--     — the website and the customer account render the development as ONE
+--     card, with per-unit cards on the detail page.
 --
--- Image URLs reference files still shipped from homely-website's /public/homes
--- directory. Backfill into the homes-media bucket can happen piecemeal via
--- /admin/properties as staff refresh listings.
+-- From the sheet:
+--   Available Now
+--     Riverside Manor (Kilcullen, Co. Kildare) — development, 1 unit type
+--       "The Cedar" with available_count = 3 (D03, D05, D07).
+--     38 Clós na Croise (Ballivor, Co. Meath) — single-unit listing.
+--   Coming Soon
+--     Castletroy, Co. Limerick (Q1 2028) — development, 3 unit types (2-4 bed).
+--     Athy, Co. Kildare (Q2 2027) — development, 1 unit type (3 bed).
+--     Portarlington, Co. Laois (Q2 2027) — development, 1 unit type (3 bed).
+--
+-- Prereqs: migrations 0016, 0017, 0018, 0019 applied first.
 -- ============================================================================
 
 begin;
 
--- ─── Available Now ─────────────────────────────────────────────────────────
+-- ─── Homes (upsert) ────────────────────────────────────────────────────────
 insert into public.homes (
   id, name, town, county, status, remaining, available_from,
   property_type, beds, baths, size_sqm, ber,
   monthly, option, price, setup_fee, term,
   tone, photo, gallery, features, blurb, placeholder
 ) values
-  -- Riverside Manor — 3 identical Cedar units at distinct door numbers
+  -- Riverside Manor — development (1 unit type with 3 available)
   (
-    'riverside-manor-d03-kilcullen', 'D03 Riverside Manor',
+    'riverside-manor-kilcullen', 'Riverside Manor',
     'Kilcullen, Co. Kildare', 'Kildare',
     'available', null, null,
     'Apartment', '1 bed', 1, null, 'A',
@@ -35,34 +45,10 @@ insert into public.homes (
     null, '/homes/riverside-dev/0176-1.jpg',
     to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
     to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
-    '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey.',
+    '1-bedroom ground floor apartments at Riverside Manor, Kilcullen, Co. Kildare — own door access, designated parking, and rear terraces overlooking the River Liffey. Alchemy Homes development.',
     false
   ),
-  (
-    'riverside-manor-d05-kilcullen', 'D05 Riverside Manor',
-    'Kilcullen, Co. Kildare', 'Kildare',
-    'available', null, null,
-    'Apartment', '1 bed', 1, null, 'A',
-    1700, 420, 330000, null, null,
-    null, '/homes/riverside-dev/0176-1.jpg',
-    to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
-    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
-    '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey.',
-    false
-  ),
-  (
-    'riverside-manor-d07-kilcullen', 'D07 Riverside Manor',
-    'Kilcullen, Co. Kildare', 'Kildare',
-    'available', null, null,
-    'Apartment', '1 bed', 1, null, 'A',
-    1700, 420, 330000, null, null,
-    null, '/homes/riverside-dev/0176-1.jpg',
-    to_jsonb(array['/homes/riverside-dev/0176-1.jpg','/homes/homely/riverside-kitchen.jpg','/homes/homely/riverside-living.jpg','/homes/homely/riverside-bedroom-green.jpg','/homes/homely/riverside-bedroom-red.jpg']),
-    to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER A-Rated','Air Source Heat Pump']),
-    '1-bedroom ground floor apartment with own door access, designated car parking space, rear terrace overlooking the River Liffey. Newly built.',
-    false
-  ),
-  -- Clós na Croise — 3-bed refurbished apartment
+  -- Clós na Croise — single-unit listing
   (
     'clos-na-croise-38-ballivor', '38 Clós na Croise',
     'Ballivor, Co. Meath', 'Meath',
@@ -72,11 +58,10 @@ insert into public.homes (
     null, '/homes/ballivor/Kitchen-Area.jpg',
     to_jsonb(array['/homes/ballivor/Kitchen-Area.jpg','/homes/ballivor/Living-Room-Illustration.jpg','/homes/ballivor/Back-Bedroom.jpg','/homes/ballivor/Main-Bathroom.jpg']),
     to_jsonb(array['All whitegoods included','Fully floored throughout','Tiled bathroom','BER B-Rated','Air Source Heat Pump']),
-    '3-bedroom ground floor apartment with own door access and parking. Recently refurbished.',
+    '3-bedroom ground floor apartment at 38 Clós na Croise, Ballivor, Co. Meath — own door access, parking, recently refurbished.',
     false
   ),
-
--- ─── Coming Soon ───────────────────────────────────────────────────────────
+  -- Castletroy — coming-soon development
   (
     'castletroy-limerick', 'Castletroy',
     'Castletroy, Co. Limerick', 'Limerick',
@@ -89,6 +74,7 @@ insert into public.homes (
     'A new Homely/Alchemy scheme coming to Castletroy, Co. Limerick in Q1 2028. A mix of two to four-bedroom homes from €350,000. Join the waitlist to be first to hear.',
     false
   ),
+  -- Athy — coming-soon development
   (
     'athy-kildare', 'Athy',
     'Athy, Co. Kildare', 'Kildare',
@@ -98,9 +84,10 @@ insert into public.homes (
     null, '/homes/home-7.jpg',
     to_jsonb(array['/homes/home-7.jpg','/homes/home-8.jpg','/homes/home-9.jpg']),
     to_jsonb(array['New build','3 bedrooms','Co. Kildare location']),
-    'New-build 3-bedroom homes coming to Athy, Co. Kildare in Q2 2027. Join the waitlist to register your interest.',
+    'New-build 3-bedroom homes coming to Athy, Co. Kildare in Q2 2027. SIEC development. Join the waitlist to register your interest.',
     false
   ),
+  -- Portarlington — coming-soon development
   (
     'portarlington-laois', 'Portarlington',
     'Portarlington, Co. Laois', 'Laois',
@@ -110,37 +97,52 @@ insert into public.homes (
     null, '/homes/homely/cushina-outside.jpg',
     to_jsonb(array['/homes/homely/cushina-outside.jpg','/homes/homely/cushina-kitchen.jpg','/homes/homely/cushina-living.jpg','/homes/homely/cushina-dining.jpg','/homes/homely/cushina-bedroom.jpg','/homes/homely/cushina-bathroom.jpg','/homes/homely/cushina-garden.jpg']),
     to_jsonb(array['New build','3 bedrooms','Co. Laois location','On the Dublin commuter rail line']),
-    'New-build 3-bedroom homes coming to Portarlington, Co. Laois in Q2 2027. Join the waitlist to register your interest.',
+    'New-build 3-bedroom homes coming to Portarlington, Co. Laois in Q2 2027. SIEC development. Join the waitlist to register your interest.',
     false
   )
 on conflict (id) do update set
-  name = excluded.name,
-  town = excluded.town,
-  county = excluded.county,
-  status = excluded.status,
-  remaining = excluded.remaining,
-  available_from = excluded.available_from,
-  property_type = excluded.property_type,
-  beds = excluded.beds,
-  baths = excluded.baths,
-  size_sqm = excluded.size_sqm,
-  ber = excluded.ber,
-  monthly = excluded.monthly,
-  option = excluded.option,
-  price = excluded.price,
-  photo = excluded.photo,
-  gallery = excluded.gallery,
-  features = excluded.features,
-  blurb = excluded.blurb,
-  placeholder = excluded.placeholder;
+  name = excluded.name, town = excluded.town, county = excluded.county,
+  status = excluded.status, remaining = excluded.remaining, available_from = excluded.available_from,
+  property_type = excluded.property_type, beds = excluded.beds, baths = excluded.baths,
+  size_sqm = excluded.size_sqm, ber = excluded.ber,
+  monthly = excluded.monthly, option = excluded.option, price = excluded.price,
+  photo = excluded.photo, gallery = excluded.gallery, features = excluded.features,
+  blurb = excluded.blurb, placeholder = excluded.placeholder;
 
--- No unit types needed — each row above is a single-unit listing.
--- Clear any previous home_types rows for these ids, just in case the earlier
--- placeholder import populated them.
+-- ─── Clean out stale rows + home_types for everything we're touching ──────
+-- Legacy ids from the earlier placeholder import, plus the per-unit ids we're
+-- consolidating into one Riverside Manor row.
+delete from public.homes where id in (
+  'riverside-manor-kildare','hazel-mews-limerick','cushina-avenue-portarlington',
+  'kylemore-killiney-dublin','the-bailey-naas-kildare',
+  'riverside-manor-d03-kilcullen','riverside-manor-d05-kilcullen','riverside-manor-d07-kilcullen'
+);
 delete from public.home_types where home_id in (
-  'riverside-manor-d03-kilcullen','riverside-manor-d05-kilcullen','riverside-manor-d07-kilcullen',
-  'clos-na-croise-38-ballivor',
+  'riverside-manor-kilcullen','clos-na-croise-38-ballivor',
   'castletroy-limerick','athy-kildare','portarlington-laois'
 );
+
+-- ─── Unit types for the developments ──────────────────────────────────────
+insert into public.home_types (
+  home_id, name, beds, property_type, size_sqm, status, available_count,
+  rent, option, image, spec, sort
+) values
+  -- Riverside Manor: one Cedar unit type with 3 available
+  (
+    'riverside-manor-kilcullen', 'The Cedar',
+    '1 bed', 'Apartment', 52.5, 'available', 3,
+    1700, 420,
+    '/homes/riverside-dev/0176-1.jpg',
+    '1 bed · Apartment · 52.5 m²',
+    0
+  ),
+  -- Castletroy: 2-4 bed mix, counts TBC
+  ('castletroy-limerick', '2-bed home', '2 bed', null, null, 'coming-soon', null, 1850, 400, '/homes/ext/newtown-castletroy.jpg', '2 bed', 0),
+  ('castletroy-limerick', '3-bed home', '3 bed', null, null, 'coming-soon', null, 2000, 450, '/homes/home-8.jpg', '3 bed', 1),
+  ('castletroy-limerick', '4-bed home', '4 bed', null, null, 'coming-soon', null, 2300, 500, '/homes/home-9.jpg', '4 bed', 2),
+  -- Athy: 3-bed homes
+  ('athy-kildare', '3-bed home', '3 bed', null, null, 'coming-soon', null, 1700, 400, '/homes/home-7.jpg', '3 bed', 0),
+  -- Portarlington: 3-bed homes
+  ('portarlington-laois', '3-bed home', '3 bed', null, null, 'coming-soon', null, 1700, 400, '/homes/homely/cushina-outside.jpg', '3 bed', 0);
 
 commit;
