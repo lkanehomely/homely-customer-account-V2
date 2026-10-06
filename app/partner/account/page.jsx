@@ -6,7 +6,7 @@ import { P, PRADIUS, PFONT } from "@/lib/partnerTheme";
 import { Card, Tag, H, Eyebrow, Muted, Button, fmtDate } from "@/components/partner/kit";
 import { currentUser, signOut, setPassword } from "@/lib/session";
 import { getPartnerContext, PARTNER_TYPE_LABEL } from "@/lib/partners";
-import { applyContactOverlay, updatePartnerContact, listTeamMembers, addTeamMember, removeTeamMember } from "@/lib/partnerAccount";
+import { applyContactOverlay, updatePartnerContact, listTeamMembers, addTeamMember, removeTeamMember, isPartnerAdmin } from "@/lib/partnerAccount";
 
 export default function PartnerAccount() {
   const router = useRouter();
@@ -158,33 +158,48 @@ function ContactCard({ partner, user, onSaved }) {
 // ── Team members card ──────────────────────────────────────────────────────
 function TeamMembersCard({ partnerId }) {
   const [members, setMembers] = useState([]);
+  const [canManage, setCanManage] = useState(false);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState("Viewer");
+  const [role, setRole] = useState("viewer");
   const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
 
-  const refresh = () => setMembers(listTeamMembers(partnerId));
-  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [partnerId]);
+  const refresh = async () => setMembers(await listTeamMembers(partnerId));
+  useEffect(() => { refresh(); isPartnerAdmin(partnerId).then(setCanManage); /* eslint-disable-next-line */ }, [partnerId]);
 
-  const add = () => {
-    setErr(null);
-    const res = addTeamMember(partnerId, { name, email, role });
-    if (!res.ok) { setErr(res.error); return; }
-    setName(""); setEmail(""); setRole("Viewer"); setOpen(false); refresh();
+  const add = async () => {
+    setErr(null); setBusy(true);
+    try {
+      const res = await addTeamMember(partnerId, { name, email, role });
+      if (!res.ok) { setErr(res.error); return; }
+      setName(""); setEmail(""); setRole("viewer"); setOpen(false); await refresh();
+    } finally { setBusy(false); }
+  };
+
+  const remove = async (m) => {
+    if (!confirm(`Remove ${m.name || m.email} from the team?`)) return;
+    const res = await removeTeamMember(partnerId, m.id);
+    if (!res.ok) { setErr(res.error || "Couldn't remove."); return; }
+    await refresh();
   };
 
   return (
     <Card style={{ marginBottom: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <Eyebrow color={P.muted}>Team members</Eyebrow>
-        {!open && <button type="button" onClick={() => { setOpen(true); setErr(null); }} style={linkBtn}>+ Add member</button>}
+        {canManage && !open && <button type="button" onClick={() => { setOpen(true); setErr(null); }} style={linkBtn}>+ Add member</button>}
       </div>
-      <Muted size={12} style={{ marginTop: 6 }}>Give colleagues read-only access to this portal. They&apos;ll receive an invite email to set a password.</Muted>
+      <Muted size={12} style={{ marginTop: 6 }}>
+        Give colleagues access to this portal. New emails get a sign-in link; existing accounts link straight away.
+      </Muted>
 
       {members.length === 0 && !open && (
         <div style={{ marginTop: 14, padding: "14px 16px", border: `1px dashed ${P.line}`, borderRadius: PRADIUS.sm, color: P.muted, fontSize: 12.5 }}>
-          No team members yet. Add your first — colleagues, your accountant, legal counsel — so they can view the portfolio.
+          {canManage
+            ? "No team members yet. Add your first — colleagues, your accountant, legal counsel."
+            : "No team members yet. An admin on this account can add them."}
         </div>
       )}
       {members.length > 0 && (
@@ -192,17 +207,22 @@ function TeamMembersCard({ partnerId }) {
           {members.map((m, i) => (
             <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink }}>{m.name}</div>
-                <div style={{ fontSize: 11.5, color: P.muted }}>{m.email} · {m.role} · {m.status === "invited" ? `invited ${fmtDate(m.invitedAt)}` : m.status}</div>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink }}>{m.name || m.email}</div>
+                <div style={{ fontSize: 11.5, color: P.muted }}>
+                  {m.email} · {m.role}
+                  {m.pending ? ` · pending invite${m.invitedAt ? ` · ${fmtDate(m.invitedAt)}` : ""}` : ""}
+                </div>
               </div>
-              <button type="button" onClick={() => { if (confirm(`Remove ${m.name} from the team?`)) { removeTeamMember(partnerId, m.id); refresh(); } }}
-                style={{ background: "none", border: "none", color: P.red, cursor: "pointer", fontSize: 12.5, fontWeight: 500 }}>Remove</button>
+              {canManage && (
+                <button type="button" onClick={() => remove(m)}
+                  style={{ background: "none", border: "none", color: P.red, cursor: "pointer", fontSize: 12.5, fontWeight: 500 }}>Remove</button>
+              )}
             </div>
           ))}
         </div>
       )}
 
-      {open && (
+      {open && canManage && (
         <div style={{ marginTop: 14, padding: 14, background: P.paper, borderRadius: PRADIUS.sm, display: "flex", flexDirection: "column", gap: 10 }}>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
             <label style={{ flex: 2, minWidth: 160 }}><span style={lbl}>Name</span><input style={inp} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></label>
@@ -210,12 +230,15 @@ function TeamMembersCard({ partnerId }) {
             <label style={{ flex: 1, minWidth: 140 }}>
               <span style={lbl}>Role</span>
               <select style={inp} value={role} onChange={(e) => setRole(e.target.value)}>
-                <option>Viewer</option><option>Admin</option><option>Accountant</option><option>Legal</option>
+                <option value="viewer">Viewer</option>
+                <option value="admin">Admin</option>
+                <option value="accountant">Accountant</option>
+                <option value="legal">Legal</option>
               </select>
             </label>
           </div>
           <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
-            <Button onClick={add} size="sm">Send invite</Button>
+            <Button onClick={add} disabled={busy} size="sm">{busy ? "Adding…" : "Add member"}</Button>
             <button type="button" onClick={() => { setOpen(false); setErr(null); }} style={linkBtn}>Cancel</button>
           </div>
           {err && <p style={{ color: P.red, fontSize: 12, margin: 0 }}>{err}</p>}

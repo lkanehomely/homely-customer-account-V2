@@ -6,6 +6,8 @@ import Link from "next/link";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { getPartner, PARTNER_TYPE_LABEL, DOC_CATEGORIES, getPartnerDocuments, uploadPartnerDocument, deletePartnerDocument } from "@/lib/partnersAdmin";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
+import { listTeamMembers, addTeamMember, removeTeamMember } from "@/lib/partnerAccount";
+import { fmtDate } from "@/components/partner/kit";
 
 const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
 
@@ -61,11 +63,101 @@ export default function AdminPartnerDetail() {
         ))}
       </div>
 
+      <TeamMembersManager partnerId={p.id} />
+
       <DocumentManager partnerId={p.id} properties={p.properties || []} />
 
       <div style={{ background: "#F1F6F2", border: "1px solid #D6E5D9", borderRadius: RADIUS.md, padding: "12px 14px", fontSize: 12.5, color: "#3B5545", lineHeight: 1.5 }}>
         To assign this partner to a property (with income terms) and link an occupier, open the property in <Link href="/admin/properties" style={{ color: C.green, fontWeight: 600 }}>Properties</Link> → the <strong>Programme assignment</strong> section.
       </div>
+    </div>
+  );
+}
+
+// Staff team-member manager: list + add + remove partner members.
+// Calls the same RPCs as the partner-side card; staff is_staff() clears all
+// authorisation checks so writes always succeed. Add fires the invite API when
+// the email isn't yet a Supabase auth user.
+function TeamMembersManager({ partnerId }) {
+  const [members, setMembers] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState("viewer");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+  const [msg, setMsg] = useState(null);
+
+  const refresh = async () => setMembers(await listTeamMembers(partnerId));
+  useEffect(() => { refresh(); /* eslint-disable-next-line */ }, [partnerId]);
+
+  const add = async () => {
+    setErr(null); setMsg(null); setBusy(true);
+    try {
+      const res = await addTeamMember(partnerId, { name, email, role });
+      if (!res.ok) { setErr(res.error || "Couldn't add member."); return; }
+      setName(""); setEmail(""); setRole("viewer"); setOpen(false);
+      await refresh();
+      setMsg(res.inviteNote || (res.pending ? "Invite email sent." : "Member added."));
+    } finally { setBusy(false); }
+  };
+
+  const remove = async (m) => {
+    if (!confirm(`Remove ${m.name || m.email} from the team?`)) return;
+    const res = await removeTeamMember(partnerId, m.id);
+    if (!res.ok) { setErr(res.error || "Couldn't remove."); return; }
+    refresh();
+  };
+
+  return (
+    <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase" }}>Team members</div>
+        {!open && <button type="button" onClick={() => { setOpen(true); setErr(null); setMsg(null); }} style={{ background: "none", border: "none", color: C.green, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>+ Add member</button>}
+      </div>
+
+      {members === null ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>Loading…</p>
+        : members.length === 0 && !open ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No team members yet. Add directors / accountants / legal counsel.</p>
+        : (
+          <div>
+            {members.map((m, i) => (
+              <div key={m.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderTop: i ? "1px solid #F1F2F3" : "none" }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: C.navy }}>{m.name || m.email}</div>
+                  <div style={{ fontSize: 12, color: C.muted }}>
+                    {m.email} · {m.role}{m.pending ? ` · pending invite${m.invitedAt ? ` · ${fmtDate(m.invitedAt)}` : ""}` : ""}
+                  </div>
+                </div>
+                <button type="button" onClick={() => remove(m)} style={{ background: "none", border: "none", color: "#B04A3F", cursor: "pointer", fontSize: 12.5, fontWeight: 600 }}>Remove</button>
+              </div>
+            ))}
+          </div>
+        )}
+
+      {open && (
+        <div style={{ marginTop: 12, padding: 12, background: "#FAFAFB", borderRadius: RADIUS.md, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
+            <label style={{ flex: 2, minWidth: 160 }}><span style={dlbl}>Name</span><input style={dinp} value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" /></label>
+            <label style={{ flex: 2, minWidth: 200 }}><span style={dlbl}>Email</span><input type="email" style={dinp} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" /></label>
+            <label style={{ flex: 1, minWidth: 130 }}>
+              <span style={dlbl}>Role</span>
+              <select style={dinp} value={role} onChange={(e) => setRole(e.target.value)}>
+                <option value="viewer">Viewer</option>
+                <option value="admin">Admin</option>
+                <option value="accountant">Accountant</option>
+                <option value="legal">Legal</option>
+              </select>
+            </label>
+            <button type="button" onClick={add} disabled={busy || !SUPABASE_ENABLED}
+              style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 999, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>
+              {busy ? "Adding…" : "Add + invite"}
+            </button>
+            <button type="button" onClick={() => { setOpen(false); setErr(null); setMsg(null); }} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 12.5, fontWeight: 500 }}>Cancel</button>
+          </div>
+        </div>
+      )}
+      {msg && <p style={{ color: "#3B5545", fontSize: 12.5, background: "#E8F0EA", border: "1px solid #CFE1D4", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{msg}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
     </div>
   );
 }
