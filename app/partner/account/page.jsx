@@ -35,7 +35,7 @@ export default function PartnerAccount() {
   };
 
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div style={{ maxWidth: 760, margin: "0 auto" }}>
       <Eyebrow>Account</Eyebrow>
       <H size={30} as="h1" style={{ margin: "8px 0 20px" }}>Account</H>
 

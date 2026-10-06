@@ -135,7 +135,7 @@ export default function AccountShell({ children }) {
         </header>
 
         {/* The content panel — curves in at the top-left, own scroll */}
-        <main className="hm-panel">{children}</main>
+        <main className="hm-panel"><div className="hm-panel-inner">{children}</div></main>
       </div>
 
       {/* Mobile "More" sheet — every section reachable on a phone */}
@@ -186,6 +186,7 @@ export default function AccountShell({ children }) {
           background: ${C.paper};
           padding: 28px 32px 60px;
         }
+        .hm-panel-inner { max-width: 1180px; margin: 0 auto; width: 100%; }
         .hm-bottomnav { display: none; }
         .hm-more-sheet { display: none; }
         .hm-more-panel {

@@ -159,7 +159,7 @@ export default function PartnerShell({ children }) {
           </div>
         </header>
 
-        <main className="pt-panel">{children}</main>
+        <main className="pt-panel"><div className="pt-panel-inner">{children}</div></main>
       </div>
 
       <nav className="pt-bottomnav" aria-label="Partner">
@@ -179,6 +179,7 @@ export default function PartnerShell({ children }) {
         .pt-sidebar { width: 244px; flex-shrink: 0; background: ${P.greenDark}; height: 100vh; display: flex; flex-direction: column; overflow-y: auto; }
         .pt-main { height: 100vh; }
         .pt-panel { flex: 1; min-height: 0; overflow-y: auto; background: ${P.paper}; padding: 30px 36px 64px; }
+        .pt-panel-inner { max-width: 1180px; margin: 0 auto; width: 100%; }
         .pt-bottomnav { display: none; }
         @media (max-width: 900px) {
           .pt-root { height: auto; min-height: 100vh; overflow: visible; }
