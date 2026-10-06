@@ -1,9 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { netAnnualIncome, priceForMonthly } from "@/lib/calculator";
+import { getHomes } from "@/lib/homes";
+
+// Lowest monthly cost for a listing — min across unit rents for a dev, else monthly.
+function lowestMonthly(h) {
+  const unitRents = (h.types || []).map((u) => u.rent).filter((n) => typeof n === "number");
+  if (unitRents.length) return Math.min(...unitRents);
+  return h.monthly;
+}
 
 // Mirrors homely-website's SalaryBudgetCalculator — "Budget from salary" tab.
 // Start from gross salary (single or joint) OR enter take-home directly, then
@@ -30,6 +39,19 @@ export function SalaryBudgetCalculator() {
 
   const grossAnnual = joint ? salary1 + salary2 : salary1;
 
+  // Homes we can match against the Balanced (40%) budget. Loaded once.
+  const [homes, setHomes] = useState([]);
+  useEffect(() => { getHomes().then(setHomes); }, []);
+  const balancedBudget = Math.round(netMonthly * 0.4);
+  const matches = useMemo(() => {
+    const live = homes.filter((h) => h.status !== "sold");
+    const withRent = live.map((h) => ({ h, rent: lowestMonthly(h) })).filter((x) => typeof x.rent === "number");
+    const inBudget = withRent.filter((x) => x.rent <= balancedBudget).sort((a, b) => a.rent - b.rent).slice(0, 4);
+    if (inBudget.length) return { kind: "in", homes: inBudget };
+    const nearby = withRent.sort((a, b) => Math.abs(a.rent - balancedBudget) - Math.abs(b.rent - balancedBudget)).slice(0, 3);
+    return { kind: "near", homes: nearby };
+  }, [homes, balancedBudget]);
+
   const tiers = useMemo(
     () => TIERS.map((t) => {
       const budget = Math.round(netMonthly * t.pct);
@@ -41,6 +63,7 @@ export function SalaryBudgetCalculator() {
   );
 
   return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1.15fr", gap: 20 }} className="hm-calc-grid">
       {/* Inputs */}
       <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, padding: 22 }}>
@@ -137,6 +160,37 @@ export function SalaryBudgetCalculator() {
       </div>
 
       <style>{`@media (max-width: 560px){ .hm-tier-grid{ grid-template-columns: 1fr !important; } }`}</style>
+    </div>
+
+    {/* Homes within your budget — matched against the Balanced 40% tier */}
+    {matches.homes.length > 0 && (
+      <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, padding: 22 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>
+            {matches.kind === "in" ? "Homes within your budget" : "Homes around this budget"}
+          </div>
+          <Link href="/account/homes" style={{ color: C.green, fontSize: 13, fontWeight: 600, textDecoration: "none" }}>Browse all →</Link>
+        </div>
+        <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 14 }}>
+          {matches.kind === "in"
+            ? `Homes with a monthly cost within your ${euro(balancedBudget)}/mo Balanced budget.`
+            : `Nothing within your ${euro(balancedBudget)}/mo Balanced budget right now — here are the closest matches.`}
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
+          {matches.homes.map(({ h, rent }) => (
+            <Link key={h.id} href={`/account/calculator?home=${h.id}`}
+              style={{ display: "flex", flexDirection: "column", textDecoration: "none", background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.md, padding: 14, color: C.navy, transition: "border-color .15s ease" }}>
+              <div style={{ fontFamily: FONT_DISPLAY, fontSize: 15, fontWeight: 600, color: C.navy }}>{h.name}</div>
+              <div style={{ fontSize: 12, color: C.muted, marginBottom: 8 }}>{h.town}{h.county ? `, Co. ${h.county}` : ""}</div>
+              <div style={{ marginTop: "auto", display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
+                <span style={{ fontSize: 12.5, color: C.body }}>{euro(rent)}/mo</span>
+                <span style={{ fontSize: 12, color: C.green, fontWeight: 600 }}>Plan →</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    )}
     </div>
   );
 }
