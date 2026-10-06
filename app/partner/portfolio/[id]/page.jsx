@@ -43,9 +43,13 @@ export default function PartnerPropertyDetail() {
   const meta = STATUS_META[p.status] || {};
   const growth = p.currentValue ? ((p.projectedValue - p.currentValue) / p.currentValue) * 100 : 0;
   const combined = p.monthlyRent + p.monthlyOptionFee;
+  const units = p.units || [];
+  const isDev = units.length > 0;
+  const occupiedUnits = units.filter((u) => u.occupier).length;
 
   const TABS = [
     { id: "detail", label: "Detail" },
+    ...(isDev ? [{ id: "units", label: "Units", count: units.length }] : []),
     { id: "schedule", label: "Payment schedule", count: (p.paymentSchedule || []).length },
     { id: "milestones", label: "Milestones & activity" },
     { id: "documents", label: "Documents", count: documents.length },
@@ -65,7 +69,12 @@ export default function PartnerPropertyDetail() {
             <Eyebrow>{p.type}</Eyebrow><Tag tone={meta.tone}>{meta.label}</Tag>
           </div>
           <H size={28} as="h1">{p.name}</H>
-          <Muted size={13.5} style={{ marginTop: 4 }}>{p.town}, Co. {p.county} · {p.beds} · Occupier: {p.occupier || "—"}</Muted>
+          <Muted size={13.5} style={{ marginTop: 4 }}>
+            {p.town}, Co. {p.county} · {p.beds}
+            {isDev
+              ? ` · ${units.length} unit${units.length === 1 ? "" : "s"}${occupiedUnits ? ` · ${occupiedUnits} occupied` : ""}`
+              : ` · Occupier: ${p.occupier || "—"}`}
+          </Muted>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Button variant="ghost" size="sm" href={`/partner/portfolio/${p.id}/pl`}>P&amp;L statement</Button>
@@ -114,6 +123,28 @@ export default function PartnerPropertyDetail() {
           </Card>
           <style>{`@media (max-width: 760px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
         </div>
+      )}
+
+      {tab === "units" && (
+        <Card pad={0} style={{ overflow: "hidden" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+            <span>Unit</span><span>Beds</span><span>Size</span><span style={{ textAlign: "right" }}>Rent / mo</span><span>Occupier</span><span style={{ textAlign: "right" }}>Status</span>
+          </div>
+          {units.map((u, i) => {
+            const unitStatus = STATUS_META[u.status] || { label: u.status, tone: "muted" };
+            return (
+              <div key={u.id || i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "13px 18px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", alignItems: "center" }}>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: P.ink, fontFamily: PSERIF }}>{u.name || `Unit ${i + 1}`}</span>
+                <span style={{ fontSize: 12.5, color: P.body }}>{u.beds || "—"}</span>
+                <span style={{ fontSize: 12.5, color: P.body }}>{u.sizeSqm != null ? `${u.sizeSqm} m²` : "—"}</span>
+                <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.rent != null ? `€${Math.round(u.rent).toLocaleString("en-IE")}` : "—"}</span>
+                <span style={{ fontSize: 12.5, color: u.occupier ? P.ink : P.muted, fontWeight: u.occupier ? 500 : 400 }}>{u.occupier || "Vacant"}</span>
+                <span style={{ textAlign: "right" }}><Tag tone={unitStatus.tone}>{unitStatus.label}</Tag></span>
+              </div>
+            );
+          })}
+          {units.length === 0 && <div style={{ padding: 22 }}><Muted>No units added to this development yet.</Muted></div>}
+        </Card>
       )}
 
       {tab === "schedule" && (
