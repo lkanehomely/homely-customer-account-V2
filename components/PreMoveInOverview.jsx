@@ -201,12 +201,12 @@ function ApprovedHome({ journey, pref }) {
   const info = pref ? HOME_PREFERENCES[pref] : null;
   return (
     <Card style={{ marginBottom: 18, overflow: "hidden" }} pad={0}>
-      <div style={{ background: `linear-gradient(135deg, ${C.greenDeep}, ${C.green})`, padding: 22, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
-        <div style={{ width: 120, height: 100, borderRadius: RADIUS.md, background: `linear-gradient(160deg, ${journey.home.tone}, #6FBFA0)`, flexShrink: 0, display: "grid", placeItems: "center" }}>
+      <div style={{ background: C.greenDeep, padding: 22, display: "flex", gap: 18, alignItems: "center", flexWrap: "wrap" }}>
+        <div style={{ width: 120, height: 100, borderRadius: RADIUS.md, background: journey.home.tone, flexShrink: 0, display: "grid", placeItems: "center" }}>
           <svg viewBox="0 0 120 100" width="100" height="84" aria-hidden><polyline points="30,52 60,28 90,52" fill="none" stroke="#14362A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/><path d="M38 52 L38 80 L82 80 L82 52" fill="#14362A" opacity="0.14" stroke="#14362A" strokeWidth="3.5"/><rect x="54" y="64" width="12" height="16" rx="1" fill="#14362A"/></svg>
         </div>
         <div style={{ flex: 1, minWidth: 220 }}>
-          <Pill tone="coral">🎉 You're approved</Pill>
+          <Pill tone="coral">Approved</Pill>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, color: "#F5F1E6", margin: "8px 0 4px" }}>{journey.home.address}</div>
           <div style={{ color: C.sage, fontSize: 13.5 }}>{journey.home.type} · BER {journey.home.ber}</div>
         </div>

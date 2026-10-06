@@ -66,25 +66,20 @@ function CalculatorInner() {
 
       {/* Mode selector — three cards with circular icons */}
       <div role="tablist" aria-label="Calculators" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }} className="hm-tab-grid">
-        {TABS.map((t, i) => {
+        {TABS.map((t) => {
           const active = t.key === tab;
           const Icon = t.icon;
           return (
             <button key={t.key} role="tab" aria-selected={active} onClick={() => setTab(t.key)}
               style={{
-                position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14,
-                overflow: "hidden", padding: 18, textAlign: "left", cursor: "pointer", fontFamily: FONT,
+                display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 14,
+                padding: 18, textAlign: "left", cursor: "pointer", fontFamily: FONT,
                 borderRadius: RADIUS.lg,
                 border: `1px solid ${active ? C.green : C.lineSoft}`,
                 background: active ? C.green : C.surface,
                 color: active ? "#fff" : C.navy,
-                boxShadow: active ? "0 8px 24px rgba(22,58,43,0.18)" : "none",
-                transition: "transform .2s ease, box-shadow .2s ease, background .2s ease",
+                transition: "background .15s ease, border-color .15s ease",
               }}>
-              <span aria-hidden style={{
-                position: "absolute", right: 12, top: 6, fontFamily: FONT_DISPLAY, fontSize: 44, fontWeight: 700, lineHeight: 1,
-                color: active ? "rgba(255,255,255,0.1)" : C.greenTint, pointerEvents: "none",
-              }}>{i + 1}</span>
               <span style={{
                 display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 999,
                 background: active ? "rgba(255,255,255,0.15)" : C.greenTint,

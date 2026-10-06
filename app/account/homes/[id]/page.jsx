@@ -197,7 +197,7 @@ export default function HomeDetailPage() {
               <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>Estimate my plan</Button>
               {canView && (
                 viewing ? (
-                  <div style={{ textAlign: "center" }}><Pill tone="ok">{justBooked ? "🎉 Viewing booked — we'll confirm" : "✓ Viewing booked"}</Pill></div>
+                  <div style={{ textAlign: "center" }}><Pill tone="ok">{justBooked ? "Viewing booked — we'll confirm" : "Viewing booked"}</Pill></div>
                 ) : (
                   <Button variant="ghost" full onClick={book}>Book a viewing call</Button>
                 )

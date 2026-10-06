@@ -61,10 +61,10 @@ export default function OverviewPage() {
       </div>
 
       {/* Hero */}
-      <div style={{ background: `linear-gradient(135deg, ${C.greenDeep} 0%, ${C.green} 120%)`, borderRadius: RADIUS.xl, boxShadow: SHADOW.hero, padding: 24, marginBottom: 18, position: "relative", overflow: "hidden" }}>
+      <div style={{ background: C.greenDeep, borderRadius: RADIUS.xl, padding: 24, marginBottom: 18, position: "relative", overflow: "hidden" }}>
         <div style={{ display: "flex", gap: 22, alignItems: "center", flexWrap: "wrap" }}>
           {/* Home image */}
-          <div style={{ width: 150, height: 128, borderRadius: RADIUS.md, background: `linear-gradient(160deg, ${j.home.tone}, #6FBFA0)`, flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden" }}>
+          <div style={{ width: 150, height: 128, borderRadius: RADIUS.md, background: j.home.tone, flexShrink: 0, display: "grid", placeItems: "center", overflow: "hidden" }}>
             <svg viewBox="0 0 120 100" width="120" height="100" aria-hidden>
               <polyline points="30,52 60,28 90,52" fill="none" stroke="#14362A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
               <path d="M38 52 L38 80 L82 80 L82 52" fill="#14362A" opacity="0.14" stroke="#14362A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -90,7 +90,7 @@ export default function OverviewPage() {
                 </div>
                 {/* progress bar with milestone ticks */}
                 <div style={{ position: "relative", height: 9, background: "rgba(255,255,255,0.16)", borderRadius: 999, overflow: "hidden" }}>
-                  <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: `linear-gradient(90deg, ${C.coral}, ${C.logoPink})`, transition: "width .8s ease" }} />
+                  <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: C.coral, transition: "width .4s ease" }} />
                   {prog.milestones.slice(0, 3).map((m) => (
                     <span key={m} style={{ position: "absolute", top: 0, bottom: 0, left: `${m}%`, width: 2, background: "rgba(22,58,43,0.35)" }} />
                   ))}

@@ -150,16 +150,13 @@ export function AffordabilityCalculator({ initialPrice = 400000 }) {
       </div>
 
       {/* Under-25 callout */}
-      <div style={{ background: C.greenTint, border: `1px solid #CFE1D4`, borderRadius: RADIUS.lg, padding: 22, display: "grid", gridTemplateColumns: "auto 1fr", gap: 20, alignItems: "center" }} className="hm-calc-under25">
-        <span style={{ display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 999, background: C.green, color: "#fff", fontSize: 20 }}>✦</span>
-        <div>
-          <div style={{ display: "inline-flex", background: C.green, color: "#fff", padding: "3px 10px", borderRadius: 999, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 4 }}>
-            Under 25s &amp; key workers
-          </div>
-          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>A flexible way onto the ladder</div>
-          <div style={{ fontSize: 13, color: C.body, marginTop: 6, lineHeight: 1.55 }}>
-            We know a deposit is the hardest part when you're starting out. If you're a young person or a key worker, you can get going with just <strong>1% upfront</strong> and spread the rest of your initial payment over your first 6 months in the home.
-          </div>
+      <div style={{ background: C.greenTint, border: `1px solid #CFE1D4`, borderRadius: RADIUS.lg, padding: 22 }}>
+        <div style={{ display: "inline-flex", background: C.green, color: "#fff", padding: "3px 10px", borderRadius: 999, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 8 }}>
+          Under 25s &amp; key workers
+        </div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>A flexible way onto the ladder</div>
+        <div style={{ fontSize: 13, color: C.body, marginTop: 6, lineHeight: 1.55, maxWidth: 620 }}>
+          A deposit is the hardest part when you're starting out. If you're a young person or a key worker, you can get going with just <strong>1% upfront</strong> and spread the rest of your initial payment over your first 6 months in the home.
         </div>
       </div>
 

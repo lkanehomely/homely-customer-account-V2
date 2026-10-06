@@ -50,19 +50,16 @@ export default function PartnerOverview() {
 
       {/* Needs your attention — only renders when there's something */}
       {attention.length > 0 && (
-        <div style={{ background: P.surface, border: `1px solid ${P.lineSoft}`, borderLeft: `3px solid ${P.amber}`, borderRadius: PRADIUS.md, padding: "14px 18px", marginBottom: 20 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
-            <IconBell />
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted }}>Needs your attention</div>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: `repeat(${attention.length}, 1fr)`, gap: 14 }} className="pt-attention">
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted, marginBottom: 10 }}>Needs your attention</div>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${attention.length}, 1fr)`, gap: 12 }} className="pt-attention">
             {attention.map((a) => (
               <Link key={a.kind} href={a.href}
-                style={{ display: "block", padding: "10px 12px", borderRadius: PRADIUS.sm, textDecoration: "none",
-                  background: a.tone === "amber" ? P.amberTint : P.greenTint,
-                  color: P.ink, transition: "transform .15s ease" }}>
+                style={{ display: "block", padding: "14px 16px", borderRadius: PRADIUS.md, textDecoration: "none",
+                  background: P.surface, border: `1px solid ${P.lineSoft}`,
+                  color: P.ink }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink }}>{a.title}</div>
-                <div style={{ fontSize: 11.5, color: P.body, marginTop: 2, lineHeight: 1.4 }}>{a.blurb}</div>
+                <div style={{ fontSize: 12, color: P.muted, marginTop: 3, lineHeight: 1.45 }}>{a.blurb}</div>
               </Link>
             ))}
           </div>
@@ -403,11 +400,3 @@ function attentionItems(ctx) {
   return items.slice(0, 3);
 }
 
-function IconBell() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={P.amber} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-      <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
-    </svg>
-  );
-}

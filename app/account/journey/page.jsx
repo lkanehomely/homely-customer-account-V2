@@ -59,15 +59,10 @@ export default function JourneyPage() {
             const earned = prog.achievements.filter((a) => a.earned);
             const newest = earned[earned.length - 1];
             return newest ? (
-              <div style={{ position: "relative", overflow: "hidden", background: `linear-gradient(120deg, ${C.coralSoft}, #FFF)`, border: `1px solid #F0C3C7`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-                <Confetti run={burst} />
-                <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                  <span style={{ fontSize: 26 }}>🎉</span>
-                  <div>
-                    <div style={{ fontWeight: 600, color: C.ink, fontSize: 15 }}>Milestone reached — {newest.label}!</div>
-                    <Muted size={13} style={{ color: "#8a6c6e" }}>{newest.note}. The finish line is in sight.</Muted>
-                  </div>
-                </div>
+              <div style={{ background: C.coralSoft, border: `1px solid #F0C3C7`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
+                <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.coralInk, marginBottom: 4 }}>Milestone reached</div>
+                <div style={{ fontWeight: 600, color: C.ink, fontSize: 15 }}>{newest.label}</div>
+                <Muted size={13} style={{ marginTop: 3 }}>{newest.note}.</Muted>
               </div>
             ) : null;
           })()}

@@ -67,10 +67,10 @@ export default function DocumentsPage() {
 
   const allConsented = consents.every(Boolean);
   const nudge = outstanding === 0
-    ? "Every document is in — you're application-ready! 🎉"
+    ? "Everything's in. Your application is complete."
     : outstanding <= 3
-      ? `Almost there — just ${outstanding} to go.`
-      : `${accepted} accepted so far. Keep going — every upload moves you forward.`;
+      ? `${outstanding} to go.`
+      : `${accepted} accepted. ${outstanding} still to upload.`;
 
   return (
     <div style={{ maxWidth: 720, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
@@ -83,7 +83,7 @@ export default function DocumentsPage() {
       {agreements.length > 0 && <AgreementsCard agreements={agreements} />}
 
       {/* Completion card */}
-      <div style={{ position: "relative", overflow: "hidden", background: `linear-gradient(120deg, ${C.greenTint}, #FFF)`, border: `1px solid ${C.line}`, borderRadius: RADIUS.lg, padding: 20, marginBottom: 20 }}>
+      <div style={{ position: "relative", overflow: "hidden", background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, padding: 20, marginBottom: 20 }}>
         <Confetti run={celebrate} />
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 10, gap: 12, flexWrap: "wrap" }}>
           <div>
@@ -98,7 +98,7 @@ export default function DocumentsPage() {
           <span style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, color: C.green }}>{pct}%</span>
         </div>
         <div style={{ height: 10, background: "#fff", borderRadius: 999, overflow: "hidden", border: `1px solid ${C.line}` }}>
-          <div style={{ height: "100%", width: `${pct}%`, background: `linear-gradient(90deg, ${C.green}, ${C.greenMid})`, transition: "width .6s ease" }} />
+          <div style={{ height: "100%", width: `${pct}%`, background: C.green, transition: "width .4s ease" }} />
         </div>
       </div>
 
