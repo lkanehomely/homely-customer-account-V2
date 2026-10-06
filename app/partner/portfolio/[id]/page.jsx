@@ -56,6 +56,7 @@ export default function PartnerPropertyDetail() {
           <H size={28} as="h1">{p.name}</H>
           <Muted size={13.5} style={{ marginTop: 4 }}>{p.town}, Co. {p.county} · {p.beds} · Occupier: {p.occupier || "—"}</Muted>
         </div>
+        <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${encodeURIComponent(`Partner enquiry — ${p.name}`)}&body=${encodeURIComponent(`Hi Homely team,\n\nRegarding ${p.name} (${p.town}, Co. ${p.county}):\n\n[Your question here]\n`)}`}>Email the Homely team</Button>
       </div>
 
       {/* KPIs */}

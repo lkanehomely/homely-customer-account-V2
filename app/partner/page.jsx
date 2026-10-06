@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, euro, fmtDate } from "@/components/partner/kit";
+import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, Button, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, cashflow, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 
 export default function PartnerOverview() {
@@ -31,11 +31,19 @@ export default function PartnerOverview() {
   const counties = allocationByCounty(properties);
   const cf = cashflow(properties);
 
+  const emailSubject = encodeURIComponent(`Partner enquiry — ${partner?.name || "Portfolio"}`);
+  const emailBody = encodeURIComponent(`Hi Homely team,\n\n[Your question here]\n\nFrom: ${partner?.contact || partner?.name}\nPartner: ${partner?.name}\n`);
+
   return (
     <div>
-      <Eyebrow>Portfolio overview</Eyebrow>
-      <H size={34} as="h1" style={{ margin: "8px 0 4px" }}>Welcome back, {partner?.contact?.split(" ")[0] || partner?.name}</H>
-      <Muted style={{ marginBottom: 22 }}>{partner?.name} · {properties.length} {properties.length === 1 ? "property" : "properties"} in the Homely programme</Muted>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
+        <div>
+          <Eyebrow>Portfolio overview</Eyebrow>
+          <H size={34} as="h1" style={{ margin: "8px 0 4px" }}>Welcome back, {partner?.contact?.split(" ")[0] || partner?.name}</H>
+          <Muted>{partner?.name} · {properties.length} {properties.length === 1 ? "property" : "properties"} in the Homely programme</Muted>
+        </div>
+        <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${emailSubject}&body=${emailBody}`}>Email the Homely team</Button>
+      </div>
 
       {/* Headline band */}
       <div style={{ background: P.greenDark, borderRadius: PRADIUS.md, padding: "24px 26px", color: "#fff", marginBottom: 16, display: "flex", gap: 40, flexWrap: "wrap" }}>
