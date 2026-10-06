@@ -33,8 +33,10 @@ export function Button({
   disabled = false,
   href,
 }) {
-  const pad = size === "sm" ? "8px 15px" : "11px 20px";
-  const fs = size === "sm" ? 13 : 14;
+  // Match the Homely marketing site: medium weight, generous horizontal
+  // padding (h-9 px-4 for sm, h-11 px-6 for md), 14px type throughout.
+  const pad = size === "sm" ? "7px 16px" : "11px 24px";
+  const fs = 14;
   const styles = {
     primary: { background: C.green, color: "#fff", border: `1px solid ${C.green}` },
     dark: { background: C.greenDeep, color: "#fff", border: `1px solid ${C.greenDeep}` },
@@ -48,7 +50,7 @@ export function Button({
     borderRadius: RADIUS.pill,
     padding: pad,
     fontSize: fs,
-    fontWeight: 600,
+    fontWeight: 500,
     fontFamily: FONT,
     cursor: disabled ? "not-allowed" : "pointer",
     opacity: disabled ? 0.5 : 1,
@@ -100,8 +102,8 @@ export function Pill({ children, tone = "muted" }) {
         background: t.bg,
         color: t.fg,
         borderRadius: RADIUS.pill,
-        padding: "4px 11px",
-        fontSize: 11.5,
+        padding: "4px 12px",
+        fontSize: 12,
         fontWeight: 600,
         lineHeight: 1.2,
       }}

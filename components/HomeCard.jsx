@@ -58,8 +58,8 @@ export default function HomeCard({ home, onChange }) {
 
   return (
     <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, boxShadow: SHADOW.card, overflow: "hidden", display: "flex", flexDirection: "column", height: "100%" }}>
-      {/* Photo — links to detail */}
-      <Link href={`/account/homes/${home.id}`} style={{ display: "block", position: "relative", aspectRatio: "3 / 2", background: home.tone, overflow: "hidden" }}>
+      {/* Photo — links to detail. 4:3 to match the Homely marketing site's PropertyCard. */}
+      <Link href={`/account/homes/${home.id}`} style={{ display: "block", position: "relative", aspectRatio: "4 / 3", background: home.tone, overflow: "hidden" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: home.status === "sold" ? "grayscale(0.5)" : "none" }} />
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -81,28 +81,34 @@ export default function HomeCard({ home, onChange }) {
       </Link>
 
       {/* Body */}
-      <div style={{ padding: 16, display: "flex", flexDirection: "column", flex: 1 }}>
+      <div style={{ padding: 20, display: "flex", flexDirection: "column", flex: 1 }}>
         <Link href={`/account/homes/${home.id}`} style={{ textDecoration: "none" }}>
-          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, fontWeight: 600, color: C.navy }}>{home.name}</div>
-          <div style={{ fontSize: 13, color: C.muted, marginBottom: 12 }}>{home.town}</div>
-          <div style={{ display: "flex", gap: 8, fontSize: 12.5, color: C.body, marginBottom: 12 }}>
+          <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>{home.name}</div>
+          {home.town && (
+            <div style={{ marginTop: 4, display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: C.muted }}>
+              <IconMapPin /> {home.town}
+            </div>
+          )}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", fontSize: 13.5, color: C.body, marginTop: 14 }}>
             {isDev ? (
               <>
                 <span>{unitTypeCount} unit type{unitTypeCount === 1 ? "" : "s"}</span>
-                {home.beds && <><span style={{ color: C.line }}>·</span><span>{home.beds}</span></>}
+                {home.beds && <span>· {home.beds}</span>}
               </>
             ) : (
               <>
-                {home.beds && <span>{home.beds}</span>}
-                {home.baths != null && <><span style={{ color: C.line }}>·</span><span>{home.baths} bath</span></>}
-                {home.sizeSqm != null && <><span style={{ color: C.line }}>·</span><span>{home.sizeSqm} m²</span></>}
+                {home.beds && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><IconBed /> {home.beds}</span>}
+                {home.baths != null && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><IconBath /> {home.baths} bath</span>}
+                {home.sizeSqm != null && <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><IconArea /> {home.sizeSqm} m²</span>}
               </>
             )}
           </div>
-          <div style={{ marginBottom: 10 }}>
-            <span style={{ fontSize: 11.5, color: C.muted }}>{isDev ? "From" : priceLabel} </span>
-            <span style={{ fontFamily: FONT_DISPLAY, fontSize: 19, fontWeight: 700, color: C.green }}>{euro(fromRent)}</span>
-            <span style={{ fontSize: 12.5, fontWeight: 500, color: C.muted }}>/mo</span>
+          <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.lineSoft}` }}>
+            <div style={{ fontSize: 12, color: C.muted }}>{isDev ? "From" : priceLabel}</div>
+            <div style={{ marginTop: 2 }}>
+              <span style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, color: C.navy }}>{euro(fromRent)}</span>
+              <span style={{ fontSize: 13, fontWeight: 500, color: C.muted }}>/mo</span>
+            </div>
           </div>
         </Link>
 
@@ -133,7 +139,26 @@ export default function HomeCard({ home, onChange }) {
 
 function btn(primary) {
   return {
-    flex: 1, padding: "9px 12px", borderRadius: RADIUS.pill, cursor: "pointer", fontFamily: FONT, fontSize: 12.5, fontWeight: 600, textAlign: "center",
+    flex: 1, padding: "9px 12px", borderRadius: RADIUS.pill, cursor: "pointer", fontFamily: FONT, fontSize: 13, fontWeight: 500, textAlign: "center",
     border: `1px solid ${primary ? C.green : C.line}`, background: primary ? C.green : "#fff", color: primary ? "#fff" : C.body,
   };
+}
+
+// Inline lucide-style icons so we match the Homely marketing site's spec row
+// without pulling in a dependency.
+const icon = (size = 15) => ({
+  width: size, height: size, viewBox: "0 0 24 24", fill: "none",
+  stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round",
+});
+function IconMapPin() {
+  return (<svg {...icon(14)}><path d="M20 10c0 7-8 13-8 13s-8-6-8-13a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>);
+}
+function IconBed() {
+  return (<svg {...icon(15)}><path d="M2 20V4"/><path d="M2 17h20"/><path d="M22 20v-6a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="13" r="2.5"/></svg>);
+}
+function IconBath() {
+  return (<svg {...icon(15)}><path d="M9 6V2h6v4"/><path d="M4 10h16a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4v-3a1 1 0 0 1 1-1Z"/><path d="M5 22l1-4"/><path d="M19 22l-1-4"/></svg>);
+}
+function IconArea() {
+  return (<svg {...icon(15)}><path d="M15 3h6v6"/><path d="M9 21H3v-6"/><path d="M21 3l-7 7"/><path d="M3 21l7-7"/></svg>);
 }
