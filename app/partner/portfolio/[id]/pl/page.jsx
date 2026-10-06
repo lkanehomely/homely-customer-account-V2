@@ -10,6 +10,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { P, PFONT, PSERIF } from "@/lib/partnerTheme";
 import { getPartnerProperty, cashflow, STATUS_META, MGMT_FEE_PCT, LOAN_RATE_PCT } from "@/lib/partners";
+import { isMarkedPaid } from "@/lib/partnerPayments";
 
 const euro = (n) => (n == null || isNaN(n) ? "—" : "€" + Math.round(n).toLocaleString("en-IE"));
 const date = (d) => (d ? new Date(d).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }) : "—");
@@ -26,11 +27,14 @@ export default function PartnerPropertyPL() {
   // and net all stay apples-for-apples with the portfolio-wide number).
   const cf = useMemo(() => cashflow([p], { feePct: MGMT_FEE_PCT, ratePct: LOAN_RATE_PCT }), [p]);
 
+  // Received = Homely-reconciled OR partner-marked, so the statement matches
+  // what the partner sees in the schedule view.
   const schedule = (p.paymentSchedule || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-  const received = schedule.filter((s) => s.status === "received");
+  const effective = (s) => (isMarkedPaid(s.id) ? "received" : s.status);
+  const received = schedule.filter((s) => effective(s) === "received");
   const receivedTotal = received.reduce((a, s) => a + s.amount, 0);
-  const dueTotal = schedule.filter((s) => s.status === "due").reduce((a, s) => a + s.amount, 0);
-  const upcomingTotal = schedule.filter((s) => s.status === "upcoming").reduce((a, s) => a + s.amount, 0);
+  const dueTotal = schedule.filter((s) => effective(s) === "due").reduce((a, s) => a + s.amount, 0);
+  const upcomingTotal = schedule.filter((s) => effective(s) === "upcoming").reduce((a, s) => a + s.amount, 0);
   const meta = STATUS_META[p.status] || {};
 
   const generatedAt = new Date();

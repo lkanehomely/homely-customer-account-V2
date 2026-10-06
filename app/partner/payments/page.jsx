@@ -43,10 +43,14 @@ export default function PartnerPayments() {
   }
 
   const all = allSchedule(ctx.properties);
+  // Effective status = Homely's status OR a partner mark. Headline stats use
+  // this so marking a payment paid immediately reduces "Due this month" and
+  // skips the row when picking the next upcoming payment.
+  const effective = (r) => (isMarkedPaid(r.id) ? "received" : r.status);
   const incomeToDate = ctx.properties.reduce((a, p) => a + p.incomeToDate, 0);
-  const dueNow = all.filter((r) => r.status === "due").reduce((a, r) => a + r.amount, 0);
+  const dueNow = all.filter((r) => effective(r) === "due").reduce((a, r) => a + r.amount, 0);
   const monthlyContracted = ctx.properties.reduce((a, p) => a + (p.status === "occupied" ? p.monthlyRent + p.monthlyOptionFee : 0), 0);
-  const next = all.filter((r) => r.status !== "received").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
+  const next = all.filter((r) => effective(r) !== "received").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
 
   const exportCsv = () => {
     const csv = paymentsToCsv(all);
@@ -85,9 +89,9 @@ export default function PartnerPayments() {
 
       <Card pad={0} style={{ overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
-          <div style={{ minWidth: 760 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1fr 1fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
-              <span>Date</span><span>Description</span><span>Property</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Homely status</span><span style={{ textAlign: "right" }}>Your mark</span>
+          <div style={{ minWidth: 720 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+              <span>Date</span><span>Description</span><span>Property</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
             </div>
             {rows.map((r) => (
               <PaymentRow key={r.propertyId + r.id} r={r} onToggle={refresh} />
@@ -98,40 +102,46 @@ export default function PartnerPayments() {
       </Card>
 
       <Muted size={11.5} style={{ marginTop: 14 }}>
-        Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. The <em>Your mark</em> column lets you record what you&apos;ve received before Homely reconciles — a future Xero / bank-feed integration will do this automatically.
+        Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received — a future Xero / bank-feed integration will do this automatically.
       </Muted>
     </div>
   );
 }
 
 function PaymentRow({ r, onToggle }) {
-  const paid = isMarkedPaid(r.id);
-  const toggle = () => { markPaid(r.id, !paid); onToggle && onToggle(); };
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1fr 1fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1.3fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
       <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(r.date)}</span>
       <span style={{ fontSize: 13.5, color: P.ink }}>{r.label}</span>
       <Link href={`/partner/portfolio/${r.propertyId}`} style={{ fontSize: 12.5, color: P.green, fontWeight: 600, textDecoration: "none" }}>{r.propertyName}</Link>
       <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14.5, color: P.ink }}>{euro(r.amount)}</span>
-      <span style={{ textAlign: "right" }}><Tag tone={TONE[r.status]}>{LABEL[r.status]}</Tag></span>
-      <span style={{ textAlign: "right" }}><MarkPaidControl paid={paid} onToggle={toggle} /></span>
+      <StatusCell r={r} onToggle={onToggle} />
     </div>
   );
 }
 
-function MarkPaidControl({ paid, onToggle }) {
-  if (paid) {
-    return (
-      <button type="button" onClick={onToggle} title="Click to unmark"
-        style={{ background: "none", border: "none", cursor: "pointer", fontFamily: PFONT, fontSize: 12, fontWeight: 600, color: P.green, padding: 0 }}>
-        ✓ Paid
-      </button>
-    );
-  }
+// Single Status cell: Homely-side status unified with the partner's mark.
+// When marked paid locally, the row reads as "Received" (muted "you marked"
+// hint) with a tiny click-to-undo. When not yet reconciled or marked, the row
+// shows its Homely status + a Mark paid button for the partner to toggle.
+function StatusCell({ r, onToggle }) {
+  const marked = isMarkedPaid(r.id);
+  const effective = marked ? "received" : r.status;
+  const toggle = () => { markPaid(r.id, !marked); onToggle && onToggle(); };
   return (
-    <button type="button" onClick={onToggle}
-      style={{ background: "#fff", border: `1px solid ${P.line}`, color: P.body, cursor: "pointer", fontFamily: PFONT, fontSize: 11.5, fontWeight: 500, padding: "4px 12px", borderRadius: 999 }}>
-      Mark paid
-    </button>
+    <span style={{ textAlign: "right", display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+      <Tag tone={TONE[effective]}>{LABEL[effective]}</Tag>
+      {marked ? (
+        <button type="button" onClick={toggle} title="Click to undo"
+          style={{ background: "none", border: "none", padding: 0, color: P.muted, fontSize: 10.5, fontWeight: 500, cursor: "pointer", fontFamily: PFONT }}>
+          You marked · undo
+        </button>
+      ) : r.status !== "received" ? (
+        <button type="button" onClick={toggle}
+          style={{ background: "none", border: "none", padding: 0, color: P.green, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: PFONT }}>
+          Mark paid
+        </button>
+      ) : null}
+    </span>
   );
 }

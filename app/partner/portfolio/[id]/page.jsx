@@ -121,24 +121,26 @@ export default function PartnerPropertyDetail() {
               <div style={{ padding: 22 }}><Muted>No scheduled payments — this property isn&apos;t generating income yet.</Muted></div>
             ) : (
               <div style={{ overflowX: "auto" }}>
-                <div style={{ minWidth: 620 }}>
+                <div style={{ minWidth: 560 }}>
                   <ScheduleHead />
                   {p.paymentSchedule.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((s) => {
-                    const paid = isMarkedPaid(s.id);
+                    const marked = isMarkedPaid(s.id);
+                    const effective = marked ? "received" : s.status;
+                    const toggle = () => { markPaid(s.id, !marked); refresh(); };
                     return (
-                      <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1fr 1fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
+                      <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1.3fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
                         <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(s.date)}</span>
                         <span style={{ fontSize: 13.5, color: P.ink }}>{s.label}</span>
                         <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14.5, color: P.ink }}>{euro(s.amount)}</span>
-                        <span style={{ textAlign: "right" }}><Tag tone={SCHED_TONE[s.status]}>{SCHED_LABEL[s.status]}</Tag></span>
-                        <span style={{ textAlign: "right" }}>
-                          {paid ? (
-                            <button type="button" onClick={() => { markPaid(s.id, false); refresh(); }} title="Click to unmark"
-                              style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: P.green, padding: 0 }}>✓ Paid</button>
-                          ) : (
-                            <button type="button" onClick={() => { markPaid(s.id, true); refresh(); }}
-                              style={{ background: "#fff", border: `1px solid ${P.line}`, color: P.body, cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 500, padding: "4px 12px", borderRadius: 999 }}>Mark paid</button>
-                          )}
+                        <span style={{ textAlign: "right", display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
+                          <Tag tone={SCHED_TONE[effective]}>{SCHED_LABEL[effective]}</Tag>
+                          {marked ? (
+                            <button type="button" onClick={toggle} title="Click to undo"
+                              style={{ background: "none", border: "none", padding: 0, color: P.muted, fontSize: 10.5, fontWeight: 500, cursor: "pointer", fontFamily: "inherit" }}>You marked · undo</button>
+                          ) : s.status !== "received" ? (
+                            <button type="button" onClick={toggle}
+                              style={{ background: "none", border: "none", padding: 0, color: P.green, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>Mark paid</button>
+                          ) : null}
                         </span>
                       </div>
                     );
@@ -223,8 +225,8 @@ function Row({ label, value, strong, last }) {
 
 function ScheduleHead() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1fr 1fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
-      <span>Date</span><span>Description</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Homely status</span><span style={{ textAlign: "right" }}>Your mark</span>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+      <span>Date</span><span>Description</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
     </div>
   );
 }
