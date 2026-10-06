@@ -6,19 +6,24 @@ import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, Button, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, cashflow, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 import { marksFromProperties } from "@/lib/partnerPayments";
+import { currentUser } from "@/lib/session";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
-  useEffect(() => { getPartnerContext().then(setCtx); }, []);
+  const [viewer, setViewer] = useState(null);
+  useEffect(() => { getPartnerContext().then(setCtx); currentUser().then(setViewer); }, []);
   if (!ctx) return <Muted>Loading…</Muted>;
 
   const { partner, properties, activity } = ctx;
+  // Greet the signed-in person, not the partner's primary contact — a
+  // multi-member partner has >1 viewer and each should see their own name.
+  const greetingName = viewer?.fullName?.split(" ")[0] || partner?.contact?.split(" ")[0] || partner?.name;
 
   if (properties.length === 0) {
     return (
       <div>
         <Eyebrow>Portfolio overview</Eyebrow>
-        <H size={34} as="h1" style={{ margin: "8px 0 24px" }}>Welcome, {partner?.contact?.split(" ")[0] || partner?.name}</H>
+        <H size={34} as="h1" style={{ margin: "8px 0 24px" }}>Welcome, {greetingName}</H>
         <EmptyState title="No properties assigned yet"
           message="Your portfolio will appear here as soon as the Homely team adds your first property. You'll then track income, value, occupiers and milestones."
           action={<a href="mailto:partners@ownhomely.com" style={{ color: P.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Email the Homely team →</a>} />
@@ -42,7 +47,7 @@ export default function PartnerOverview() {
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
         <div>
           <Eyebrow>Portfolio overview</Eyebrow>
-          <H size={34} as="h1" style={{ margin: "8px 0 4px" }}>Welcome back, {partner?.contact?.split(" ")[0] || partner?.name}</H>
+          <H size={34} as="h1" style={{ margin: "8px 0 4px" }}>Welcome back, {greetingName}</H>
           <Muted>{partner?.name} · {properties.length} {properties.length === 1 ? "property" : "properties"} in the Homely programme</Muted>
         </div>
         <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${emailSubject}&body=${emailBody}`}>Email the Homely team</Button>
