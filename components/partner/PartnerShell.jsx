@@ -8,6 +8,7 @@ import { P, PFONT, PRADIUS } from "@/lib/partnerTheme";
 import { fmtDate } from "@/components/partner/kit";
 import { currentUser, signOut } from "@/lib/session";
 import { getPartnerContext } from "@/lib/partners";
+import PartnerHeaderSearch from "@/components/partner/PartnerHeaderSearch";
 
 // ── Partner portal shell ─────────────────────────────────────────────────────
 // Homely marketing-site chrome: dark forest sidebar, warm cream content canvas,
@@ -119,7 +120,9 @@ export default function PartnerShell({ children }) {
       </aside>
 
       <div className="pt-main" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: P.greenDark }}>
-        <header style={{ height: 60, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 14, padding: "0 24px 0 28px" }}>
+        <header style={{ height: 60, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "0 24px 0 28px" }}>
+          <PartnerHeaderSearch sections={NAV} />
+          <div style={{ display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
           {isPreview && (
             <span style={{ fontSize: 11, color: "#E7EFE9", background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, padding: "4px 12px", borderRadius: 999, letterSpacing: "0.02em" }}>
               Staff preview · sample data
@@ -156,6 +159,7 @@ export default function PartnerShell({ children }) {
               <div style={{ fontSize: 13.5, fontWeight: 600, color: "#fff" }}>{user?.fullName}</div>
               <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: P.onDarkMuted, fontSize: 12, cursor: "pointer", fontFamily: PFONT }}>Sign out</button>
             </div>
+          </div>
           </div>
         </header>
 

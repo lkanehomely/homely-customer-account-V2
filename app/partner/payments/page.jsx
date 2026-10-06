@@ -19,6 +19,7 @@ const TABS = [
 export default function PartnerPayments() {
   const [ctx, setCtx] = useState(null);
   const [tab, setTab] = useState("all");
+  const [q, setQ] = useState("");
   // Bump this to force a re-render after a mark-paid toggle (localStorage).
   const [, setTick] = useState(0);
   const refresh = () => setTick((t) => t + 1);
@@ -27,8 +28,10 @@ export default function PartnerPayments() {
   const rows = useMemo(() => {
     if (!ctx) return [];
     const all = allSchedule(ctx.properties);
-    return tab === "all" ? all : all.filter((r) => r.status === tab);
-  }, [ctx, tab]);
+    const ql = q.trim().toLowerCase();
+    const matches = (r) => !ql || `${r.propertyName || ""} ${r.label || ""}`.toLowerCase().includes(ql);
+    return (tab === "all" ? all : all.filter((r) => r.status === tab)).filter(matches);
+  }, [ctx, tab, q]);
 
   if (!ctx) return <Muted>Loading…</Muted>;
 
@@ -71,8 +74,9 @@ export default function PartnerPayments() {
         <Stat label="Next payment" value={next ? fmtDate(next.date) : "—"} sub={next ? next.propertyName : ""} />
       </div>
 
-      {/* Filter tabs + CSV export */}
+      {/* Search + filter tabs + CSV export */}
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
+        <PaymentSearch q={q} setQ={setQ} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", flex: 1 }}>
           {TABS.map((t) => {
             const on = tab === t.id;
@@ -104,6 +108,17 @@ export default function PartnerPayments() {
       <Muted size={11.5} style={{ marginTop: 14 }}>
         Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received — a future Xero / bank-feed integration will do this automatically.
       </Muted>
+    </div>
+  );
+}
+
+function PaymentSearch({ q, setQ }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 999, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 320 }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={P.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by property or description" aria-label="Search payments"
+        style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontFamily: PFONT, fontSize: 13, color: P.ink, padding: "6px 0" }} />
+      {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" style={{ background: "none", border: "none", color: P.muted, cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 2 }}>×</button>}
     </div>
   );
 }

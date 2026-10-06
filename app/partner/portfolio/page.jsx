@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
+import { P, PFONT, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Tag, H, Eyebrow, Muted, EmptyState, euro } from "@/components/partner/kit";
 import { getPartnerContext, STATUS_META } from "@/lib/partners";
 
@@ -17,6 +17,7 @@ const FILTERS = [
 export default function PartnerPortfolio() {
   const [ctx, setCtx] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [q, setQ] = useState("");
   useEffect(() => { getPartnerContext().then(setCtx); }, []);
   if (!ctx) return <Muted>Loading…</Muted>;
 
@@ -31,26 +32,31 @@ export default function PartnerPortfolio() {
   }
 
   const counts = ctx.properties.reduce((m, p) => ({ ...m, [p.status]: (m[p.status] || 0) + 1 }), {});
-  const properties = ctx.properties.filter((p) => filter === "all" || p.status === filter);
+  const ql = q.trim().toLowerCase();
+  const matches = (p) => !ql || `${p.name} ${p.town || ""} ${p.county || ""} ${p.occupier || ""} ${p.type || ""}`.toLowerCase().includes(ql);
+  const properties = ctx.properties.filter((p) => (filter === "all" || p.status === filter) && matches(p));
 
   return (
     <div>
       <Eyebrow>Homely programme</Eyebrow>
       <H size={30} as="h1" style={{ margin: "8px 0 16px" }}>Portfolio</H>
 
-      {/* Status filter */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 22 }}>
-        {FILTERS.map((f) => {
-          const n = f.id === "all" ? ctx.properties.length : (counts[f.id] || 0);
-          const on = filter === f.id;
-          return (
-            <button key={f.id} type="button" onClick={() => setFilter(f.id)}
-              style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body,
-                cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
-              {f.label} <span style={{ opacity: 0.7 }}>· {n}</span>
-            </button>
-          );
-        })}
+      {/* Search + status filter */}
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center", marginBottom: 22 }}>
+        <PropertySearch q={q} setQ={setQ} placeholder="Search by name, town, county or occupier" />
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {FILTERS.map((f) => {
+            const n = f.id === "all" ? ctx.properties.length : (counts[f.id] || 0);
+            const on = filter === f.id;
+            return (
+              <button key={f.id} type="button" onClick={() => setFilter(f.id)}
+                style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body,
+                  cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
+                {f.label} <span style={{ opacity: 0.7 }}>· {n}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 18 }}>
@@ -86,7 +92,22 @@ export default function PartnerPortfolio() {
           );
         })}
       </div>
-      {properties.length === 0 && <div style={{ marginTop: 18 }}><Muted>No properties with this status.</Muted></div>}
+      {properties.length === 0 && (
+        <div style={{ marginTop: 18 }}>
+          <Muted>{ql ? `No properties match “${q}”${filter !== "all" ? ` in ${filter}` : ""}.` : "No properties with this status."}</Muted>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PropertySearch({ q, setQ, placeholder }) {
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 999, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 360 }}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={P.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Search"
+        style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontFamily: PFONT, fontSize: 13, color: P.ink, padding: "6px 0" }} />
+      {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" style={{ background: "none", border: "none", color: P.muted, cursor: "pointer", fontSize: 16, lineHeight: 1, padding: 2 }}>×</button>}
     </div>
   );
 }
