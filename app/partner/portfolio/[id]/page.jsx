@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
-import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, DownloadButton, euro, fmtDate } from "@/components/partner/kit";
+import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, Button, DownloadButton, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerProperty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
+import { isMarkedPaid, markPaid, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
 
 const SCHED_TONE = { received: "green", due: "amber", upcoming: "muted" };
 const SCHED_LABEL = { received: "Received", due: "Due", upcoming: "Upcoming" };
@@ -15,6 +16,8 @@ export default function PartnerPropertyDetail() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [tab, setTab] = useState("detail");
+  const [, setTick] = useState(0);
+  const refresh = () => setTick((t) => t + 1);
   useEffect(() => { getPartnerProperty(id).then(setData); }, [id]);
   if (!data) return <Muted>Loading…</Muted>;
 
@@ -99,25 +102,48 @@ export default function PartnerPropertyDetail() {
       )}
 
       {tab === "schedule" && (
-        <Card pad={0} style={{ overflow: "hidden" }}>
-          {(p.paymentSchedule || []).length === 0 ? (
-            <div style={{ padding: 22 }}><Muted>No scheduled payments — this property isn&apos;t generating income yet.</Muted></div>
-          ) : (
-            <div style={{ overflowX: "auto" }}>
-              <div style={{ minWidth: 520 }}>
-                <ScheduleHead />
-                {p.paymentSchedule.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((s, i) => (
-                  <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1.1fr 2fr 1fr 1fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
-                    <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(s.date)}</span>
-                    <span style={{ fontSize: 13.5, color: P.ink }}>{s.label}</span>
-                    <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14.5, color: P.ink }}>{euro(s.amount)}</span>
-                    <span style={{ textAlign: "right" }}><Tag tone={SCHED_TONE[s.status]}>{SCHED_LABEL[s.status]}</Tag></span>
-                  </div>
-                ))}
-              </div>
+        <>
+          {(p.paymentSchedule || []).length > 0 && (
+            <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+              <Button variant="ghost" size="sm" onClick={() => {
+                const rows = p.paymentSchedule.map((s) => ({ ...s, propertyName: p.name }));
+                const date = new Date().toISOString().slice(0, 10);
+                downloadCsv(`homely-${p.id}-payments-${date}.csv`, paymentsToCsv(rows, { includeProperty: false }));
+              }}>Download CSV</Button>
             </div>
           )}
-        </Card>
+          <Card pad={0} style={{ overflow: "hidden" }}>
+            {(p.paymentSchedule || []).length === 0 ? (
+              <div style={{ padding: 22 }}><Muted>No scheduled payments — this property isn&apos;t generating income yet.</Muted></div>
+            ) : (
+              <div style={{ overflowX: "auto" }}>
+                <div style={{ minWidth: 620 }}>
+                  <ScheduleHead />
+                  {p.paymentSchedule.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((s) => {
+                    const paid = isMarkedPaid(s.id);
+                    return (
+                      <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1fr 1fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
+                        <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(s.date)}</span>
+                        <span style={{ fontSize: 13.5, color: P.ink }}>{s.label}</span>
+                        <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14.5, color: P.ink }}>{euro(s.amount)}</span>
+                        <span style={{ textAlign: "right" }}><Tag tone={SCHED_TONE[s.status]}>{SCHED_LABEL[s.status]}</Tag></span>
+                        <span style={{ textAlign: "right" }}>
+                          {paid ? (
+                            <button type="button" onClick={() => { markPaid(s.id, false); refresh(); }} title="Click to unmark"
+                              style={{ background: "none", border: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: P.green, padding: 0 }}>✓ Paid</button>
+                          ) : (
+                            <button type="button" onClick={() => { markPaid(s.id, true); refresh(); }}
+                              style={{ background: "#fff", border: `1px solid ${P.line}`, color: P.body, cursor: "pointer", fontFamily: "inherit", fontSize: 11.5, fontWeight: 500, padding: "4px 12px", borderRadius: 999 }}>Mark paid</button>
+                          )}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </Card>
+        </>
       )}
 
       {tab === "milestones" && (
@@ -193,8 +219,8 @@ function Row({ label, value, strong, last }) {
 
 function ScheduleHead() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1.1fr 2fr 1fr 1fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
-      <span>Date</span><span>Description</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1fr 1fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+      <span>Date</span><span>Description</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Homely status</span><span style={{ textAlign: "right" }}>Your mark</span>
     </div>
   );
 }
