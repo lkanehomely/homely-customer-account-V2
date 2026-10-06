@@ -55,8 +55,10 @@ export default function PartnerPayments() {
   const monthlyContracted = ctx.properties.reduce((a, p) => a + (p.status === "occupied" ? p.monthlyRent + p.monthlyOptionFee : 0), 0);
   const next = all.filter((r) => effective(r) !== "received").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
 
+  // CSV exports what the partner is currently viewing — so if they've narrowed
+  // to a property via search or picked a status tab, the file matches.
   const exportCsv = () => {
-    const csv = paymentsToCsv(all);
+    const csv = paymentsToCsv(rows);
     const date = new Date().toISOString().slice(0, 10);
     downloadCsv(`homely-partner-payments-${date}.csv`, csv);
   };
