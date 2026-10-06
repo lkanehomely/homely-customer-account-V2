@@ -5,7 +5,7 @@ import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, Button, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, cashflow, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
-import { isMarkedPaid } from "@/lib/partnerPayments";
+import { marksFromProperties } from "@/lib/partnerPayments";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
@@ -35,7 +35,7 @@ export default function PartnerOverview() {
   const emailSubject = encodeURIComponent(`Partner enquiry — ${partner?.name || "Portfolio"}`);
   const emailBody = encodeURIComponent(`Hi Homely team,\n\n[Your question here]\n\nFrom: ${partner?.contact || partner?.name}\nPartner: ${partner?.name}\n`);
 
-  const attention = attentionItems(ctx);
+  const attention = attentionItems(ctx, marksFromProperties(properties));
 
   return (
     <div>
@@ -332,7 +332,7 @@ function dotColor(type) {
 // Up to 3 things the partner should action right now, in priority order:
 // unconfirmed received payments → milestones actively in progress → upcoming
 // milestone within 30 days → newly-shared documents (last 7 days).
-function attentionItems(ctx) {
+function attentionItems(ctx, marks = new Set()) {
   const items = [];
   const now = new Date();
   const in30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
@@ -341,7 +341,7 @@ function attentionItems(ctx) {
   // Payments Homely has marked due that the partner hasn't yet confirmed.
   const dueUnconfirmed = (ctx.properties || [])
     .flatMap((p) => (p.paymentSchedule || []).map((s) => ({ ...s, propertyId: p.id })))
-    .filter((s) => s.status === "due" && !isMarkedPaid(s.id));
+    .filter((s) => s.status === "due" && !marks.has(s.id));
   if (dueUnconfirmed.length) {
     items.push({
       kind: "payments",

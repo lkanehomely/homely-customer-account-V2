@@ -6,7 +6,7 @@ import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, Button, DownloadButton, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerProperty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
-import { isMarkedPaid, markPaid, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
+import { marksFromProperties, markPaid, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
 
 const SCHED_TONE = { received: "green", due: "amber", upcoming: "muted" };
 const SCHED_LABEL = { received: "Received", due: "Due", upcoming: "Upcoming" };
@@ -16,9 +16,20 @@ export default function PartnerPropertyDetail() {
   const { id } = useParams();
   const [data, setData] = useState(null);
   const [tab, setTab] = useState("detail");
-  const [, setTick] = useState(0);
-  const refresh = () => setTick((t) => t + 1);
-  useEffect(() => { getPartnerProperty(id).then(setData); }, [id]);
+  const [marks, setMarks] = useState(new Set());
+  useEffect(() => {
+    getPartnerProperty(id).then((d) => {
+      setData(d);
+      // Build the marks Set from just this one property; same shape as the
+      // all-portfolio helper expects.
+      setMarks(marksFromProperties(d?.property ? [d.property] : []));
+    });
+  }, [id]);
+  const toggleMark = async (pid) => {
+    const next = !marks.has(pid);
+    const applied = await markPaid(pid, next);
+    setMarks((prev) => { const s = new Set(prev); if (applied) s.add(pid); else s.delete(pid); return s; });
+  };
   if (!data) return <Muted>Loading…</Muted>;
 
   const { property: p, documents } = data;
@@ -112,7 +123,7 @@ export default function PartnerPropertyDetail() {
               <Button variant="ghost" size="sm" onClick={() => {
                 const rows = p.paymentSchedule.map((s) => ({ ...s, propertyName: p.name }));
                 const date = new Date().toISOString().slice(0, 10);
-                downloadCsv(`homely-${p.id}-payments-${date}.csv`, paymentsToCsv(rows, { includeProperty: false }));
+                downloadCsv(`homely-${p.id}-payments-${date}.csv`, paymentsToCsv(rows, { includeProperty: false, marks }));
               }}>Download CSV</Button>
             </div>
           )}
@@ -124,9 +135,9 @@ export default function PartnerPropertyDetail() {
                 <div style={{ minWidth: 560 }}>
                   <ScheduleHead />
                   {p.paymentSchedule.slice().sort((a, b) => (a.date < b.date ? 1 : -1)).map((s) => {
-                    const marked = isMarkedPaid(s.id);
+                    const marked = marks.has(s.id);
                     const effective = marked ? "received" : s.status;
-                    const toggle = () => { markPaid(s.id, !marked); refresh(); };
+                    const toggle = () => toggleMark(s.id);
                     return (
                       <div key={s.id} style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1.3fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
                         <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(s.date)}</span>

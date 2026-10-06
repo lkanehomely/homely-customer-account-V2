@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import Link from "next/link";
 import { P, PFONT, PSERIF } from "@/lib/partnerTheme";
 import { getPartnerProperty, cashflow, STATUS_META, MGMT_FEE_PCT, LOAN_RATE_PCT } from "@/lib/partners";
-import { isMarkedPaid } from "@/lib/partnerPayments";
+import { marksFromProperties } from "@/lib/partnerPayments";
 
 const euro = (n) => (n == null || isNaN(n) ? "—" : "€" + Math.round(n).toLocaleString("en-IE"));
 const date = (d) => (d ? new Date(d).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }) : "—");
@@ -30,7 +30,8 @@ export default function PartnerPropertyPL() {
   // Received = Homely-reconciled OR partner-marked, so the statement matches
   // what the partner sees in the schedule view.
   const schedule = (p.paymentSchedule || []).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-  const effective = (s) => (isMarkedPaid(s.id) ? "received" : s.status);
+  const marks = useMemo(() => marksFromProperties([p]), [p]);
+  const effective = (s) => (marks.has(s.id) ? "received" : s.status);
   const received = schedule.filter((s) => effective(s) === "received");
   const receivedTotal = received.reduce((a, s) => a + s.amount, 0);
   const dueTotal = schedule.filter((s) => effective(s) === "due").reduce((a, s) => a + s.amount, 0);

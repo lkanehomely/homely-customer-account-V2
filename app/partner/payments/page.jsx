@@ -5,7 +5,7 @@ import Link from "next/link";
 import { P, PFONT, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, EmptyState, Button, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, allSchedule } from "@/lib/partners";
-import { isMarkedPaid, markPaid, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
+import { isMarkedPaid, markPaid, marksFromProperties, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
 
 const TONE = { received: "green", due: "amber", upcoming: "muted" };
 const LABEL = { received: "Received", due: "Due", upcoming: "Upcoming" };
@@ -20,18 +20,26 @@ export default function PartnerPayments() {
   const [ctx, setCtx] = useState(null);
   const [tab, setTab] = useState("all");
   const [q, setQ] = useState("");
-  // Bump this to force a re-render after a mark-paid toggle (localStorage).
-  const [, setTick] = useState(0);
-  const refresh = () => setTick((t) => t + 1);
-  useEffect(() => { getPartnerContext().then(setCtx); }, []);
+  // Marks is a Set<paymentId> of partner-marked-paid rows; hydrated from the
+  // Supabase schedule when live, from localStorage in demo mode. Toggle updates
+  // this Set optimistically so the UI responds without a refetch.
+  const [marks, setMarks] = useState(new Set());
+  useEffect(() => { getPartnerContext().then((c) => { setCtx(c); setMarks(marksFromProperties(c?.properties)); }); }, []);
+  const toggleMark = async (id) => {
+    const next = !marks.has(id);
+    const applied = await markPaid(id, next);
+    setMarks((prev) => { const s = new Set(prev); if (applied) s.add(id); else s.delete(id); return s; });
+  };
 
   const rows = useMemo(() => {
     if (!ctx) return [];
     const all = allSchedule(ctx.properties);
     const ql = q.trim().toLowerCase();
     const matches = (r) => !ql || `${r.propertyName || ""} ${r.label || ""}`.toLowerCase().includes(ql);
-    return (tab === "all" ? all : all.filter((r) => r.status === tab)).filter(matches);
-  }, [ctx, tab, q]);
+    // Tab filter uses effective status (mark folds into Received).
+    const effective = (r) => (marks.has(r.id) ? "received" : r.status);
+    return (tab === "all" ? all : all.filter((r) => effective(r) === tab)).filter(matches);
+  }, [ctx, tab, q, marks]);
 
   if (!ctx) return <Muted>Loading…</Muted>;
 
@@ -46,19 +54,14 @@ export default function PartnerPayments() {
   }
 
   const all = allSchedule(ctx.properties);
-  // Effective status = Homely's status OR a partner mark. Headline stats use
-  // this so marking a payment paid immediately reduces "Due this month" and
-  // skips the row when picking the next upcoming payment.
-  const effective = (r) => (isMarkedPaid(r.id) ? "received" : r.status);
+  const effective = (r) => (marks.has(r.id) ? "received" : r.status);
   const incomeToDate = ctx.properties.reduce((a, p) => a + p.incomeToDate, 0);
   const dueNow = all.filter((r) => effective(r) === "due").reduce((a, r) => a + r.amount, 0);
   const monthlyContracted = ctx.properties.reduce((a, p) => a + (p.status === "occupied" ? p.monthlyRent + p.monthlyOptionFee : 0), 0);
   const next = all.filter((r) => effective(r) !== "received").sort((a, b) => (a.date < b.date ? -1 : 1))[0];
 
-  // CSV exports what the partner is currently viewing — so if they've narrowed
-  // to a property via search or picked a status tab, the file matches.
   const exportCsv = () => {
-    const csv = paymentsToCsv(rows);
+    const csv = paymentsToCsv(rows, { marks });
     const date = new Date().toISOString().slice(0, 10);
     downloadCsv(`homely-partner-payments-${date}.csv`, csv);
   };
@@ -100,7 +103,7 @@ export default function PartnerPayments() {
               <span>Date</span><span>Description</span><span>Property</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
             </div>
             {rows.map((r) => (
-              <PaymentRow key={r.propertyId + r.id} r={r} onToggle={refresh} />
+              <PaymentRow key={r.propertyId + r.id} r={r} marked={marks.has(r.id)} onToggle={() => toggleMark(r.id)} />
             ))}
             {rows.length === 0 && <div style={{ padding: 24, textAlign: "center" }}><Muted>No payments in this view.</Muted></div>}
           </div>
@@ -125,36 +128,33 @@ function PaymentSearch({ q, setQ }) {
   );
 }
 
-function PaymentRow({ r, onToggle }) {
+function PaymentRow({ r, marked, onToggle }) {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1.3fr", gap: 12, padding: "13px 18px", borderTop: `1px solid ${P.lineSoft}`, alignItems: "center" }}>
       <span style={{ fontSize: 12.5, color: P.body }}>{fmtDate(r.date)}</span>
       <span style={{ fontSize: 13.5, color: P.ink }}>{r.label}</span>
       <Link href={`/partner/portfolio/${r.propertyId}`} style={{ fontSize: 12.5, color: P.green, fontWeight: 600, textDecoration: "none" }}>{r.propertyName}</Link>
       <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14.5, color: P.ink }}>{euro(r.amount)}</span>
-      <StatusCell r={r} onToggle={onToggle} />
+      <StatusCell r={r} marked={marked} onToggle={onToggle} />
     </div>
   );
 }
 
 // Single Status cell: Homely-side status unified with the partner's mark.
-// When marked paid locally, the row reads as "Received" (muted "you marked"
-// hint) with a tiny click-to-undo. When not yet reconciled or marked, the row
-// shows its Homely status + a Mark paid button for the partner to toggle.
-function StatusCell({ r, onToggle }) {
-  const marked = isMarkedPaid(r.id);
+// Marked → "Received" + "You marked · undo". Unreconciled → the Homely
+// status + "Mark paid". Already Homely-reconciled → clean tag, no link.
+function StatusCell({ r, marked, onToggle }) {
   const effective = marked ? "received" : r.status;
-  const toggle = () => { markPaid(r.id, !marked); onToggle && onToggle(); };
   return (
     <span style={{ textAlign: "right", display: "inline-flex", flexDirection: "column", alignItems: "flex-end", gap: 4 }}>
       <Tag tone={TONE[effective]}>{LABEL[effective]}</Tag>
       {marked ? (
-        <button type="button" onClick={toggle} title="Click to undo"
+        <button type="button" onClick={onToggle} title="Click to undo"
           style={{ background: "none", border: "none", padding: 0, color: P.muted, fontSize: 10.5, fontWeight: 500, cursor: "pointer", fontFamily: PFONT }}>
           You marked · undo
         </button>
       ) : r.status !== "received" ? (
-        <button type="button" onClick={toggle}
+        <button type="button" onClick={onToggle}
           style={{ background: "none", border: "none", padding: 0, color: P.green, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: PFONT }}>
           Mark paid
         </button>
