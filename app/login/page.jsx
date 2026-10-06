@@ -167,7 +167,7 @@ export default function LoginPage() {
               <p style={{ margin: "0 0 12px", fontSize: 12.5, color: isPartner ? P.greenDark : C.green, background: isPartner ? P.greenTint : C.greenTint, border: `1px solid #CFE1D4`, borderRadius: RADIUS.sm, padding: "8px 11px" }}>{notice}</p>
             )}
             <button type="submit" disabled={pending}
-              style={{ width: "100%", padding: "12px 20px", borderRadius: RADIUS.md, border: `1px solid ${brand}`, background: brand, color: "#fff",
+              style={{ width: "100%", padding: "12px 20px", borderRadius: RADIUS.pill, border: `1px solid ${brand}`, background: brand, color: "#fff",
                 fontSize: 14.5, fontWeight: 600, fontFamily: FONT, cursor: pending ? "not-allowed" : "pointer", opacity: pending ? 0.6 : 1 }}>
               {pending ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </button>

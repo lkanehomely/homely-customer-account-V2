@@ -19,11 +19,11 @@ export default function AdminUserMenu() {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
       <span style={{ fontSize: 13, color: "#F5F1E6" }}>{name}</span>
-      <div style={{ width: 30, height: 30, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600 }}>{initials}</div>
+      <div style={{ width: 30, height: 30, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontSize: 12, fontWeight: 600 }}>{initials}</div>
       <button
         type="button"
         onClick={async () => { await signOut(); router.replace("/login"); }}
-        style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.18)", color: "#CFE0D5", fontSize: 12, padding: "5px 11px", borderRadius: 7, cursor: "pointer", fontFamily: "inherit" }}
+        style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.18)", color: "#CFE0D5", fontSize: 12, padding: "5px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "inherit" }}
       >
         Sign out
       </button>

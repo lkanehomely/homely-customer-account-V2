@@ -125,7 +125,7 @@ export default function AccountShell({ children }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
             <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
             <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }} className="hm-userchip">
-              <div aria-hidden style={{ width: 34, height: 34, borderRadius: 4, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
+              <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
               <div style={{ lineHeight: 1.2 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
                 <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
@@ -219,4 +219,4 @@ export default function AccountShell({ children }) {
   );
 }
 
-const iconBtn = { width: 34, height: 34, borderRadius: 4, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };
+const iconBtn = { width: 34, height: 34, borderRadius: 999, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };

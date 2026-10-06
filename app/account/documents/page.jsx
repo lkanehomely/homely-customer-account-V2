@@ -257,13 +257,13 @@ function AgreementRow({ a, first }) {
   };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: first ? "none" : `1px solid ${C.lineSoft}` }}>
-      <div style={{ width: 32, height: 32, borderRadius: 4, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 10.5, fontWeight: 700 }}>PDF</div>
+      <div style={{ width: 32, height: 32, borderRadius: 8, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 10.5, fontWeight: 700 }}>PDF</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: C.ink }}>{a.title}</div>
         <div style={{ fontSize: 11.5, color: C.muted }}>{a.category}{a.size ? ` · ${a.size}` : ""}</div>
       </div>
       <button type="button" onClick={open} disabled={busy}
-        style={{ border: `1px solid ${C.line}`, background: "#fff", color: err ? C.muted : C.ink, fontSize: 12.5, fontWeight: 600, padding: "7px 14px", borderRadius: 4, cursor: busy ? "default" : "pointer", fontFamily: FONT }}>
+        style={{ border: `1px solid ${C.line}`, background: "#fff", color: err ? C.muted : C.ink, fontSize: 12.5, fontWeight: 600, padding: "7px 16px", borderRadius: 999, cursor: busy ? "default" : "pointer", fontFamily: FONT }}>
         {busy ? "…" : err ? "Unavailable" : "Download"}
       </button>
     </div>

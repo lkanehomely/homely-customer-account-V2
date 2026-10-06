@@ -77,7 +77,7 @@ export default function AdminCustomer() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, margin: "12px 0 20px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 4, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
+          <div style={{ width: 48, height: 48, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
           <div>
             <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, color: C.navy }}>{c.name}</div>
             <div style={{ fontSize: 13, color: C.muted }}>{c.email} · {c.phone}</div>
@@ -142,7 +142,7 @@ export default function AdminCustomer() {
               <Field label="Estimated value (€)"><input type="number" value={d.estValue ?? ""} onChange={(e) => setPpField({ estValue: e.target.value })} style={input} placeholder="—" /></Field>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
-              <button type="button" onClick={savePropertyPlan} disabled={!pp} style={{ background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.md, padding: "9px 16px", fontSize: 13, fontWeight: 600, cursor: pp ? "pointer" : "not-allowed", fontFamily: FONT }}>Save changes</button>
+              <button type="button" onClick={savePropertyPlan} disabled={!pp} style={{ background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.pill, padding: "9px 20px", fontSize: 13, fontWeight: 600, cursor: pp ? "pointer" : "not-allowed", fontFamily: FONT }}>Save changes</button>
               {ppSaved && <span style={{ fontSize: 12.5, color: C.green, fontWeight: 600 }}>✓ Saved</span>}
               <span style={{ fontSize: 11.5, color: C.muted }}>A property + move-in date are needed to mark “Moved in”.</span>
             </div>
