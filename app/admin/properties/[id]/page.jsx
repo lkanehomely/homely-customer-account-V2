@@ -294,7 +294,7 @@ function ProgrammeAssignment({ homeId }) {
   const [current, setCurrent] = useState(null);
   const [partnerId, setPartnerId] = useState("");
   const [applicantId, setApplicantId] = useState("");
-  const [terms, setTerms] = useState({ monthlyRent: "", monthlyOptionFee: "", upfrontPayment: "", incomeToDate: "", expectedIncome: "", currentValue: "", projectedValue: "", yieldPct: "", termMonths: "48", occupancyStatus: "available" });
+  const [terms, setTerms] = useState({ monthlyRent: "", monthlyOptionFee: "", upfrontPayment: "", incomeToDate: "", expectedIncome: "", currentValue: "", projectedValue: "", yieldPct: "", loanAmount: "", termMonths: "48", startDate: "", occupancyStatus: "available", occupierName: "" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState(null);
@@ -305,7 +305,13 @@ function ProgrammeAssignment({ homeId }) {
   useEffect(() => {
     getPartners().then(setPartners);
     getCustomers().then(setCustomers);
-    getPropertyAssignment(homeId).then((a) => { setCurrent(a); if (a?.partnerId) setPartnerId(a.partnerId); });
+    getPropertyAssignment(homeId).then((a) => {
+      setCurrent(a);
+      if (a?.partnerId) setPartnerId(a.partnerId);
+      // Prefill the form with whatever's already stored, so edits are
+      // additive rather than wiping fields that weren't retyped.
+      if (a?.terms && Object.keys(a.terms).length) setTerms((prev) => ({ ...prev, ...a.terms }));
+    });
   }, [homeId]);
 
   // Create a partner inline (no need to leave the property page) and select them.
@@ -390,12 +396,15 @@ function ProgrammeAssignment({ homeId }) {
           <Mini label="Current value (€)"><input style={inpSm} type="number" value={terms.currentValue} onChange={(e) => setT({ currentValue: e.target.value })} placeholder="312000" /></Mini>
           <Mini label="Projected value (€)"><input style={inpSm} type="number" value={terms.projectedValue} onChange={(e) => setT({ projectedValue: e.target.value })} placeholder="360000" /></Mini>
           <Mini label="Yield (%)"><input style={inpSm} type="number" value={terms.yieldPct} onChange={(e) => setT({ yieldPct: e.target.value })} placeholder="7.4" /></Mini>
+          <Mini label="Loan amount (€)"><input style={inpSm} type="number" value={terms.loanAmount} onChange={(e) => setT({ loanAmount: e.target.value })} placeholder="195000" /></Mini>
           <Mini label="Term (months)"><input style={inpSm} type="number" value={terms.termMonths} onChange={(e) => setT({ termMonths: e.target.value })} placeholder="48" /></Mini>
+          <Mini label="Start date"><input style={inpSm} type="date" value={terms.startDate} onChange={(e) => setT({ startDate: e.target.value })} /></Mini>
           <Mini label="Occupancy status">
             <select style={inpSm} value={terms.occupancyStatus} onChange={(e) => setT({ occupancyStatus: e.target.value })}>
               {OCCUPANCY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </Mini>
+          <Mini label="Occupier name"><input style={inpSm} value={terms.occupierName} onChange={(e) => setT({ occupierName: e.target.value })} placeholder="Mark & Galina Nathan" /></Mini>
         </div>
         <button type="button" onClick={savePartner} disabled={busy} style={{ ...btnPrimary, marginTop: 12, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign partner</button>
       </div>
