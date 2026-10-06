@@ -5,6 +5,7 @@ import Link from "next/link";
 import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, SectionTitle, EmptyState, Button, euro, fmtDate } from "@/components/partner/kit";
 import { getPartnerContext, portfolioKpis, upcomingMilestones, ltvSeries, allocationByCounty, cashflow, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
+import { isMarkedPaid } from "@/lib/partnerPayments";
 
 export default function PartnerOverview() {
   const [ctx, setCtx] = useState(null);
@@ -34,6 +35,8 @@ export default function PartnerOverview() {
   const emailSubject = encodeURIComponent(`Partner enquiry — ${partner?.name || "Portfolio"}`);
   const emailBody = encodeURIComponent(`Hi Homely team,\n\n[Your question here]\n\nFrom: ${partner?.contact || partner?.name}\nPartner: ${partner?.name}\n`);
 
+  const attention = attentionItems(ctx);
+
   return (
     <div>
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", marginBottom: 22 }}>
@@ -44,6 +47,28 @@ export default function PartnerOverview() {
         </div>
         <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${emailSubject}&body=${emailBody}`}>Email the Homely team</Button>
       </div>
+
+      {/* Needs your attention — only renders when there's something */}
+      {attention.length > 0 && (
+        <div style={{ background: P.surface, border: `1px solid ${P.lineSoft}`, borderLeft: `3px solid ${P.amber}`, borderRadius: PRADIUS.md, padding: "14px 18px", marginBottom: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
+            <IconBell />
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted }}>Needs your attention</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: `repeat(${attention.length}, 1fr)`, gap: 14 }} className="pt-attention">
+            {attention.map((a) => (
+              <Link key={a.kind} href={a.href}
+                style={{ display: "block", padding: "10px 12px", borderRadius: PRADIUS.sm, textDecoration: "none",
+                  background: a.tone === "amber" ? P.amberTint : P.greenTint,
+                  color: P.ink, transition: "transform .15s ease" }}>
+                <div style={{ fontSize: 13.5, fontWeight: 600, color: P.ink }}>{a.title}</div>
+                <div style={{ fontSize: 11.5, color: P.body, marginTop: 2, lineHeight: 1.4 }}>{a.blurb}</div>
+              </Link>
+            ))}
+          </div>
+          <style>{`@media (max-width: 760px){ .pt-attention{ grid-template-columns: 1fr !important; } }`}</style>
+        </div>
+      )}
 
       {/* Headline band */}
       <div style={{ background: P.greenDark, borderRadius: PRADIUS.md, padding: "24px 26px", color: "#fff", marginBottom: 16, display: "flex", gap: 40, flexWrap: "wrap" }}>
@@ -305,4 +330,84 @@ function BigKpi({ label, value, sub }) {
 }
 function dotColor(type) {
   return { payment: P.green, milestone: P.blue, document: P.amber, valuation: P.greenBright }[type] || P.muted;
+}
+
+// Up to 3 things the partner should action right now, in priority order:
+// unconfirmed received payments → milestones actively in progress → upcoming
+// milestone within 30 days → newly-shared documents (last 7 days).
+function attentionItems(ctx) {
+  const items = [];
+  const now = new Date();
+  const in30 = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  const sevenAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  // Payments Homely has marked due that the partner hasn't yet confirmed.
+  const dueUnconfirmed = (ctx.properties || [])
+    .flatMap((p) => (p.paymentSchedule || []).map((s) => ({ ...s, propertyId: p.id })))
+    .filter((s) => s.status === "due" && !isMarkedPaid(s.id));
+  if (dueUnconfirmed.length) {
+    items.push({
+      kind: "payments",
+      tone: "amber",
+      title: `${dueUnconfirmed.length} payment${dueUnconfirmed.length === 1 ? "" : "s"} to confirm`,
+      blurb: "Mark received or email the Homely team if there's a hold-up.",
+      href: "/partner/payments",
+    });
+  }
+
+  // Milestones actively in progress — show the one that moved most recently.
+  const inProgress = (ctx.properties || [])
+    .flatMap((p) => (p.milestones || []).filter((m) => m.status === "in-progress").map((m) => ({ ...m, propertyId: p.id, propertyName: p.name })))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  if (inProgress[0]) {
+    const m = inProgress[0];
+    items.push({
+      kind: "in-progress",
+      tone: "info",
+      title: `${m.label} in progress`,
+      blurb: `${m.propertyName} — updates land on the property page.`,
+      href: `/partner/portfolio/${m.propertyId}`,
+    });
+  }
+
+  // Upcoming milestones in the next 30 days.
+  const upcoming = (ctx.properties || [])
+    .flatMap((p) => (p.milestones || []).filter((m) => m.status === "upcoming").map((m) => ({ ...m, propertyId: p.id, propertyName: p.name })))
+    .filter((m) => { const d = new Date(m.date); return d >= now && d <= in30; })
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  if (upcoming[0] && items.length < 3) {
+    const m = upcoming[0];
+    const whenStr = new Date(m.date).toLocaleDateString("en-IE", { day: "numeric", month: "short" });
+    const rest = upcoming.length - 1;
+    items.push({
+      kind: "upcoming",
+      tone: "info",
+      title: `${m.label} on ${whenStr}`,
+      blurb: `${m.propertyName}${rest > 0 ? ` · +${rest} more in next 30 days` : ""}`,
+      href: `/partner/portfolio/${m.propertyId}`,
+    });
+  }
+
+  // New documents in the data room in the last 7 days.
+  const newDocs = (ctx.documents || []).filter((d) => d.date && new Date(d.date) >= sevenAgo);
+  if (newDocs.length && items.length < 3) {
+    items.push({
+      kind: "docs",
+      tone: "info",
+      title: `${newDocs.length} new document${newDocs.length === 1 ? "" : "s"} shared`,
+      blurb: `In your data room in the last 7 days.`,
+      href: "/partner/documents",
+    });
+  }
+
+  return items.slice(0, 3);
+}
+
+function IconBell() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={P.amber} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+    </svg>
+  );
 }
