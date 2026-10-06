@@ -116,6 +116,58 @@ export default function AdminPropertyEditor() {
         </div>
       )}
 
+      {/* First question before anything else: single let or multi-unit dev?
+          The answer governs how the rest of the form reads. */}
+      <div style={{ background: "#fff", border: `2px solid ${isDev ? C.green : "#E7E7EA"}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 10 }}>Property type</div>
+        <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, fontWeight: 600, color: C.navy, marginBottom: 10 }}>Part of a multi-unit development?</div>
+        <div style={{ display: "flex", gap: 8, marginBottom: isDev ? 14 : 0 }}>
+          <button type="button" onClick={() => toggleDev(false)}
+            style={{ padding: "9px 20px", borderRadius: 999, border: `1px solid ${!isDev ? C.green : "#E7E7EA"}`, background: !isDev ? C.green : "#fff", color: !isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: !isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
+            No — single home
+          </button>
+          <button type="button" onClick={() => toggleDev(true)}
+            style={{ padding: "9px 20px", borderRadius: 999, border: `1px solid ${isDev ? C.green : "#E7E7EA"}`, background: isDev ? C.green : "#fff", color: isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
+            Yes — multi-unit development
+          </button>
+        </div>
+        {isDev && (
+          <>
+            <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>
+              Add each unit one by one with its own beds, pricing, status and occupier. The public listing shows the development as a single card; each unit appears on the detail page. One partner is assigned at the development level in Programme Assignment below.
+            </p>
+            {(h.types || []).map((t, i) => (
+              <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 10, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                  <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>Unit {i + 1}</strong>
+                  <button type="button" onClick={() => set({ types: h.types.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
+                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Name — e.g. The Cedar / Unit 1" />
+                  <input style={inpSm} value={t.beds || ""} onChange={(e) => updateType(h, set, i, { beds: e.target.value })} placeholder="Beds — e.g. 1 bed" />
+                  <input style={inpSm} value={t.propertyType || ""} onChange={(e) => updateType(h, set, i, { propertyType: e.target.value })} placeholder="Type — Apartment" />
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "0.8fr 0.9fr 1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
+                  <input style={inpSm} type="number" value={t.sizeSqm ?? ""} onChange={(e) => updateType(h, set, i, { sizeSqm: e.target.value })} placeholder="Size (m²)" />
+                  <input style={inpSm} type="number" min="0" value={t.availableCount ?? ""} onChange={(e) => updateType(h, set, i, { availableCount: e.target.value })} placeholder="N available" />
+                  <select style={inpSm} value={t.status || "available"} onChange={(e) => updateType(h, set, i, { status: e.target.value })}>
+                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
+                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Option fee (€)" />
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8 }}>
+                  <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier — e.g. Mark & Galina Nathan" />
+                  <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
+                  <input style={inpSm} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Image URL" />
+                </div>
+              </div>
+            ))}
+            <button type="button" onClick={() => set({ types: [...(h.types || []), { ...BLANK_TYPE }] })} style={btnGhost}>+ Add unit</button>
+          </>
+        )}
+      </div>
+
       <Section title="Basics">
         <Row>
           <Field label="Name" span={2}><input style={inp} value={h.name} onChange={(e) => set({ name: e.target.value })} placeholder="Riverside Manor" /></Field>
@@ -198,45 +250,6 @@ export default function AdminPropertyEditor() {
           <input type="checkbox" checked={!!h.placeholder} onChange={(e) => set({ placeholder: e.target.checked })} />
           <span><strong>Placeholder figures</strong> — show "Indicative figures" callout on the public listing until the real numbers are confirmed.</span>
         </label>
-      </Section>
-
-      <Section title="Multi-unit development">
-        <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#4A4A52" }}>
-          <input type="checkbox" checked={isDev} onChange={(e) => toggleDev(e.target.checked)} />
-          <span><strong>Part of a multi-unit development?</strong> — tick to add each unit type (e.g. "The Cedar" 1-bed) with its own pricing and the number of units available.</span>
-        </label>
-        {isDev && (
-          <div style={{ marginTop: 14 }}>
-            <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>The public listing will show this development as a single card, with each unit type visible on the detail page.</p>
-            {(h.types || []).map((t, i) => (
-              <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 10, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>Unit type {i + 1}</strong>
-                  <button type="button" onClick={() => set({ types: h.types.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Name — e.g. The Cedar" />
-                  <input style={inpSm} value={t.beds || ""} onChange={(e) => updateType(h, set, i, { beds: e.target.value })} placeholder="Beds — e.g. 1 bed" />
-                  <input style={inpSm} value={t.propertyType || ""} onChange={(e) => updateType(h, set, i, { propertyType: e.target.value })} placeholder="Type — Apartment" />
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "0.8fr 0.9fr 1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} type="number" value={t.sizeSqm ?? ""} onChange={(e) => updateType(h, set, i, { sizeSqm: e.target.value })} placeholder="Size (m²)" />
-                  <input style={inpSm} type="number" min="0" value={t.availableCount ?? ""} onChange={(e) => updateType(h, set, i, { availableCount: e.target.value })} placeholder="N available" />
-                  <select style={inpSm} value={t.status || "available"} onChange={(e) => updateType(h, set, i, { status: e.target.value })}>
-                    {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
-                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Option fee (€)" />
-                </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional) — e.g. 'Last one!'" />
-                  <input style={inpSm} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Image URL (paste from Photos above)" />
-                </div>
-              </div>
-            ))}
-            <button type="button" onClick={() => set({ types: [...(h.types || []), { ...BLANK_TYPE }] })} style={btnGhost}>+ Add unit type</button>
-          </div>
-        )}
       </Section>
 
       {isNew
