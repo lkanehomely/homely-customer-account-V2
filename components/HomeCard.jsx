@@ -5,20 +5,18 @@ import Link from "next/link";
 import { Pill, euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { STATUS_LABEL } from "@/lib/homes";
-import { planForHome } from "@/lib/data/affordability";
-import { isSaved, toggleSaved, getViewed, isWaitlisted, joinWaitlist } from "@/lib/savedHomes";
-import { requestViewing } from "@/lib/scheduling";
+import { isSaved, toggleSaved, getViewed, isWaitlisted } from "@/lib/savedHomes";
 
 const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
 
-// Mirrors the Homely website's home card (photo, status pills, specs,
-// "From (indicative)"), in the account theme — plus the account's own actions:
-// save, book a viewing, and a link to model the home's plan.
+// Mirrors the Homely website's PropertyCard: photo + status pill, title,
+// MapPin location, icon-led specs row, hairline + "From" price + single
+// bottom-right text CTA. Booking a viewing / joining the waitlist happens on
+// the detail page.
 export default function HomeCard({ home, onChange }) {
   const [saved, setSaved] = useState(false);
   const [pop, setPop] = useState(0);
   const [viewing, setViewing] = useState(false);
-  const [justBooked, setJustBooked] = useState(false);
   const [waitlisted, setWaitlisted] = useState(false);
 
   useEffect(() => {
@@ -28,7 +26,6 @@ export default function HomeCard({ home, onChange }) {
   }, [home.id]);
 
   const canView = home.status === "available" || home.status === "reserved";
-  const plan = planForHome(home);
   const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
 
   // Multi-unit development: list the dev at summary level, show per-unit on detail.
@@ -46,13 +43,6 @@ export default function HomeCard({ home, onChange }) {
     const v = await toggleSaved(home.id);
     setSaved(v);
     if (v) setPop((p) => p + 1);
-    onChange && onChange();
-  };
-  const book = async (e) => {
-    e.preventDefault();
-    await requestViewing(home.id);
-    setViewing(true);
-    setJustBooked(true);
     onChange && onChange();
   };
 
@@ -103,45 +93,22 @@ export default function HomeCard({ home, onChange }) {
               </>
             )}
           </div>
-          <div style={{ marginTop: 16, paddingTop: 16, borderTop: `1px solid ${C.lineSoft}` }}>
-            <div style={{ fontSize: 12, color: C.muted }}>{isDev ? "From" : priceLabel}</div>
-            <div style={{ marginTop: 2 }}>
-              <span style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, color: C.navy }}>{euro(fromRent)}</span>
-              <span style={{ fontSize: 13, fontWeight: 500, color: C.muted }}>/mo</span>
+          <div style={{ marginTop: "auto", paddingTop: 16, borderTop: `1px solid ${C.lineSoft}`, display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 12, color: C.muted }}>{isDev ? "From" : priceLabel}</div>
+              <div style={{ marginTop: 2 }}>
+                <span style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, color: C.navy }}>{euro(fromRent)}</span>
+                <span style={{ fontSize: 13, fontWeight: 500, color: C.muted }}>/mo</span>
+              </div>
             </div>
+            <span style={{ fontSize: 13, fontWeight: 500, color: C.green, whiteSpace: "nowrap" }}>
+              {viewing ? "✓ Viewing booked" : waitlisted ? "✓ On the waitlist" : canView ? "View home →" : "Join waitlist →"}
+            </span>
           </div>
         </Link>
-
-        {/* Affordability tie-in */}
-        <Link href={`/account/calculator?home=${home.id}`} style={{ textDecoration: "none", marginBottom: 12, display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, color: C.coralInk, fontWeight: 600 }}>
-          <span aria-hidden>◆</span> Build ~{euro(plan.valueBuilt)} towards owning →
-        </Link>
-
-        {/* Actions */}
-        <div style={{ marginTop: "auto", display: "flex", gap: 8 }}>
-          {canView ? (
-            viewing ? (
-              <Pill tone="ok">{justBooked ? "🎉 Viewing booked" : "✓ Viewing booked"}</Pill>
-            ) : (
-              <button type="button" onClick={book} style={btn(true)}>Book a viewing</button>
-            )
-          ) : waitlisted ? (
-            <Pill tone="ok">✓ On the waitlist</Pill>
-          ) : (
-            <button type="button" onClick={async (e) => { e.preventDefault(); await joinWaitlist(home.id); setWaitlisted(true); onChange && onChange(); }} style={btn(true)}>Join waitlist</button>
-          )}
-          <Link href={`/account/homes/${home.id}`} style={{ ...btn(false), textDecoration: "none", display: "inline-flex", alignItems: "center", justifyContent: "center" }}>View home</Link>
-        </div>
       </div>
     </div>
   );
-}
-
-function btn(primary) {
-  return {
-    flex: 1, padding: "9px 12px", borderRadius: RADIUS.pill, cursor: "pointer", fontFamily: FONT, fontSize: 13, fontWeight: 500, textAlign: "center",
-    border: `1px solid ${primary ? C.green : C.line}`, background: primary ? C.green : "#fff", color: primary ? "#fff" : C.body,
-  };
 }
 
 // Inline lucide-style icons so we match the Homely marketing site's spec row
