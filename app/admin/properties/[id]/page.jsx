@@ -279,8 +279,8 @@ function Field({ label, span = 1, children }) {
 
 const inp = { width: "100%", padding: "9px 11px", borderRadius: 8, border: "1px solid #DADADE", fontSize: 13.5, fontFamily: FONT, color: "#1c1c22", background: "#fff", boxSizing: "border-box" };
 const inpSm = { ...inp, padding: "7px 9px", fontSize: 12.5 };
-const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 13.5, fontWeight: 600, padding: "10px 18px", borderRadius: 8, fontFamily: FONT };
-const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 600, padding: "8px 14px", borderRadius: 8, fontFamily: FONT, cursor: "pointer" };
+const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 14, fontWeight: 500, padding: "11px 24px", borderRadius: 999, fontFamily: FONT, cursor: "pointer" };
+const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 999, fontFamily: FONT, cursor: "pointer" };
 
 // ── Programme assignment ─────────────────────────────────────────────────────
 // Link a development to an investor/development partner (with capital terms) and
@@ -367,7 +367,7 @@ function ProgrammeAssignment({ homeId }) {
             <option value="">Select a partner…</option>
             {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <button type="button" onClick={() => { setNewOpen((o) => !o); setErr(null); }} style={{ background: "none", border: "1px solid #CBD8CF", color: C.green, borderRadius: 8, padding: "8px 12px", fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{newOpen ? "Cancel" : "+ New partner"}</button>
+          <button type="button" onClick={() => { setNewOpen((o) => !o); setErr(null); }} style={{ background: "none", border: "1px solid #CBD8CF", color: C.green, borderRadius: 999, padding: "7px 16px", fontSize: 12.5, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}>{newOpen ? "Cancel" : "+ New partner"}</button>
         </div>
         {newOpen && (
           <div style={{ marginTop: 10, padding: "12px 14px", border: "1px dashed #CBD8CF", borderRadius: 10, background: "#F7FAF8" }}>

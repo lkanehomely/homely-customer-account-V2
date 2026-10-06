@@ -110,7 +110,7 @@ export default function AdminPartnersPage() {
                   <div style={{ fontWeight: 600, fontSize: 14, color: C.navy }}>{p.name}</div>
                   <div style={{ fontSize: 12, color: C.muted }}>{p.email}</div>
                 </div>
-                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 2 }}>{PARTNER_TYPE_LABEL[p.type]}</span></span>
+                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 999 }}>{PARTNER_TYPE_LABEL[p.type]}</span></span>
                 <span style={{ fontSize: 13, color: C.body }}>{p.contact || "—"}</span>
                 <span style={{ fontSize: 13, color: C.body }}>{p.propertyCount}</span>
                 <span style={{ fontSize: 13, color: C.ink, fontWeight: 600 }}>{euro(p.value)}</span>
