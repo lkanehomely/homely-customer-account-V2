@@ -121,7 +121,7 @@ export default function PartnerShell({ children }) {
       <div className="pt-main" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: P.greenDark }}>
         <header style={{ height: 60, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "flex-end", gap: 14, padding: "0 24px 0 28px" }}>
           {isPreview && (
-            <span style={{ fontSize: 11, color: "#E7EFE9", background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, padding: "4px 10px", borderRadius: PRADIUS.sm, letterSpacing: "0.02em" }}>
+            <span style={{ fontSize: 11, color: "#E7EFE9", background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, padding: "4px 12px", borderRadius: 999, letterSpacing: "0.02em" }}>
               Staff preview · sample data
             </span>
           )}
@@ -129,6 +129,7 @@ export default function PartnerShell({ children }) {
             <button aria-label="Notifications" onClick={toggleNotif} style={iconBtn}>
               <Icon name="bell" color="#CFDCD3" size={17} />
               {!seen && <span style={{ position: "absolute", top: 6, right: 7, width: 8, height: 8, borderRadius: 999, background: P.greenBright, border: `1.5px solid ${P.greenDark}` }} />}
+
             </button>
             {notifOpen && (
               <>
@@ -139,7 +140,7 @@ export default function PartnerShell({ children }) {
                     {activity.length === 0 && <div style={{ padding: 18, fontSize: 13, color: P.muted }}>No recent activity.</div>}
                     {activity.map((a, i) => (
                       <div key={a.id} style={{ display: "flex", gap: 10, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                        <span style={{ width: 7, height: 7, borderRadius: PRADIUS.sm, background: P.green, marginTop: 5, flexShrink: 0 }} />
+                        <span style={{ width: 7, height: 7, borderRadius: 999, background: P.green, marginTop: 5, flexShrink: 0 }} />
                         <div><div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div><div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div></div>
                       </div>
                     ))}

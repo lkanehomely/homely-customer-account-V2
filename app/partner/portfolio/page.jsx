@@ -46,7 +46,7 @@ export default function PartnerPortfolio() {
           return (
             <button key={f.id} type="button" onClick={() => setFilter(f.id)}
               style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body,
-                cursor: "pointer", padding: "8px 15px", borderRadius: PRADIUS.sm, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
+                cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
               {f.label} <span style={{ opacity: 0.7 }}>· {n}</span>
             </button>
           );
@@ -58,14 +58,14 @@ export default function PartnerPortfolio() {
           const meta = STATUS_META[p.status] || {};
           return (
             <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ textDecoration: "none" }}>
-              <Card pad={0} style={{ overflow: "hidden", height: "100%", display: "flex", flexDirection: "column", cursor: "pointer" }}>
-                <div style={{ position: "relative", aspectRatio: "3 / 2", background: p.tone || P.greenTint }}>
+              <Card pad={16} style={{ height: "100%", display: "flex", flexDirection: "column", cursor: "pointer" }}>
+                <div style={{ position: "relative", aspectRatio: "3 / 2", background: p.tone || P.greenTint, borderRadius: 12, overflow: "hidden" }}>
                   {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ (
                     <img src={p.photo} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: p.status === "available" ? "grayscale(0.15)" : "none" }} />
                   )}
                   <div style={{ position: "absolute", top: 10, left: 10 }}><Tag tone={meta.tone}>{meta.label}</Tag></div>
                 </div>
-                <div style={{ padding: 16, display: "flex", flexDirection: "column", flex: 1 }}>
+                <div style={{ padding: "14px 2px 2px", display: "flex", flexDirection: "column", flex: 1 }}>
                   <div style={{ fontFamily: PSERIF, fontSize: 18, fontWeight: 500, color: P.ink }}>{p.name}</div>
                   <div style={{ fontSize: 12.5, color: P.muted, marginBottom: 12 }}>{p.town}, Co. {p.county} · {p.type}</div>
 

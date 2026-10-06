@@ -59,12 +59,11 @@ export default function PartnerAccount() {
           </div>
         </Card>
         <Card>
-          <Eyebrow color={P.muted}>Contact & relationship</Eyebrow>
+          <Eyebrow color={P.muted}>Contact</Eyebrow>
           <div style={{ marginTop: 12 }}>
             <Field label="Primary contact" value={partner?.contact} />
             <Field label="Contact email" value={partner?.email} />
             <Field label="Signed in as" value={user?.email} />
-            <Field label="Relationship manager" value={`${partner?.relationshipManager || "—"}`} />
             <Field label="Partner since" value={fmtDate(partner?.since)} last />
           </div>
         </Card>
@@ -88,11 +87,11 @@ export default function PartnerAccount() {
       </Card>
 
       <Card style={{ marginBottom: 16 }}>
-        <Eyebrow color={P.muted}>Company & contact changes</Eyebrow>
+        <Eyebrow color={P.muted}>Need to update anything else?</Eyebrow>
         <Muted style={{ margin: "8px 0 14px" }}>
-          To update your company or contact details, or add a team member to this portal, contact {partner?.relationshipManager || "your relationship manager"}.
+          To update your company details or raise anything else about your portfolio, email the Homely team.
         </Muted>
-        <Button variant="ghost" href={`mailto:${partner?.rmEmail || "partners@ownhomely.com"}`}>Contact {partner?.relationshipManager || "Homely"}</Button>
+        <Button variant="ghost" href="mailto:partners@ownhomely.com">Email the Homely team</Button>
       </Card>
 
       <Button variant="danger" onClick={async () => { await signOut(); router.replace("/login"); }}>Sign out</Button>

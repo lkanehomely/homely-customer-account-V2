@@ -62,7 +62,7 @@ export default function PartnerPayments() {
           const on = tab === t.id;
           return (
             <button key={t.id} type="button" onClick={() => setTab(t.id)}
-              style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body, cursor: "pointer", padding: "8px 15px", borderRadius: PRADIUS.sm, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
+              style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body, cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
               {t.label}
             </button>
           );

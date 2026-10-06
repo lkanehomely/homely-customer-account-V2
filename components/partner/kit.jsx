@@ -29,7 +29,7 @@ export function Button({ children, onClick, variant = "primary", full = false, s
     danger: { background: "#fff", color: P.red, border: `1px solid ${P.line}` },
   }[variant];
   const common = {
-    ...styles, borderRadius: PRADIUS.sm, padding: pad, fontSize: fs, fontWeight: 500, fontFamily: PFONT,
+    ...styles, borderRadius: PRADIUS.pill, padding: pad, fontSize: fs, fontWeight: 500, fontFamily: PFONT,
     letterSpacing: "0.01em", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled ? 0.5 : 1,
     width: full ? "100%" : "auto", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 8,
     textDecoration: "none", transition: "background .15s ease",
@@ -55,8 +55,8 @@ const TONES = {
 export function Tag({ children, tone = "muted" }) {
   const t = TONES[tone] || TONES.muted;
   return (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: t.bg, color: t.fg, borderRadius: PRADIUS.sm,
-      padding: "4px 9px", fontSize: 11, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.02em" }}>
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: t.bg, color: t.fg, borderRadius: PRADIUS.pill,
+      padding: "4px 10px", fontSize: 11, fontWeight: 600, lineHeight: 1.2, letterSpacing: "0.02em" }}>
       {children}
     </span>
   );
@@ -179,7 +179,7 @@ export function DownloadButton({ path }) {
     <button type="button" onClick={onClick} disabled={busy}
       title={err ? "This document isn't available to download yet" : "Download"}
       style={{ border: `1px solid ${P.line}`, background: "#fff", color: err ? P.muted : P.ink, fontSize: 12.5, fontWeight: 500,
-        padding: "8px 15px", borderRadius: PRADIUS.sm, cursor: busy ? "default" : "pointer", fontFamily: PFONT, whiteSpace: "nowrap" }}>
+        padding: "8px 16px", borderRadius: PRADIUS.pill, cursor: busy ? "default" : "pointer", fontFamily: PFONT, whiteSpace: "nowrap" }}>
       {busy ? "…" : err ? "Unavailable" : "Download"}
     </button>
   );

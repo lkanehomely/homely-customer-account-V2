@@ -43,7 +43,7 @@ export default function PartnerPropertyDetail() {
 
       {/* Header */}
       <div style={{ display: "flex", gap: 18, alignItems: "flex-start", margin: "12px 0 22px", flexWrap: "wrap" }}>
-        <div style={{ width: 140, height: 96, borderRadius: PRADIUS.sm, background: p.tone || P.greenTint, overflow: "hidden", flexShrink: 0, border: `1px solid ${P.lineSoft}` }}>
+        <div style={{ width: 160, height: 108, borderRadius: 12, background: p.tone || P.greenTint, overflow: "hidden", flexShrink: 0, border: `1px solid ${P.lineSoft}` }}>
           {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.photo} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
         </div>
         <div style={{ flex: 1, minWidth: 240 }}>
@@ -131,7 +131,7 @@ export default function PartnerPropertyDetail() {
                 return (
                   <div key={m.id} style={{ display: "flex", gap: 14, position: "relative", paddingBottom: last ? 0 : 18 }}>
                     {!last && <div style={{ position: "absolute", left: 8, top: 18, bottom: 0, width: 2, background: m.status === "done" ? P.green : P.lineSoft }} />}
-                    <div style={{ width: 18, height: 18, borderRadius: PRADIUS.sm, flexShrink: 0, marginTop: 1, background: m.status === "upcoming" ? "#fff" : ring, border: `2px solid ${ring}`, display: "grid", placeItems: "center", zIndex: 1 }}>
+                    <div style={{ width: 18, height: 18, borderRadius: 999, flexShrink: 0, marginTop: 1, background: m.status === "upcoming" ? "#fff" : ring, border: `2px solid ${ring}`, display: "grid", placeItems: "center", zIndex: 1 }}>
                       {m.status === "done" && <span style={{ color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -152,7 +152,7 @@ export default function PartnerPropertyDetail() {
               {(p.activity || []).length === 0 && <Muted>No recent activity.</Muted>}
               {(p.activity || []).map((a, i) => (
                 <div key={a.id} style={{ display: "flex", gap: 11, padding: "10px 0", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <span style={{ width: 7, height: 7, borderRadius: PRADIUS.sm, background: P.green, marginTop: 6, flexShrink: 0 }} />
+                  <span style={{ width: 7, height: 7, borderRadius: 999, background: P.green, marginTop: 6, flexShrink: 0 }} />
                   <div><div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div><div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div></div>
                 </div>
               ))}

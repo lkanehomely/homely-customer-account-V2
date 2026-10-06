@@ -14,14 +14,13 @@ export default function PartnerOverview() {
   const { partner, properties, activity } = ctx;
 
   if (properties.length === 0) {
-    const rm = partner?.relationshipManager;
     return (
       <div>
         <Eyebrow>Portfolio overview</Eyebrow>
         <H size={34} as="h1" style={{ margin: "8px 0 24px" }}>Welcome, {partner?.contact?.split(" ")[0] || partner?.name}</H>
         <EmptyState title="No properties assigned yet"
-          message={`Your portfolio will appear here as soon as ${rm || "your Homely relationship manager"} adds your first property. You'll then track income, value, occupiers and milestones.`}
-          action={rm ? <a href={`mailto:${partner?.rmEmail || "partners@ownhomely.com"}`} style={{ color: P.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Contact {rm} →</a> : null} />
+          message="Your portfolio will appear here as soon as the Homely team adds your first property. You'll then track income, value, occupiers and milestones."
+          action={<a href="mailto:partners@ownhomely.com" style={{ color: P.green, fontWeight: 600, fontSize: 13, textDecoration: "none" }}>Email the Homely team →</a>} />
       </div>
     );
   }
@@ -130,7 +129,7 @@ export default function PartnerOverview() {
               const meta = STATUS_META[p.status] || {};
               return (
                 <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", textDecoration: "none" }}>
-                  <div style={{ width: 60, height: 46, borderRadius: PRADIUS.sm, background: p.tone || P.greenTint, flexShrink: 0, overflow: "hidden" }}>
+                  <div style={{ width: 68, height: 48, borderRadius: 10, background: p.tone || P.greenTint, flexShrink: 0, overflow: "hidden" }}>
                     {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -174,7 +173,7 @@ export default function PartnerOverview() {
               {(activity || []).length === 0 && <div style={{ padding: 16 }}><Muted>No recent activity.</Muted></div>}
               {(activity || []).slice(0, 5).map((a, i) => (
                 <div key={a.id} style={{ display: "flex", gap: 11, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <span style={{ width: 7, height: 7, borderRadius: PRADIUS.sm, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
+                  <span style={{ width: 7, height: 7, borderRadius: 999, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div>
                     <div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div>
