@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import HomeCard from "@/components/HomeCard";
 import { H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT, RADIUS } from "@/lib/theme";
-import { getHomes } from "@/lib/homes";
+import { getHomes, isPublic } from "@/lib/homes";
 
 // Mirrors the Homely marketing site's PropertyExplorer: a cream filter card
 // with County / Town / Max rent / Status selects, a Bedrooms chip row, and a
@@ -56,7 +56,10 @@ export default function HomesPage() {
   const [status, setStatus] = useState("all");
   const [, setTick] = useState(0);
 
-  useEffect(() => { getHomes().then(setHomes); }, []);
+  // Hide occupied / sold / let homes at the base layer — "Available homes" means
+  // homes currently available (or coming soon / reserved), never ones that have
+  // moved past that point.
+  useEffect(() => { getHomes().then((hs) => setHomes((hs || []).filter((h) => isPublic(h.status)))); }, []);
 
   const counties = useMemo(
     () => Array.from(new Set(homes.map((h) => h.county).filter(Boolean))).sort(),

@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 import { STATUS_LABEL } from "@/lib/homes";
 import { isSaved, toggleSaved, getViewed, isWaitlisted } from "@/lib/savedHomes";
 
-const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", sold: "muted" };
+const STATUS_TONE = { available: "ok", "coming-soon": "neutral", reserved: "navy", occupied: "muted", sold: "muted", let: "muted" };
 
 // Mirrors the Homely website's PropertyCard: photo + status pill, title,
 // MapPin location, icon-led specs row, hairline + "From" price + single
@@ -26,7 +26,8 @@ export default function HomeCard({ home, onChange }) {
   }, [home.id]);
 
   const canView = home.status === "available" || home.status === "reserved";
-  const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : home.status === "sold" ? "Sold" : "From (indicative)";
+  const offMarket = home.status === "sold" || home.status === "occupied" || home.status === "let";
+  const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : offMarket ? (home.status === "sold" ? "Sold" : "Occupied") : "From (indicative)";
 
   // Multi-unit development: list the dev at summary level, show per-unit on detail.
   const isDev = (home.types?.length ?? 0) > 0;
@@ -51,10 +52,10 @@ export default function HomeCard({ home, onChange }) {
       {/* Photo — links to detail. 4:3 to match the Homely marketing site's PropertyCard. */}
       <Link href={`/account/homes/${home.id}`} style={{ display: "block", position: "relative", aspectRatio: "4 / 3", background: home.tone, overflow: "hidden" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: home.status === "sold" ? "grayscale(0.5)" : "none" }} />
+        <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: offMarket ? "grayscale(0.5)" : "none" }} />
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
           <Pill tone={STATUS_TONE[home.status]}>{STATUS_LABEL[home.status]}</Pill>
-          {home.status !== "sold" && isDev && unitsAvailable ? (
+          {!offMarket && isDev && unitsAvailable ? (
             <Pill tone="gold">{unitsAvailable} home{unitsAvailable === 1 ? "" : "s"} available</Pill>
           ) : home.status === "available" && home.remaining ? (
             <Pill tone="gold">{home.remaining}</Pill>

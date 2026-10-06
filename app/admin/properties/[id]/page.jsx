@@ -14,9 +14,10 @@ const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
 // Primary 4 shown as buttons in the admin UI; "let" is still a valid value in
 // the schema for legacy rows but is edited out of the segmented control.
 const STATUS_BUTTONS = [
-  { value: "coming-soon", label: "Coming Soon" },
-  { value: "available",   label: "Available Now" },
+  { value: "coming-soon", label: "Coming soon" },
+  { value: "available",   label: "Available now" },
   { value: "reserved",    label: "Reserved" },
+  { value: "occupied",    label: "Occupied" },
   { value: "sold",        label: "Sold" },
 ];
 const OCCUPANCY_STATUSES = ["available", "reserved", "occupied", "purchased"];
