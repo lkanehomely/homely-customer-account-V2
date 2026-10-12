@@ -15,7 +15,7 @@ import { getStage, capabilities } from "@/lib/lifecycle";
 
 // A hopeful, second-person line about how far along you are.
 function hopeLine(pct) {
-  if (pct >= 100) return "The home is yours — welcome home.";
+  if (pct >= 100) return "The home is yours, welcome home.";
   if (pct >= 75) return "You're on the home straight.";
   if (pct >= 50) return "You're over halfway home.";
   if (pct >= 25) return "You're well on your way.";
@@ -74,7 +74,7 @@ export default function OverviewPage() {
 
           {/* Details */}
           <div style={{ flex: 1, minWidth: 240 }}>
-            <Eyebrow style={{ color: C.logoPink }}>Your home</Eyebrow>
+            <Eyebrow style={{ color: C.greenMid }}>Your home</Eyebrow>
             <div style={{ fontFamily: FONT_DISPLAY, fontSize: 25, fontWeight: 600, color: "#F5F1E6", margin: "4px 0 4px", letterSpacing: "-0.015em" }}>{j.home.address}</div>
             <div style={{ color: C.sage, fontSize: 13.5, marginBottom: 16 }}>{j.home.type} · BER {j.home.ber} · {j.home.tenancy}</div>
 
@@ -82,14 +82,14 @@ export default function OverviewPage() {
               <RingHouse n={j.payments} total={TERM_MONTHS} palette="coral" size={72} />
               <div style={{ flex: 1 }}>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 6 }}>
-                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.logoPink, fontWeight: 700, letterSpacing: "-0.02em" }}>{summary.pctOwned}%</span>
+                  <span style={{ fontFamily: FONT_DISPLAY, fontSize: 26, color: C.greenMid, fontWeight: 700, letterSpacing: "-0.02em" }}>{summary.pctOwned}%</span>
                   <span style={{ fontFamily: FONT_DISPLAY, fontSize: 18, color: "#F5F1E6", fontWeight: 500 }}>yours · {hopeLine(summary.pctOwned)}</span>
                 </div>
                 <div style={{ color: C.sage, fontSize: 12.5, marginBottom: 8 }}>
-                  Year {j.yearOfTerm} of {TERM_MONTHS / 12} · <strong style={{ color: C.logoPink }}>{prog.paymentsToGo} payments to go</strong> · option to buy from {j.optionToBuy}
+                  Year {j.yearOfTerm} of {TERM_MONTHS / 12} · <strong style={{ color: C.greenMid }}>{prog.paymentsToGo} payments to go</strong> · option to buy from {j.optionToBuy}
                 </div>
                 {/* progress bar with milestone ticks */}
-                <div style={{ position: "relative", height: 9, background: "rgba(255,255,255,0.16)", borderRadius: 999, overflow: "hidden" }}>
+                <div style={{ position: "relative", height: 9, background: "rgba(255,255,255,0.16)", borderRadius: 2, overflow: "hidden" }}>
                   <div style={{ height: "100%", width: `${summary.pctOwned}%`, background: C.coral, transition: "width .4s ease" }} />
                   {prog.milestones.slice(0, 3).map((m) => (
                     <span key={m} style={{ position: "absolute", top: 0, bottom: 0, left: `${m}%`, width: 2, background: "rgba(22,58,43,0.35)" }} />
@@ -127,7 +127,7 @@ export default function OverviewPage() {
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: i < arr.length - 1 ? `1px solid ${C.lineSoft}` : "none" }}>
                 <span style={{ width: 78, flexShrink: 0, fontSize: 12, color: C.muted }}>{fmt(a.date)}</span>
                 <span style={{ flex: 1, fontSize: 13.5, color: C.ink }}>{a.label}</span>
-                <span style={{ fontSize: 13, color: C.body, width: 56, textAlign: "right" }}>{a.amount ? euro(a.amount) : "—"}</span>
+                <span style={{ fontSize: 13, color: C.body, width: 56, textAlign: "right" }}>{a.amount ? euro(a.amount) : "–"}</span>
                 <Pill tone={a.tone}>{a.status}</Pill>
               </div>
             ))}
@@ -148,7 +148,7 @@ export default function OverviewPage() {
           <Card pad={20}>
             <H size={18} style={{ marginBottom: 4 }}>Getting mortgage-ready</H>
             <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-              <div style={{ flex: 1, height: 6, background: C.neutralPill, borderRadius: 999, overflow: "hidden" }}>
+              <div style={{ flex: 1, height: 6, background: C.neutralPill, borderRadius: 2, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: `${(mrDone / mortgageReady.length) * 100}%`, background: C.green, transition: "width .6s ease" }} />
               </div>
               <span style={{ fontSize: 12, color: C.muted, whiteSpace: "nowrap" }}>{mrDone} of {mortgageReady.length} done</span>
@@ -181,13 +181,13 @@ export default function OverviewPage() {
 function StepDot({ state, n }) {
   if (state === "done") {
     return (
-      <span style={{ width: 24, height: 24, borderRadius: 999, background: C.green, display: "grid", placeItems: "center", flexShrink: 0 }}>
+      <span style={{ width: 24, height: 24, borderRadius: 2, background: C.green, display: "grid", placeItems: "center", flexShrink: 0 }}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
       </span>
     );
   }
   return (
-    <span style={{ width: 24, height: 24, borderRadius: 999, background: state === "progress" ? C.greenTint : C.neutralPill, color: state === "progress" ? C.green : C.muted, display: "grid", placeItems: "center", fontSize: 11.5, fontWeight: 600, flexShrink: 0 }}>{n}</span>
+    <span style={{ width: 24, height: 24, borderRadius: 2, background: state === "progress" ? C.greenTint : C.neutralPill, color: state === "progress" ? C.green : C.muted, display: "grid", placeItems: "center", fontSize: 11.5, fontWeight: 600, flexShrink: 0 }}>{n}</span>
   );
 }
 

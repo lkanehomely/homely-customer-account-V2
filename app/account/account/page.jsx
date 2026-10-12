@@ -25,7 +25,7 @@ export default function AccountPage() {
 
   const memberSince = p.memberSince
     ? new Date(p.memberSince).toLocaleDateString("en-IE", { month: "long", year: "numeric" })
-    : "—";
+    : "–";
 
   return (
     <div style={{ maxWidth: 760, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>
@@ -34,7 +34,7 @@ export default function AccountPage() {
 
       {/* Profile summary */}
       <Card style={{ marginBottom: 16, display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-        <div style={{ width: 56, height: 56, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 20 }}>{initials(p)}</div>
+        <div style={{ width: 56, height: 56, borderRadius: 2, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontFamily: FONT_DISPLAY, fontWeight: 700, fontSize: 20 }}>{initials(p)}</div>
         <div style={{ flex: 1, minWidth: 180 }}>
           <div style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 600, color: C.navy }}>{fullName(p)}</div>
           <Muted size={13}>{p.email} · member since {memberSince}</Muted>
@@ -48,7 +48,7 @@ export default function AccountPage() {
 
       {/* Personal details */}
       <Section title="Personal details" saved={saved === "personal"} onSave={() => save("personal")}
-        note="These details are shared with your Homely application — keeping them current keeps your application accurate.">
+        note="These details are shared with your Homely application, keeping them current keeps your application accurate.">
         <Row>
           <Field label="First name" value={p.firstName} onChange={(v) => set({ firstName: v })} />
           <Field label="Last name" value={p.lastName} onChange={(v) => set({ lastName: v })} />
@@ -72,7 +72,7 @@ export default function AccountPage() {
 
       {/* Co-applicant */}
       <Section title="Co-applicant" saved={saved === "co"} onSave={() => save("co")}
-        note="Applying with a partner? Add them here — their income can count towards your application.">
+        note="Applying with a partner? Add them here, their income can count towards your application.">
         <Row>
           <Field label="Full name" value={p.coApplicant.name} onChange={(v) => set({ coApplicant: { ...p.coApplicant, name: v } })} placeholder="Add a co-applicant" />
           <Field label="Email" type="email" value={p.coApplicant.email} onChange={(v) => set({ coApplicant: { ...p.coApplicant, email: v } })} placeholder="Optional" />
@@ -137,7 +137,7 @@ export default function AccountPage() {
 }
 
 // ── Security (its own state so it doesn't touch the profile) ──────────────────
-// Set or change the password. No "current password" needed — the signed-in
+// Set or change the password. No "current password" needed, the signed-in
 // session authorises the change, which also lets customers who arrived via a
 // magic link add a password for the first time.
 function SecuritySection() {
@@ -162,7 +162,7 @@ function SecuritySection() {
     <Card style={{ marginBottom: 16 }}>
       <H size={17} style={{ marginBottom: 4 }}>Password</H>
       <Muted size={12.5} style={{ marginBottom: 14 }}>
-        Set a password so you can sign in directly next time — handy if you got here from a magic link.
+        Set a password so you can sign in directly next time, handy if you got here from a magic link.
       </Muted>
       <Row>
         <Field label="New password" type="password" value={nw} onChange={setNw} hint="At least 8 characters" />
@@ -173,7 +173,7 @@ function SecuritySection() {
         {ok && <Muted size={12} style={{ color: C.green }}>✓ Password set</Muted>}
         {err && <Muted size={12} style={{ color: C.danger }}>{err}</Muted>}
       </div>
-      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo — not wired to real auth.</Muted>}
+      {DEMO_MODE && <Muted size={11} style={{ marginTop: 10 }}>Demo, not wired to real auth.</Muted>}
     </Card>
   );
 }
@@ -221,8 +221,8 @@ function Toggle({ label, sub, checked, onChange, inline }) {
         {sub && <span style={{ display: "block", fontSize: 11.5, color: C.muted }}>{sub}</span>}
       </span>
       <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)}
-        style={{ width: 40, height: 23, borderRadius: 999, border: "none", cursor: "pointer", background: checked ? C.green : C.line, position: "relative", transition: "background .15s ease", flexShrink: 0 }}>
-        <span style={{ position: "absolute", top: 2.5, left: checked ? 20 : 2.5, width: 18, height: 18, borderRadius: 999, background: "#fff", transition: "left .15s ease", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }} />
+        style={{ width: 40, height: 23, borderRadius: 2, border: "none", cursor: "pointer", background: checked ? C.green : C.line, position: "relative", transition: "background .15s ease", flexShrink: 0 }}>
+        <span style={{ position: "absolute", top: 2.5, left: checked ? 20 : 2.5, width: 18, height: 18, borderRadius: 2, background: "#fff", transition: "left .15s ease", boxShadow: "0 1px 2px rgba(0,0,0,0.2)" }} />
       </button>
     </label>
   );

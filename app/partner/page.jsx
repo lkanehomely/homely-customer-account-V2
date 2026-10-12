@@ -15,7 +15,7 @@ export default function PartnerOverview() {
   if (!ctx) return <Muted>Loading…</Muted>;
 
   const { partner, properties, activity } = ctx;
-  // Greet the signed-in person, not the partner's primary contact — a
+  // Greet the signed-in person, not the partner's primary contact, a
   // multi-member partner has >1 viewer and each should see their own name.
   const greetingName = viewer?.fullName?.split(" ")[0] || partner?.contact?.split(" ")[0] || partner?.name;
 
@@ -37,7 +37,7 @@ export default function PartnerOverview() {
   const counties = allocationByCounty(properties);
   const cf = cashflow(properties);
 
-  const emailSubject = encodeURIComponent(`Partner enquiry — ${partner?.name || "Portfolio"}`);
+  const emailSubject = encodeURIComponent(`Partner enquiry, ${partner?.name || "Portfolio"}`);
   const emailBody = encodeURIComponent(`Hi Homely team,\n\n[Your question here]\n\nFrom: ${partner?.contact || partner?.name}\nPartner: ${partner?.name}\n`);
 
   const attention = attentionItems(ctx, marksFromProperties(properties));
@@ -53,10 +53,10 @@ export default function PartnerOverview() {
         <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${emailSubject}&body=${emailBody}`}>Email the Homely team</Button>
       </div>
 
-      {/* Needs your attention — only renders when there's something */}
+      {/* Needs your attention, only renders when there's something */}
       {attention.length > 0 && (
         <div style={{ marginBottom: 20 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted, marginBottom: 10 }}>Needs your attention</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: P.muted, marginBottom: 10 }}>Needs your attention</div>
           <div style={{ display: "grid", gridTemplateColumns: `repeat(${attention.length}, 1fr)`, gap: 12 }} className="pt-attention">
             {attention.map((a) => (
               <Link key={a.kind} href={a.href}
@@ -94,7 +94,7 @@ export default function PartnerOverview() {
       {/* LTV chart + net income cashflow, side by side */}
       <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr", gap: 16, marginBottom: 16 }} className="pt-cols">
         <div>
-          <SectionTitle sub="Projected annual value vs outstanding debt — LTV falls as value grows.">Loan-to-value &amp; portfolio value</SectionTitle>
+          <SectionTitle sub="Projected annual value vs outstanding debt, LTV falls as value grows.">Loan-to-value &amp; portfolio value</SectionTitle>
           <Card><LtvChart series={series} /></Card>
         </div>
         <div>
@@ -113,7 +113,7 @@ export default function PartnerOverview() {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, marginBottom: 24 }}>
         <Stat label="Net operating yield" value={`${cf.netYield.toFixed(1)}%`} sub="NOI on portfolio value" />
         <Stat label="Cash-on-cash return" value={`${cf.cashOnCash.toFixed(1)}%`} sub="Net cashflow on equity" />
-        <Stat label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "—"} sub="NOI ÷ interest" />
+        <Stat label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "–"} sub="NOI ÷ interest" />
       </div>
 
       {/* Equity/debt + allocation */}
@@ -164,7 +164,7 @@ export default function PartnerOverview() {
               const meta = STATUS_META[p.status] || {};
               return (
                 <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ display: "flex", alignItems: "center", gap: 14, padding: "13px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", textDecoration: "none" }}>
-                  <div style={{ width: 68, height: 48, borderRadius: 10, background: p.tone || P.greenTint, flexShrink: 0, overflow: "hidden" }}>
+                  <div style={{ width: 68, height: 48, borderRadius: 2, background: p.tone || P.greenTint, flexShrink: 0, overflow: "hidden" }}>
                     {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.photo} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -190,7 +190,7 @@ export default function PartnerOverview() {
               {milestones.map((m, i) => (
                 <div key={m.propertyId + m.id} style={{ display: "flex", gap: 12, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
                   <div style={{ width: 42, textAlign: "center", flexShrink: 0 }}>
-                    <div style={{ fontSize: 11, color: P.muted, textTransform: "uppercase", letterSpacing: "0.04em" }}>{fmtDate(m.date).split(" ")[1]}</div>
+                    <div style={{ fontSize: 11, color: P.muted }}>{fmtDate(m.date).split(" ")[1]}</div>
                     <div style={{ fontFamily: PSERIF, fontSize: 18, color: P.ink, lineHeight: 1 }}>{new Date(m.date).getDate()}</div>
                   </div>
                   <div style={{ minWidth: 0, borderLeft: `1px solid ${P.lineSoft}`, paddingLeft: 12 }}>
@@ -208,7 +208,7 @@ export default function PartnerOverview() {
               {(activity || []).length === 0 && <div style={{ padding: 16 }}><Muted>No recent activity.</Muted></div>}
               {(activity || []).slice(0, 5).map((a, i) => (
                 <div key={a.id} style={{ display: "flex", gap: 11, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <span style={{ width: 7, height: 7, borderRadius: 999, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
+                  <span style={{ width: 7, height: 7, borderRadius: 2, background: dotColor(a.type), marginTop: 6, flexShrink: 0 }} />
                   <div>
                     <div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div>
                     <div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div>
@@ -284,7 +284,7 @@ function LtvChart({ series }) {
 function Head({ label, value, sub }) {
   return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.12em", textTransform: "uppercase", color: P.greenBright }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: P.greenBright }}>{label}</div>
       <div style={{ fontFamily: PSERIF, fontSize: 30, fontWeight: 500, color: "#fff", marginTop: 8, letterSpacing: "-0.02em" }}>{value}</div>
       {sub && <div style={{ fontSize: 12, color: "#B9C7DA", marginTop: 3 }}>{sub}</div>}
     </div>
@@ -305,7 +305,7 @@ function LegendItem({ color, border, label, value, right }) {
 function MiniKpi({ label, value }) {
   return (
     <div>
-      <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+      <div style={{ fontSize: 10.5, fontWeight: 600, color: P.muted }}>{label}</div>
       <div style={{ fontSize: 14.5, fontWeight: 600, color: P.ink, marginTop: 3 }}>{value}</div>
     </div>
   );
@@ -324,7 +324,7 @@ function CashRow({ label, value, note, negative, strong, accent, divider }) {
 function BigKpi({ label, value, sub }) {
   return (
     <div>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+      <div style={{ fontSize: 11, fontWeight: 600, color: P.muted }}>{label}</div>
       <div style={{ fontFamily: PSERIF, fontSize: 26, fontWeight: 500, color: P.ink, marginTop: 5, letterSpacing: "-0.02em" }}>{value}</div>
       {sub && <div style={{ fontSize: 12, color: P.muted, marginTop: 2 }}>{sub}</div>}
     </div>
@@ -357,7 +357,7 @@ function attentionItems(ctx, marks = new Set()) {
     });
   }
 
-  // Milestones actively in progress — show the one that moved most recently.
+  // Milestones actively in progress, show the one that moved most recently.
   const inProgress = (ctx.properties || [])
     .flatMap((p) => (p.milestones || []).filter((m) => m.status === "in-progress").map((m) => ({ ...m, propertyId: p.id, propertyName: p.name })))
     .sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -367,7 +367,7 @@ function attentionItems(ctx, marks = new Set()) {
       kind: "in-progress",
       tone: "info",
       title: `${m.label} in progress`,
-      blurb: `${m.propertyName} — updates land on the property page.`,
+      blurb: `${m.propertyName}, updates land on the property page.`,
       href: `/partner/portfolio/${m.propertyId}`,
     });
   }

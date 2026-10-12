@@ -51,7 +51,7 @@ export default function PartnerPortfolio() {
             return (
               <button key={f.id} type="button" onClick={() => setFilter(f.id)}
                 style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body,
-                  cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
+                  cursor: "pointer", padding: "7px 16px", borderRadius: 2, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
                 {f.label} <span style={{ opacity: 0.7 }}>· {n}</span>
               </button>
             );
@@ -65,7 +65,7 @@ export default function PartnerPortfolio() {
           return (
             <Link key={p.id} href={`/partner/portfolio/${p.id}`} style={{ textDecoration: "none" }}>
               <Card pad={16} style={{ height: "100%", display: "flex", flexDirection: "column", cursor: "pointer" }}>
-                <div style={{ position: "relative", aspectRatio: "3 / 2", background: p.tone || P.greenTint, borderRadius: 12, overflow: "hidden" }}>
+                <div style={{ position: "relative", aspectRatio: "3 / 2", background: p.tone || P.greenTint, borderRadius: 2, overflow: "hidden" }}>
                   {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ (
                     <img src={p.photo} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: p.status === "available" ? "grayscale(0.15)" : "none" }} />
                   )}
@@ -76,8 +76,8 @@ export default function PartnerPortfolio() {
                   <div style={{ fontSize: 12.5, color: P.muted, marginBottom: 12 }}>{p.town}, Co. {p.county} · {p.type}</div>
 
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px 10px", marginBottom: 14 }}>
-                    <Metric label="Occupier" value={p.occupier || "—"} />
-                    <Metric label="Monthly income" value={p.monthlyRent ? `${euro(p.monthlyRent + p.monthlyOptionFee)}/mo` : "—"} />
+                    <Metric label="Occupier" value={p.occupier || "–"} />
+                    <Metric label="Monthly income" value={p.monthlyRent ? `${euro(p.monthlyRent + p.monthlyOptionFee)}/mo` : "–"} />
                     <Metric label="Current value" value={euro(p.currentValue, { compact: true })} />
                     <Metric label="Yield" value={`${p.yieldPct}%`} />
                   </div>
@@ -103,7 +103,7 @@ export default function PartnerPortfolio() {
 
 function PropertySearch({ q, setQ, placeholder }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 999, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 360 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 2, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 360 }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={P.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={placeholder} aria-label="Search"
         style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontFamily: PFONT, fontSize: 13, color: P.ink, padding: "6px 0" }} />
@@ -115,7 +115,7 @@ function PropertySearch({ q, setQ, placeholder }) {
 function Metric({ label, value }) {
   return (
     <div style={{ minWidth: 0 }}>
-      <div style={{ fontSize: 10.5, fontWeight: 600, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+      <div style={{ fontSize: 10.5, fontWeight: 600, color: P.muted }}>{label}</div>
       <div style={{ fontSize: 13.5, fontWeight: 500, color: P.ink, marginTop: 3, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{value}</div>
     </div>
   );

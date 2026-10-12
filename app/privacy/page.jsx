@@ -43,11 +43,11 @@ export default function Privacy() {
       </p>
       <ul>
         <li>
-          <strong>Customers</strong> — people exploring, applying for, or living
+          <strong>Customers</strong>, people exploring, applying for, or living
           in a Homely rent-to-own home.
         </li>
         <li>
-          <strong>Partners</strong> — investors and development partners who
+          <strong>Partners</strong>, investors and development partners who
           access the Homely partner portal by invitation.
         </li>
       </ul>
@@ -57,25 +57,25 @@ export default function Privacy() {
       <h3>From customers</h3>
       <ul>
         <li>
-          <strong>Account details</strong> — name, email, phone number, date of
+          <strong>Account details</strong>, name, email, phone number, date of
           birth, home address.
         </li>
         <li>
-          <strong>Household and application data</strong> — employment status,
+          <strong>Household and application data</strong>, employment status,
           household income, savings, co-applicant details, home preferences,
           county, timeline, and the home or homes you&apos;re interested in.
         </li>
         <li>
-          <strong>Uploaded documents</strong> — identity, income, affordability
+          <strong>Uploaded documents</strong>, identity, income, affordability
           and legal documents you upload during the application process.
         </li>
         <li>
-          <strong>Account activity</strong> — your journey stage, saved and
+          <strong>Account activity</strong>, your journey stage, saved and
           viewed homes, viewings booked, waitlist entries, and the status of
           each required document.
         </li>
         <li>
-          <strong>Payment data</strong> (once you move in) — the record of your
+          <strong>Payment data</strong> (once you move in), the record of your
           rent-to-own payments, your plan terms, and related balances. We do not
           store full card or bank credentials; payment processors handle those.
         </li>
@@ -88,7 +88,7 @@ export default function Privacy() {
           when your access is set up.
         </li>
         <li>
-          <strong>Portfolio and payment data</strong> — the developments you are
+          <strong>Portfolio and payment data</strong>, the developments you are
           associated with, documents shared with you, and payment records
           relating to that relationship.
         </li>
@@ -97,7 +97,7 @@ export default function Privacy() {
       <h3>From everyone</h3>
       <ul>
         <li>
-          <strong>Technical data</strong> — a session cookie set when you sign
+          <strong>Technical data</strong>, a session cookie set when you sign
           in, basic log data (IP address, timestamps, request paths) kept for
           security and troubleshooting.
         </li>
@@ -106,24 +106,24 @@ export default function Privacy() {
       <h2>3. How we use your data, and our lawful basis</h2>
       <ul>
         <li>
-          <strong>To provide the Service</strong> — serving your account,
+          <strong>To provide the Service</strong>, serving your account,
           journey, documents, saved homes, and (for partners) your portfolio.
           Lawful basis: performance of our contract with you.
         </li>
         <li>
           <strong>To assess your application and support your journey to
-          homeownership</strong> — reviewing uploaded documents, assessing
+          homeownership</strong>, reviewing uploaded documents, assessing
           affordability, matching you with a home, and progressing you through
           each stage. Lawful basis: performance of our contract with you, and in
           some cases our legitimate interests in operating the Service.
         </li>
         <li>
-          <strong>To authenticate you</strong> — signing you in, resetting your
+          <strong>To authenticate you</strong>, signing you in, resetting your
           password, verifying magic links. Lawful basis: performance of our
           contract.
         </li>
         <li>
-          <strong>To communicate with you</strong> — service messages, journey
+          <strong>To communicate with you</strong>, service messages, journey
           updates, viewing confirmations, document reminders. For marketing
           emails (such as our newsletter) you can opt in or out at any time from
           your Account page. Lawful basis: performance of our contract for
@@ -143,15 +143,15 @@ export default function Privacy() {
       </p>
       <ul>
         <li>
-          <strong>Supabase</strong> — managed database, authentication, and file
+          <strong>Supabase</strong>, managed database, authentication, and file
           storage.
         </li>
         <li>
-          <strong>Vercel</strong> — application hosting and edge network.
+          <strong>Vercel</strong>, application hosting and edge network.
         </li>
         <li>
-          <strong>Pipedrive</strong> — our CRM, used to coordinate your
-          application and journey with the Homely team. [TBC — confirm once CRM
+          <strong>Pipedrive</strong>, our CRM, used to coordinate your
+          application and journey with the Homely team. [TBC, confirm once CRM
           integration is live.]
         </li>
       </ul>
@@ -169,7 +169,7 @@ export default function Privacy() {
       <p>
         Our processors may store or process your data outside the European
         Economic Area. Where they do, we rely on Standard Contractual Clauses
-        and the additional safeguards offered by those providers. [TBC — confirm
+        and the additional safeguards offered by those providers. [TBC, confirm
         per current processor hosting regions.]
       </p>
 
@@ -178,7 +178,7 @@ export default function Privacy() {
         We keep your account and application data while you are using the
         Service, and for a reasonable period afterwards to meet our regulatory,
         tax and legal retention obligations. Partner records are kept for the
-        life of the partner relationship and a reasonable period after. [TBC —
+        life of the partner relationship and a reasonable period after. [TBC:
         specific retention periods per data category to be confirmed with
         legal.]
       </p>

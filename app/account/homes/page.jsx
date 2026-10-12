@@ -34,7 +34,7 @@ const PRICE_OPTIONS = [
   { label: "€3,000+ / mo", value: Number.POSITIVE_INFINITY },
 ];
 
-// Lowest rent available for a listing — min across unit types for a dev, else monthly.
+// Lowest rent available for a listing, min across unit types for a dev, else monthly.
 function fromRent(h) {
   const unitRents = (h.types || []).map((u) => u.rent).filter((n) => typeof n === "number");
   if (unitRents.length > 0) return Math.min(...unitRents);
@@ -56,7 +56,7 @@ export default function HomesPage() {
   const [status, setStatus] = useState("all");
   const [, setTick] = useState(0);
 
-  // Hide occupied / sold / let homes at the base layer — "Available homes" means
+  // Hide occupied / sold / let homes at the base layer, "Available homes" means
   // homes currently available (or coming soon / reserved), never ones that have
   // moved past that point.
   useEffect(() => { getHomes().then((hs) => setHomes((hs || []).filter((h) => isPublic(h.status)))); }, []);

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { P, PFONT, PRADIUS } from "@/lib/partnerTheme";
 import { getPartnerContext } from "@/lib/partners";
 
-// Global search in the partner top bar — jumps to a property, a document or
+// Global search in the partner top bar, jumps to a property, a document or
 // a nav section. Mirrors the customer AccountShell's HeaderSearch pattern.
 export default function PartnerHeaderSearch({ sections = [] }) {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function PartnerHeaderSearch({ sections = [] }) {
 
   return (
     <form onSubmit={onSubmit} ref={boxRef} style={{ position: "relative", flex: 1, maxWidth: 440 }} role="search">
-      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, borderRadius: 999, padding: "0 14px", height: 36 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, borderRadius: 2, padding: "0 14px", height: 36 }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke={P.onDarkMuted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3-3" />
         </svg>
@@ -87,7 +87,7 @@ export default function PartnerHeaderSearch({ sections = [] }) {
 function Group({ title, children }) {
   return (
     <div>
-      <div style={{ padding: "9px 14px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: P.muted }}>{title}</div>
+      <div style={{ padding: "9px 14px 4px", fontSize: 10.5, fontWeight: 700, color: P.muted }}>{title}</div>
       {children}
     </div>
   );

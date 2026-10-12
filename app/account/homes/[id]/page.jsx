@@ -76,7 +76,7 @@ export default function HomeDetailPage() {
               {home.propertyType && <Pill tone="navy">{home.propertyType}</Pill>}
             </div>
             <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
-              style={{ position: "absolute", top: 12, right: 12, width: 38, height: 38, borderRadius: 999, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.14)" }}>
+              style={{ position: "absolute", top: 12, right: 12, width: 38, height: 38, borderRadius: 2, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.14)" }}>
               <svg width="20" height="20" viewBox="0 0 24 24" fill={saved ? C.coral : "none"} stroke={saved ? C.coral : C.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20s-7-4.5-9.2-8.5C1.3 8.5 3 5.5 6 5.5c1.9 0 3.2 1.2 4 2.3.8-1.1 2.1-2.3 4-2.3 3 0 4.7 3 3.2 6C19 15.5 12 20 12 20z"/></svg>
             </button>
           </div>
@@ -197,7 +197,7 @@ export default function HomeDetailPage() {
               <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>Estimate my plan</Button>
               {canView && (
                 viewing ? (
-                  <div style={{ textAlign: "center" }}><Pill tone="ok">{justBooked ? "Viewing booked — we'll confirm" : "Viewing booked"}</Pill></div>
+                  <div style={{ textAlign: "center" }}><Pill tone="ok">{justBooked ? "Viewing booked, we'll confirm" : "Viewing booked"}</Pill></div>
                 ) : (
                   <Button variant="ghost" full onClick={book}>Book a viewing call</Button>
                 )

@@ -9,7 +9,7 @@ import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { listTeamMembers, addTeamMember, removeTeamMember } from "@/lib/partnerAccount";
 import { fmtDate } from "@/components/partner/kit";
 
-const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
+const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "–");
 
 export default function AdminPartnerDetail() {
   const { id } = useParams();
@@ -29,7 +29,7 @@ export default function AdminPartnerDetail() {
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, margin: "12px 0 20px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 12, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>
+          <div style={{ width: 48, height: 48, borderRadius: 2, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>
             {p.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
           </div>
           <div>
@@ -47,7 +47,7 @@ export default function AdminPartnerDetail() {
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase", marginBottom: 12 }}>Assigned properties</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>Assigned properties</div>
         {(p.properties || []).length === 0 && <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No properties assigned yet. Assign this partner to a property from the property editor.</p>}
         {(p.properties || []).map((prop) => (
           <div key={prop.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid #F1F2F3" }}>
@@ -112,7 +112,7 @@ function TeamMembersManager({ partnerId }) {
   return (
     <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase" }}>Team members</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.muted }}>Team members</div>
         {!open && <button type="button" onClick={() => { setOpen(true); setErr(null); setMsg(null); }} style={{ background: "none", border: "none", color: C.green, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>+ Add member</button>}
       </div>
 
@@ -149,15 +149,15 @@ function TeamMembersManager({ partnerId }) {
               </select>
             </label>
             <button type="button" onClick={add} disabled={busy || !SUPABASE_ENABLED}
-              style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 999, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>
+              style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 2, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>
               {busy ? "Adding…" : "Add + invite"}
             </button>
             <button type="button" onClick={() => { setOpen(false); setErr(null); setMsg(null); }} style={{ background: "none", border: "none", color: C.muted, cursor: "pointer", fontSize: 12.5, fontWeight: 500 }}>Cancel</button>
           </div>
         </div>
       )}
-      {msg && <p style={{ color: "#3B5545", fontSize: 12.5, background: "#E8F0EA", border: "1px solid #CFE1D4", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{msg}</p>}
-      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+      {msg && <p style={{ color: "#3B5545", fontSize: 12.5, background: "#E8F0EA", border: "1px solid #CFE1D4", borderRadius: 2, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{msg}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
     </div>
   );
 }
@@ -197,10 +197,10 @@ function DocumentManager({ partnerId, properties }) {
 
   return (
     <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.muted, textTransform: "uppercase", marginBottom: 12 }}>Data-room documents</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>Data-room documents</div>
 
       {docs === null ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>Loading…</p>
-        : docs.length === 0 ? <p style={{ fontSize: 13.5, color: C.muted, margin: "0 0 14px" }}>No documents yet — upload the first below.</p>
+        : docs.length === 0 ? <p style={{ fontSize: 13.5, color: C.muted, margin: "0 0 14px" }}>No documents yet, upload the first below.</p>
         : (
           <div style={{ marginBottom: 14 }}>
             {docs.map((d) => (
@@ -219,7 +219,7 @@ function DocumentManager({ partnerId, properties }) {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", borderTop: docs && docs.length ? "none" : `1px solid #F1F2F3`, paddingTop: 6 }}>
         <label style={{ flex: 2, minWidth: 180 }}>
           <span style={dlbl}>Title</span>
-          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement — Clós na Croise" />
+          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement, Clós na Croise" />
         </label>
         <label style={{ flex: 1, minWidth: 150 }}>
           <span style={dlbl}>Category</span>
@@ -239,7 +239,7 @@ function DocumentManager({ partnerId, properties }) {
         <input type="file" onChange={(e) => { setFile(e.target.files?.[0] || null); if (!title && e.target.files?.[0]) setTitle(e.target.files[0].name.replace(/\.[^.]+$/, "")); }} style={{ fontSize: 12.5, fontFamily: FONT }} />
         <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 600, padding: "8px 20px", borderRadius: RADIUS.pill, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload document"}</button>
       </div>
-      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
     </div>
   );
 }

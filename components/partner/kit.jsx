@@ -63,9 +63,10 @@ export function Tag({ children, tone = "muted" }) {
 }
 export const Pill = Tag; // alias
 
+// Brand book: labels are Poppins Medium, sentence case. No uppercase tracking.
 export function Eyebrow({ children, style, color }) {
   return (
-    <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.14em", textTransform: "uppercase", color: color || P.greenDeep, ...style }}>
+    <span style={{ fontSize: 12.5, fontWeight: 500, color: color || P.green, ...style }}>
       {children}
     </span>
   );
@@ -74,14 +75,14 @@ export function Eyebrow({ children, style, color }) {
 export function H({ children, size = 22, style, as = "h2", color, serif = true }) {
   const Tag2 = as;
   return (
-    <Tag2 style={{ margin: 0, fontFamily: serif ? PSERIF : PFONT, fontWeight: serif ? 500 : 600, color: color || P.ink,
+    <Tag2 style={{ margin: 0, fontFamily: serif ? PSERIF : PFONT, fontWeight: serif ? 500 : 600, color: color || P.navy,
       fontSize: size, lineHeight: 1.15, letterSpacing: serif ? "-0.01em" : "-0.005em", ...style }}>
       {children}
     </Tag2>
   );
 }
 
-// Big figure — serif, editorial (matches the site's Lora display).
+// Big figure, serif, editorial (matches the site's Lora display).
 export function Figure({ children, size = 30, color, style }) {
   return (
     <div style={{ fontFamily: PSERIF, fontWeight: 500, fontSize: size, color: color || P.ink, lineHeight: 1.05, letterSpacing: "-0.02em", ...style }}>
@@ -108,7 +109,7 @@ export function SectionTitle({ children, action, href, onAction, sub }) {
   );
 }
 
-// KPI tile — eyebrow label, big serif figure, sub line.
+// KPI tile, eyebrow label, big serif figure, sub line.
 export function Stat({ label, value, sub, delta, deltaTone = "green" }) {
   const dt = TONES[deltaTone] || TONES.green;
   return (
@@ -134,7 +135,7 @@ export function Bar({ pct, tone = "green", height = 6 }) {
   );
 }
 
-// Tabs — squared underline tabs.
+// Tabs, squared underline tabs.
 export function Tabs({ tabs, active, onChange }) {
   return (
     <div style={{ display: "flex", gap: 2, borderBottom: `1px solid ${P.line}`, marginBottom: 20, overflowX: "auto" }}>
@@ -186,7 +187,7 @@ export function DownloadButton({ path }) {
 }
 
 export function euro(n, { compact = false } = {}) {
-  if (n == null || isNaN(n)) return "—";
+  if (n == null || isNaN(n)) return "–";
   if (compact && Math.abs(n) >= 1000) {
     if (Math.abs(n) >= 1_000_000) return "€" + (n / 1_000_000).toFixed(Math.abs(n) % 1_000_000 === 0 ? 0 : 2).replace(/\.?0+$/, "") + "M";
     return "€" + Math.round(n / 1000) + "k";
@@ -195,8 +196,8 @@ export function euro(n, { compact = false } = {}) {
 }
 
 export function fmtDate(d, { month = "short" } = {}) {
-  if (!d) return "—";
+  if (!d) return "–";
   const dt = typeof d === "string" ? new Date(d) : d;
-  if (isNaN(dt)) return "—";
+  if (isNaN(dt)) return "–";
   return dt.toLocaleDateString("en-IE", { day: "numeric", month, year: "numeric" });
 }

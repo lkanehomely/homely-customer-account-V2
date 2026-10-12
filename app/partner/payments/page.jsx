@@ -76,7 +76,7 @@ export default function PartnerPayments() {
         <Stat label="Income to date" value={euro(incomeToDate)} />
         <Stat label="Contracted monthly" value={euro(monthlyContracted)} sub="Current occupied units" />
         <Stat label="Due this month" value={euro(dueNow)} />
-        <Stat label="Next payment" value={next ? fmtDate(next.date) : "—"} sub={next ? next.propertyName : ""} />
+        <Stat label="Next payment" value={next ? fmtDate(next.date) : "–"} sub={next ? next.propertyName : ""} />
       </div>
 
       {/* Search + filter tabs + CSV export */}
@@ -87,7 +87,7 @@ export default function PartnerPayments() {
             const on = tab === t.id;
             return (
               <button key={t.id} type="button" onClick={() => setTab(t.id)}
-                style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body, cursor: "pointer", padding: "7px 16px", borderRadius: 999, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
+                style={{ border: `1px solid ${on ? P.green : P.line}`, background: on ? P.green : P.surface, color: on ? "#fff" : P.body, cursor: "pointer", padding: "7px 16px", borderRadius: 2, fontSize: 13, fontWeight: 500, fontFamily: "inherit" }}>
                 {t.label}
               </button>
             );
@@ -99,7 +99,7 @@ export default function PartnerPayments() {
       <Card pad={0} style={{ overflow: "hidden" }}>
         <div style={{ overflowX: "auto" }}>
           <div style={{ minWidth: 720 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1.2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, color: P.muted }}>
               <span>Date</span><span>Description</span><span>Property</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
             </div>
             {rows.map((r) => (
@@ -111,7 +111,7 @@ export default function PartnerPayments() {
       </Card>
 
       <Muted size={11.5} style={{ marginTop: 14 }}>
-        Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received — a future Xero / bank-feed integration will do this automatically.
+        Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received, a future Xero / bank-feed integration will do this automatically.
       </Muted>
     </div>
   );
@@ -119,7 +119,7 @@ export default function PartnerPayments() {
 
 function PaymentSearch({ q, setQ }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 999, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 320 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, background: P.surface, border: `1px solid ${P.line}`, borderRadius: 2, padding: "0 14px", height: 36, flex: 1, minWidth: 220, maxWidth: 320 }}>
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={P.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by property or description" aria-label="Search payments"
         style={{ flex: 1, border: "none", background: "transparent", outline: "none", fontFamily: PFONT, fontSize: 13, color: P.ink, padding: "6px 0" }} />

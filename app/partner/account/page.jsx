@@ -115,7 +115,7 @@ function ContactCard({ partner, user, onSaved }) {
     try {
       const res = await updatePartnerContact(partner.id, { contact, email, phone });
       if (!res.ok) { setErr(res.error || "Couldn't save."); return; }
-      setMsg(res.persisted === "live" ? "Saved." : "Saved locally — syncs when live.");
+      setMsg(res.persisted === "live" ? "Saved." : "Saved locally, syncs when live.");
       onSaved && onSaved({ contact, email, phone });
       setEditing(false);
     } finally { setBusy(false); }
@@ -198,7 +198,7 @@ function TeamMembersCard({ partnerId }) {
       {members.length === 0 && !open && (
         <div style={{ marginTop: 14, padding: "14px 16px", border: `1px dashed ${P.line}`, borderRadius: PRADIUS.sm, color: P.muted, fontSize: 12.5 }}>
           {canManage
-            ? "No team members yet. Add your first — colleagues, your accountant, legal counsel."
+            ? "No team members yet. Add your first, colleagues, your accountant, legal counsel."
             : "No team members yet. An admin on this account can add them."}
         </div>
       )}
@@ -252,7 +252,7 @@ function Field({ label, value, last }) {
   return (
     <div style={{ padding: "9px 0", borderBottom: last ? "none" : `1px solid ${P.lineSoft}` }}>
       <div style={{ fontSize: 11, color: P.muted }}>{label}</div>
-      <div style={{ fontSize: 14, fontWeight: 500, color: P.ink, marginTop: 3 }}>{value || "—"}</div>
+      <div style={{ fontSize: 14, fontWeight: 500, color: P.ink, marginTop: 3 }}>{value || "–"}</div>
     </div>
   );
 }

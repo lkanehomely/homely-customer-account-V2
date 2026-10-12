@@ -109,7 +109,7 @@ export default function SavedPage() {
 }
 
 function SubHead({ children }) {
-  return <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.muted, marginBottom: 12 }}>{children}</div>;
+  return <div style={{ fontSize: 11.5, fontWeight: 700, color: C.muted, marginBottom: 12 }}>{children}</div>;
 }
 function Grid({ children }) {
   return <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 14 }}>{children}</div>;

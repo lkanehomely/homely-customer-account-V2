@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { C } from "@/lib/theme";
 
-// Playful primitives — animated count-up, a confetti burst, and a streak flame.
+// Playful primitives, animated count-up, a confetti burst, and a streak flame.
 // All self-contained (no external libs), and respect prefers-reduced-motion via
 // the global CSS rule.
 
@@ -31,7 +31,7 @@ export function useCountUp(target, duration = 900) {
   return val;
 }
 
-// <Count value={1450} format={euro} /> — counts up on mount.
+// <Count value={1450} format={euro} />, counts up on mount.
 export function Count({ value, format, duration = 900 }) {
   const v = useCountUp(value, duration);
   const shown = Math.round(v);

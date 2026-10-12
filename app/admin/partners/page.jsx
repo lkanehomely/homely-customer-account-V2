@@ -7,8 +7,8 @@ import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { getPartners, invitePartner, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 
-const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "—");
-const TYPE_TONE = { development: { bg: "#E4F2EA", fg: "#2E5A42" }, institutional: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
+const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "–");
+const TYPE_TONE = { development: { bg: "#ECF7F0", fg: "#176B43" }, institutional: { bg: "#E6EFF9", fg: "#2E6BB8" }, investor: { bg: "#FBF0DA", fg: "#8A6D1F" } };
 
 export default function AdminPartnersPage() {
   const [partners, setPartners] = useState(null);
@@ -42,7 +42,7 @@ export default function AdminPartnersPage() {
     <div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
         <div>
-          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: C.green }}>Programme</div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: C.green }}>Programme</div>
           <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy, margin: "4px 0 0" }}>Investor & development partners</h1>
         </div>
         <Button variant="primary" size="sm" onClick={openAdd}>+ Add partner</Button>
@@ -83,7 +83,7 @@ export default function AdminPartnersPage() {
           <input style={inp} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="ronan@clorte.ie"
             onKeyDown={(e) => { if (e.key === "Enter" && !busy) submit(); }} />
         </label>
-        {err && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10 }}>{err}</p>}
+        {err && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10 }}>{err}</p>}
       </Modal>
 
       {/* Summary */}
@@ -99,7 +99,7 @@ export default function AdminPartnersPage() {
 
       <div style={{ overflowX: "auto", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg }}>
         <div style={{ minWidth: 680 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "2fr 1.1fr 1.4fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: C.muted }}>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1.1fr 1.4fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, color: C.muted }}>
             <span>Partner</span><span>Type</span><span>Contact</span><span>Properties</span><span>Portfolio value</span>
           </div>
           {(filtered || []).map((p) => {
@@ -110,8 +110,8 @@ export default function AdminPartnersPage() {
                   <div style={{ fontWeight: 600, fontSize: 14, color: C.navy }}>{p.name}</div>
                   <div style={{ fontSize: 12, color: C.muted }}>{p.email}</div>
                 </div>
-                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 999 }}>{PARTNER_TYPE_LABEL[p.type]}</span></span>
-                <span style={{ fontSize: 13, color: C.body }}>{p.contact || "—"}</span>
+                <span><span style={{ background: tone.bg, color: tone.fg, fontSize: 11.5, fontWeight: 600, padding: "3px 9px", borderRadius: 2 }}>{PARTNER_TYPE_LABEL[p.type]}</span></span>
+                <span style={{ fontSize: 13, color: C.body }}>{p.contact || "–"}</span>
                 <span style={{ fontSize: 13, color: C.body }}>{p.propertyCount}</span>
                 <span style={{ fontSize: 13, color: C.ink, fontWeight: 600 }}>{euro(p.value)}</span>
               </Link>

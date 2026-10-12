@@ -61,7 +61,7 @@ export default function AdminPropertyEditor() {
   const isDev = (h?.types?.length ?? 0) > 0;
   const toggleDev = (on) => {
     if (on && !isDev) set({ types: [{ ...BLANK_TYPE }] });
-    if (!on && isDev && confirm("Removing all unit types — are you sure?")) set({ types: [] });
+    if (!on && isDev && confirm("Removing all unit types, are you sure?")) set({ types: [] });
   };
 
   if (h === null) return <p style={{ fontFamily: FONT, color: "#8A8A90", fontSize: 13.5 }}>{error || "Loading…"}</p>;
@@ -119,16 +119,16 @@ export default function AdminPropertyEditor() {
       {/* First question before anything else: single let or multi-unit dev?
           The answer governs how the rest of the form reads. */}
       <div style={{ background: "#fff", border: `2px solid ${isDev ? C.green : "#E7E7EA"}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 10 }}>Property type</div>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 10 }}>Property type</div>
         <div style={{ fontFamily: FONT_DISPLAY, fontSize: 17, fontWeight: 600, color: C.navy, marginBottom: 10 }}>Part of a multi-unit development?</div>
         <div style={{ display: "flex", gap: 8, marginBottom: isDev ? 14 : 0 }}>
           <button type="button" onClick={() => toggleDev(false)}
-            style={{ padding: "9px 20px", borderRadius: 999, border: `1px solid ${!isDev ? C.green : "#E7E7EA"}`, background: !isDev ? C.green : "#fff", color: !isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: !isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
-            No — single home
+            style={{ padding: "9px 20px", borderRadius: 2, border: `1px solid ${!isDev ? C.green : "#E7E7EA"}`, background: !isDev ? C.green : "#fff", color: !isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: !isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
+            No, single home
           </button>
           <button type="button" onClick={() => toggleDev(true)}
-            style={{ padding: "9px 20px", borderRadius: 999, border: `1px solid ${isDev ? C.green : "#E7E7EA"}`, background: isDev ? C.green : "#fff", color: isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
-            Yes — multi-unit development
+            style={{ padding: "9px 20px", borderRadius: 2, border: `1px solid ${isDev ? C.green : "#E7E7EA"}`, background: isDev ? C.green : "#fff", color: isDev ? "#fff" : C.ink, fontSize: 13, fontWeight: isDev ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
+            Yes, multi-unit development
           </button>
         </div>
         {isDev && (
@@ -137,15 +137,15 @@ export default function AdminPropertyEditor() {
               Add each unit one by one with its own beds, pricing, status and occupier. The public listing shows the development as a single card; each unit appears on the detail page. One partner is assigned at the development level in Programme Assignment below.
             </p>
             {(h.types || []).map((t, i) => (
-              <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 10, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
+              <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
                   <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>Unit {i + 1}</strong>
                   <button type="button" onClick={() => set({ types: h.types.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Name — e.g. The Cedar / Unit 1" />
-                  <input style={inpSm} value={t.beds || ""} onChange={(e) => updateType(h, set, i, { beds: e.target.value })} placeholder="Beds — e.g. 1 bed" />
-                  <input style={inpSm} value={t.propertyType || ""} onChange={(e) => updateType(h, set, i, { propertyType: e.target.value })} placeholder="Type — Apartment" />
+                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Name, e.g. The Cedar / Unit 1" />
+                  <input style={inpSm} value={t.beds || ""} onChange={(e) => updateType(h, set, i, { beds: e.target.value })} placeholder="Beds, e.g. 1 bed" />
+                  <input style={inpSm} value={t.propertyType || ""} onChange={(e) => updateType(h, set, i, { propertyType: e.target.value })} placeholder="Type, Apartment" />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "0.8fr 0.9fr 1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
                   <input style={inpSm} type="number" value={t.sizeSqm ?? ""} onChange={(e) => updateType(h, set, i, { sizeSqm: e.target.value })} placeholder="Size (m²)" />
@@ -157,7 +157,7 @@ export default function AdminPropertyEditor() {
                   <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Option fee (€)" />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8 }}>
-                  <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier — e.g. Mark & Galina Nathan" />
+                  <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
                   <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
                   <input style={inpSm} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Image URL" />
                 </div>
@@ -181,7 +181,7 @@ export default function AdminPropertyEditor() {
               const active = h.status === s.value;
               return (
                 <button key={s.value} type="button" onClick={() => set({ status: s.value })}
-                  style={{ padding: "9px 16px", borderRadius: 999, border: `1px solid ${active ? C.green : "#E7E7EA"}`,
+                  style={{ padding: "9px 16px", borderRadius: 2, border: `1px solid ${active ? C.green : "#E7E7EA"}`,
                     background: active ? C.green : "#fff", color: active ? "#fff" : C.ink,
                     fontSize: 13, fontWeight: active ? 600 : 500, cursor: "pointer", fontFamily: FONT }}>
                   {s.label}
@@ -229,11 +229,11 @@ export default function AdminPropertyEditor() {
         <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>The first photo is the cover. Uploads go to the public homes-media bucket.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
           {(h.gallery || []).map((url, i) => (
-            <div key={url} style={{ position: "relative", width: 120, height: 84, borderRadius: 8, overflow: "hidden", border: i === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA" }}>
+            <div key={url} style={{ position: "relative", width: 120, height: 84, borderRadius: 2, overflow: "hidden", border: i === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              {i === 0 && <span style={{ position: "absolute", top: 4, left: 4, background: C.green, color: "#fff", fontSize: 9.5, fontWeight: 700, padding: "1px 6px", borderRadius: 999 }}>COVER</span>}
-              <button type="button" onClick={() => removePhoto(url)} style={{ position: "absolute", top: 4, right: 4, width: 18, height: 18, borderRadius: 999, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>×</button>
+              {i === 0 && <span style={{ position: "absolute", top: 4, left: 4, background: C.green, color: "#fff", fontSize: 9.5, fontWeight: 700, padding: "1px 6px", borderRadius: 2 }}>COVER</span>}
+              <button type="button" onClick={() => removePhoto(url)} style={{ position: "absolute", top: 4, right: 4, width: 18, height: 18, borderRadius: 2, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
           ))}
         </div>
@@ -248,7 +248,7 @@ export default function AdminPropertyEditor() {
         <Field label="Features (one per line)"><textarea style={{ ...inp, minHeight: 100, resize: "vertical" }} value={featuresText} onChange={(e) => setFeaturesText(e.target.value)} placeholder={"A2 BER with heat pumps\nOwn-door access and parking"} /></Field>
         <label style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, color: "#4A4A52", marginTop: 10 }}>
           <input type="checkbox" checked={!!h.placeholder} onChange={(e) => set({ placeholder: e.target.checked })} />
-          <span><strong>Placeholder figures</strong> — show "Indicative figures" callout on the public listing until the real numbers are confirmed.</span>
+          <span><strong>Placeholder figures</strong>, show "Indicative figures" callout on the public listing until the real numbers are confirmed.</span>
         </label>
       </Section>
 
@@ -256,7 +256,7 @@ export default function AdminPropertyEditor() {
         ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
         : <><ProgrammeAssignment homeId={id} /><PropertyDocuments homeId={id} /></>}
 
-      {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "9px 12px" }}>{error}</p>}
+      {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "9px 12px" }}>{error}</p>}
 
       <div style={{ display: "flex", gap: 10, alignItems: "center", marginTop: 18, flexWrap: "wrap" }}>
         <button type="button" onClick={save} disabled={disabled} style={{ ...btnPrimary, opacity: disabled ? 0.5 : 1, cursor: disabled ? "not-allowed" : "pointer" }}>{busy ? "Saving…" : saved ? "Saved ✓" : "Save property"}</button>
@@ -274,7 +274,7 @@ function updateType(h, set, i, patch) {
 function Section({ title, children }) {
   return (
     <div style={{ background: "#fff", border: "1px solid #E7E7EA", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: "#9A9AA0", textTransform: "uppercase", marginBottom: 12 }}>{title}</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: "#9A9AA0", marginBottom: 12 }}>{title}</div>
       {children}
     </div>
   );
@@ -291,10 +291,10 @@ function Field({ label, span = 1, children }) {
   );
 }
 
-const inp = { width: "100%", padding: "9px 11px", borderRadius: 8, border: "1px solid #DADADE", fontSize: 13.5, fontFamily: FONT, color: "#1c1c22", background: "#fff", boxSizing: "border-box" };
+const inp = { width: "100%", padding: "9px 11px", borderRadius: 2, border: "1px solid #DADADE", fontSize: 13.5, fontFamily: FONT, color: "#1c1c22", background: "#fff", boxSizing: "border-box" };
 const inpSm = { ...inp, padding: "7px 9px", fontSize: 12.5 };
-const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 14, fontWeight: 500, padding: "11px 24px", borderRadius: 999, fontFamily: FONT, cursor: "pointer" };
-const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 999, fontFamily: FONT, cursor: "pointer" };
+const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 14, fontWeight: 500, padding: "11px 24px", borderRadius: 2, fontFamily: FONT, cursor: "pointer" };
+const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 2, fontFamily: FONT, cursor: "pointer" };
 
 // ── Programme assignment ─────────────────────────────────────────────────────
 // Link a development to an investor/development partner (with capital terms) and
@@ -341,7 +341,7 @@ function ProgrammeAssignment({ homeId }) {
       setPartners(list);
       const created = list.find((p) => (p.email || "").toLowerCase() === np.email.trim().toLowerCase());
       if (created) setPartnerId(created.id);
-      setMsg(`Created ${np.name.trim()} and sent them a portal invite${created ? " — selected below" : ""}.`);
+      setMsg(`Created ${np.name.trim()} and sent them a portal invite${created ? ", selected below" : ""}.`);
       setNewOpen(false);
       setNp({ name: "", type: "development", contact: "", email: "" });
     } finally { setNpBusy(false); }
@@ -354,7 +354,7 @@ function ProgrammeAssignment({ homeId }) {
       const { ok, error, simulated } = await assignPartnerToProperty(partnerId, homeId, terms);
       if (!ok) { setErr(error || "Couldn't assign the partner."); return; }
       const name = partners.find((p) => p.id === partnerId)?.name;
-      setMsg(simulated ? `Assigned ${name} (preview — persists once migration 0009 is applied).` : `Assigned ${name} to this development.`);
+      setMsg(simulated ? `Assigned ${name} (preview, persists once migration 0009 is applied).` : `Assigned ${name} to this development.`);
     } finally { setBusy(false); }
   };
 
@@ -365,7 +365,7 @@ function ProgrammeAssignment({ homeId }) {
       const { ok, error, simulated } = await assignApplicantToProperty(homeId, applicantId);
       if (!ok) { setErr(error || "Couldn't assign the applicant."); return; }
       const name = customers.find((c) => c.id === applicantId)?.name;
-      setMsg(simulated ? `Assigned ${name} (preview — persists once Supabase is connected).` : `Assigned ${name} to this development.`);
+      setMsg(simulated ? `Assigned ${name} (preview, persists once Supabase is connected).` : `Assigned ${name} to this development.`);
     } finally { setBusy(false); }
   };
 
@@ -373,7 +373,7 @@ function ProgrammeAssignment({ homeId }) {
 
   return (
     <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 4 }}>Programme assignment</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 4 }}>Programme assignment</div>
       <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
         Assign an investor/development partner and the applicant for this home. Feeds the partner portal and the applicant&apos;s account.
         {current?.partnerName ? ` Currently assigned to ${current.partnerName}.` : ""}
@@ -387,11 +387,11 @@ function ProgrammeAssignment({ homeId }) {
             <option value="">Select a partner…</option>
             {partners.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
-          <button type="button" onClick={() => { setNewOpen((o) => !o); setErr(null); }} style={{ background: "none", border: "1px solid #CBD8CF", color: C.green, borderRadius: 999, padding: "7px 16px", fontSize: 12.5, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}>{newOpen ? "Cancel" : "+ New partner"}</button>
+          <button type="button" onClick={() => { setNewOpen((o) => !o); setErr(null); }} style={{ background: "none", border: "1px solid #CBD8CF", color: C.green, borderRadius: 2, padding: "7px 16px", fontSize: 12.5, fontWeight: 500, cursor: "pointer", fontFamily: FONT }}>{newOpen ? "Cancel" : "+ New partner"}</button>
         </div>
         {newOpen && (
-          <div style={{ marginTop: 10, padding: "12px 14px", border: "1px dashed #CBD8CF", borderRadius: 10, background: "#F7FAF8" }}>
-            <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", color: C.green, marginBottom: 10 }}>New partner</div>
+          <div style={{ marginTop: 10, padding: "12px 14px", border: "1px dashed #CBD8CF", borderRadius: 2, background: "#F7FAF8" }}>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: C.green, marginBottom: 10 }}>New partner</div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <Mini label="Partner / fund name"><input style={inpSm} value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} placeholder="Clorte Capital" /></Mini>
               <Mini label="Type"><select style={inpSm} value={np.type} onChange={(e) => setNp({ ...np, type: e.target.value })}>{PARTNER_TYPES.map((t) => <option key={t} value={t}>{PARTNER_TYPE_LABEL[t]}</option>)}</select></Mini>
@@ -429,14 +429,14 @@ function ProgrammeAssignment({ homeId }) {
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
           <select style={{ ...inp, flex: 2, minWidth: 200 }} value={applicantId} onChange={(e) => setApplicantId(e.target.value)}>
             <option value="">Select an applicant…</option>
-            {customers.map((c) => <option key={c.id} value={c.id}>{c.name} — {c.email}</option>)}
+            {customers.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.email}</option>)}
           </select>
           <button type="button" onClick={saveApplicant} disabled={busy} style={{ ...btnPrimary, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign applicant</button>
         </div>
       </div>
 
-      {msg && <p style={{ color: C.greenDark, fontSize: 12.5, background: C.greenTint, border: "1px solid #CFE1D4", borderRadius: 8, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{msg}</p>}
-      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{err}</p>}
+      {msg && <p style={{ color: C.greenDark, fontSize: 12.5, background: C.greenTint, border: "1px solid #CFE1D4", borderRadius: 2, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{msg}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{err}</p>}
     </div>
   );
 }
@@ -484,7 +484,7 @@ function PropertyDocuments({ homeId }) {
 
   return (
     <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: "0.05em", color: C.green, textTransform: "uppercase", marginBottom: 4 }}>Documents & agreements</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 4 }}>Documents & agreements</div>
       <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
         Tenancy, purchase-option, platform-services and other agreements for this property. All appear in the owner&apos;s data room; tick <strong>visible to tenant</strong> for the occupier to see it too.
       </p>
@@ -508,7 +508,7 @@ function PropertyDocuments({ homeId }) {
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end" }}>
         <label style={{ flex: 2, minWidth: 180 }}>
           <span style={dlbl}>Title</span>
-          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement — 12 Clós na Croise" />
+          <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement, 12 Clós na Croise" />
         </label>
         <label style={{ flex: 1, minWidth: 160 }}>
           <span style={dlbl}>Category</span>
@@ -524,7 +524,7 @@ function PropertyDocuments({ homeId }) {
         </label>
         <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 600, padding: "8px 20px", borderRadius: RADIUS.pill, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload document"}</button>
       </div>
-      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+      {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { C, FONT, RADIUS } from "@/lib/theme";
 
-// A horizontal strip of milestone badges — earned ones filled, the "next" one
+// A horizontal strip of milestone badges, earned ones filled, the "next" one
 // highlighted as the goal to reach for, later ones locked. The core gamified
 // element: visible, accumulating progress.
 
@@ -28,7 +28,7 @@ function Badge({ a, isNext }) {
         style={{
           width: 52,
           height: 52,
-          borderRadius: 999,
+          borderRadius: 2,
           background: bg,
           border: `1.5px solid ${border}`,
           display: "grid",
@@ -45,7 +45,7 @@ function Badge({ a, isNext }) {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={C.muted} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
         )}
         {isNext && (
-          <span style={{ position: "absolute", bottom: -6, background: C.coralInk, color: "#fff", fontSize: 8.5, fontWeight: 700, padding: "1px 6px", borderRadius: 999, letterSpacing: "0.04em" }}>NEXT</span>
+          <span style={{ position: "absolute", bottom: -6, background: C.coralInk, color: "#fff", fontSize: 8.5, fontWeight: 700, padding: "1px 6px", borderRadius: 2, letterSpacing: "0.04em" }}>NEXT</span>
         )}
       </div>
       <span style={{ fontSize: 11.5, lineHeight: 1.25, color: earned ? C.ink : isNext ? C.coralInk : C.muted, fontWeight: earned || isNext ? 600 : 500, fontFamily: FONT }}>

@@ -11,8 +11,8 @@ body {
 }
 
 body {
-  background: #f4f1e8;
-  color: #22302a;
+  background: #faf7f1;
+  color: #14161c;
   font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -27,7 +27,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid #2e5a42;
+  outline: 2px solid #176b43;
   outline-offset: 2px;
 }
 
@@ -36,13 +36,14 @@ a {
   .hm-field-row { grid-template-columns: 1fr !important; }
 }
 
-/* Small-caps section labels used throughout (coral, letterspaced). */
+/* Section labels (brand book: Poppins Medium, sentence case, green. No
+   uppercase tracking, no coral). */
 .hm-eyebrow {
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #b95e66;
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #176b43;
 }
 
 @keyframes hm-fade-up {

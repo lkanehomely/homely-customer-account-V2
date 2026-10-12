@@ -77,7 +77,7 @@ export default function AdminCustomer() {
       {/* Header */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, margin: "12px 0 20px", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-          <div style={{ width: 48, height: 48, borderRadius: 999, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
+          <div style={{ width: 48, height: 48, borderRadius: 2, background: C.green, color: "#fff", display: "grid", placeItems: "center", fontWeight: 700, fontFamily: FONT_DISPLAY }}>{c.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}</div>
           <div>
             <div style={{ fontFamily: FONT_DISPLAY, fontSize: 22, fontWeight: 600, color: C.navy }}>{c.name}</div>
             <div style={{ fontSize: 13, color: C.muted }}>{c.email} · {c.phone}</div>
@@ -103,8 +103,8 @@ export default function AdminCustomer() {
                   <button key={s.id} type="button" disabled={blocked} onClick={() => trySetStage(s.id)}
                     style={{ display: "flex", alignItems: "center", gap: 12, textAlign: "left", padding: "11px 13px", borderRadius: RADIUS.md, cursor: blocked ? "not-allowed" : "pointer", fontFamily: FONT,
                       border: `1px solid ${active ? C.green : "#E6E7E8"}`, background: active ? C.greenTint : "#fff", opacity: blocked ? 0.55 : 1 }}>
-                    <span style={{ width: 22, height: 22, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", background: i < idx ? C.green : active ? C.green : "#fff", border: `2px solid ${i <= idx ? C.green : "#D7D8D9"}` }}>
-                      {i < idx ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg> : active ? <span style={{ width: 7, height: 7, borderRadius: 999, background: "#fff" }} /> : <span style={{ fontSize: 10.5, color: C.muted, fontWeight: 700 }}>{i + 1}</span>}
+                    <span style={{ width: 22, height: 22, borderRadius: 2, flexShrink: 0, display: "grid", placeItems: "center", background: i < idx ? C.green : active ? C.green : "#fff", border: `2px solid ${i <= idx ? C.green : "#D7D8D9"}` }}>
+                      {i < idx ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg> : active ? <span style={{ width: 7, height: 7, borderRadius: 2, background: "#fff" }} /> : <span style={{ fontSize: 10.5, color: C.muted, fontWeight: 700 }}>{i + 1}</span>}
                     </span>
                     <div style={{ flex: 1 }}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: C.navy }}>{s.label}</div>
@@ -121,7 +121,7 @@ export default function AdminCustomer() {
           <Panel title="Property & plan">
             <Field label="Assigned property">
               <select value={d.assignedHomeId || ""} onChange={(e) => setPpField({ assignedHomeId: e.target.value })} style={input}>
-                <option value="">— none —</option>
+                <option value="">None</option>
                 <optgroup label="Our homes">
                   {homes.map((h) => <option key={h.id} value={h.id}>{h.name}, {(h.town || "").split(",")[0]} ({h.status})</option>)}
                 </optgroup>
@@ -137,9 +137,9 @@ export default function AdminCustomer() {
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
               <Field label="Move-in date"><input type="date" value={d.moveInDate || ""} onChange={(e) => setPpField({ moveInDate: e.target.value })} style={input} /></Field>
-              <Field label="Monthly rent (€)"><input type="number" value={d.rent ?? ""} onChange={(e) => setPpField({ rent: e.target.value })} style={input} placeholder="—" /></Field>
-              <Field label="Term (months)"><input type="number" value={d.termMonths ?? ""} onChange={(e) => setPpField({ termMonths: e.target.value })} style={input} placeholder="—" /></Field>
-              <Field label="Estimated value (€)"><input type="number" value={d.estValue ?? ""} onChange={(e) => setPpField({ estValue: e.target.value })} style={input} placeholder="—" /></Field>
+              <Field label="Monthly rent (€)"><input type="number" value={d.rent ?? ""} onChange={(e) => setPpField({ rent: e.target.value })} style={input} placeholder="–" /></Field>
+              <Field label="Term (months)"><input type="number" value={d.termMonths ?? ""} onChange={(e) => setPpField({ termMonths: e.target.value })} style={input} placeholder="–" /></Field>
+              <Field label="Estimated value (€)"><input type="number" value={d.estValue ?? ""} onChange={(e) => setPpField({ estValue: e.target.value })} style={input} placeholder="–" /></Field>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
               <button type="button" onClick={savePropertyPlan} disabled={!pp} style={{ background: C.green, color: "#fff", border: "none", borderRadius: RADIUS.pill, padding: "9px 20px", fontSize: 13, fontWeight: 600, cursor: pp ? "pointer" : "not-allowed", fontFamily: FONT }}>Save changes</button>
@@ -148,9 +148,9 @@ export default function AdminCustomer() {
             </div>
           </Panel>
 
-          {/* Documents review — accept/reject each item */}
+          {/* Documents review, accept/reject each item */}
           <Panel title="Documents" hint={`${c.docs.done} of ${c.docs.total} accepted`}>
-            <div style={{ height: 8, background: "#EDEEEF", borderRadius: 999, overflow: "hidden", marginBottom: 12 }}>
+            <div style={{ height: 8, background: "#EDEEEF", borderRadius: 2, overflow: "hidden", marginBottom: 12 }}>
               <div style={{ height: "100%", width: `${(c.docs.done / c.docs.total) * 100}%`, background: C.green }} />
             </div>
             <div style={{ display: "flex", flexDirection: "column" }}>
@@ -177,9 +177,9 @@ export default function AdminCustomer() {
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <Panel title="Summary">
             <Row k="Home search" v={c.homePreference ? HOME_PREFERENCES[c.homePreference].label : "Not chosen yet"} />
-            <Row k="Applied for" v={c.appliedProperty || "—"} />
+            <Row k="Applied for" v={c.appliedProperty || "–"} />
             <Row k="Household income" v={`€${(c.income || 0).toLocaleString("en-IE")}`} />
-            <Row k="Move-in date" v={c.moveInDate ? new Date(c.moveInDate).toLocaleDateString("en-IE") : "—"} />
+            <Row k="Move-in date" v={c.moveInDate ? new Date(c.moveInDate).toLocaleDateString("en-IE") : "–"} />
             <Row k="Last active" v={new Date(c.lastActive).toLocaleDateString("en-IE")} last />
           </Panel>
 
@@ -240,5 +240,5 @@ function ActionBtn({ children, onClick }) {
   return <button type="button" onClick={onClick} style={{ width: "100%", textAlign: "left", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.md, padding: "10px 12px", fontSize: 13, cursor: "pointer", fontFamily: FONT, color: C.ink }}>{children}</button>;
 }
 function MiniBtn({ children, onClick, danger }) {
-  return <button type="button" onClick={onClick} style={{ background: "none", border: `1px solid ${danger ? "#E7B7AF" : "#CBD8CF"}`, color: danger ? "#B04A3F" : C.green, borderRadius: 999, padding: "3px 9px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{children}</button>;
+  return <button type="button" onClick={onClick} style={{ background: "none", border: `1px solid ${danger ? "#E7B7AF" : "#CBD8CF"}`, color: danger ? "#B04A3F" : C.green, borderRadius: 2, padding: "3px 9px", fontSize: 11.5, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>{children}</button>;
 }

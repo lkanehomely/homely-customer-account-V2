@@ -13,7 +13,7 @@ export default function Terms() {
         <b>Scaffold.</b> This is a working first draft to be reviewed and finalised
         by Homely Technologies Limited before go-live. The remaining <b>[TBC]</b>
         markers (company number and final liability clause) need legal sign-off.
-        These terms govern use of the account app and partner portal — your
+        These terms govern use of the account app and partner portal, your
         separate rent-to-own tenancy, purchase and partnership agreements are
         covered by their own contracts.
       </p>
@@ -48,7 +48,7 @@ export default function Terms() {
       </p>
       <p>
         The Service is not a channel for completing a tenancy, exercising a
-        purchase option, or making legally binding instructions — those happen
+        purchase option, or making legally binding instructions, those happen
         through the dedicated contracts and the Homely team.
       </p>
 
@@ -106,7 +106,7 @@ export default function Terms() {
         You keep ownership of documents and content you upload. You grant Homely
         a licence to store, display and process them for the purposes of
         operating the Service and progressing your application or
-        relationship — as described in our{" "}
+        relationship, as described in our{" "}
         <a href="/privacy">Privacy Policy</a>.
       </p>
 
@@ -146,7 +146,7 @@ export default function Terms() {
         events outside our reasonable control. Nothing in these Terms limits our
         liability for death or personal injury caused by our negligence, for
         fraud, or for any other liability that cannot be limited by Irish law.
-        [TBC — final liability wording and any caps to be confirmed with
+        [TBC, final liability wording and any caps to be confirmed with
         legal.]
       </p>
 

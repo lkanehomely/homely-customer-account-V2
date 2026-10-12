@@ -58,13 +58,13 @@ function CalculatorInner() {
       </Muted>
 
       {home && (
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.greenTint, borderRadius: 999, padding: "6px 8px 6px 14px", marginBottom: 16 }}>
+        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, background: C.greenTint, borderRadius: 2, padding: "6px 8px 6px 14px", marginBottom: 16 }}>
           <span style={{ fontSize: 13, color: C.greenDark }}>Planning for <strong>{home.name}</strong></span>
-          <Link href="/account/calculator" style={{ display: "grid", placeItems: "center", width: 22, height: 22, borderRadius: 999, background: "#fff", color: C.muted, textDecoration: "none", fontSize: 13 }} aria-label="Clear">×</Link>
+          <Link href="/account/calculator" style={{ display: "grid", placeItems: "center", width: 22, height: 22, borderRadius: 2, background: "#fff", color: C.muted, textDecoration: "none", fontSize: 13 }} aria-label="Clear">×</Link>
         </div>
       )}
 
-      {/* Mode selector — three cards with circular icons */}
+      {/* Mode selector, three cards with circular icons */}
       <div role="tablist" aria-label="Calculators" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }} className="hm-tab-grid">
         {TABS.map((t) => {
           const active = t.key === tab;
@@ -81,7 +81,7 @@ function CalculatorInner() {
                 transition: "background .15s ease, border-color .15s ease",
               }}>
               <span style={{
-                display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 999,
+                display: "grid", placeItems: "center", width: 44, height: 44, borderRadius: 2,
                 background: active ? "rgba(255,255,255,0.15)" : C.greenTint,
                 color: active ? "#fff" : C.green,
               }}>
@@ -103,7 +103,7 @@ function CalculatorInner() {
       </div>
 
       <Muted size={11} style={{ marginTop: 24 }}>
-        These figures are indicative and for illustration only. Take-home pay uses 2025/26 Income Tax, USC and PRSI, and assumes standard credits — your actual net pay depends on your circumstances. Nothing here is a mortgage illustration, financial advice, or an offer.
+        These figures are indicative and for illustration only. Take-home pay uses 2025/26 Income Tax, USC and PRSI, and assumes standard credits, your actual net pay depends on your circumstances. Nothing here is a mortgage illustration, financial advice, or an offer.
       </Muted>
 
       <style>{`

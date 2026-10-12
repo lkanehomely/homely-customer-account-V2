@@ -49,7 +49,7 @@ export default function JourneyPage() {
       <Muted size={14} style={{ marginTop: 6, marginBottom: 18 }}>
         {ownership
           ? "From applying to holding the keys. Every payment is one closer to owning."
-          : "Here's where you are on the road from applying to owning — we'll keep it up to date at every step."}
+          : "Here's where you are on the road from applying to owning, we'll keep it up to date at every step."}
       </Muted>
 
       {/* Ownership hero (moved in) */}
@@ -60,7 +60,7 @@ export default function JourneyPage() {
             const newest = earned[earned.length - 1];
             return newest ? (
               <div style={{ background: C.coralSoft, border: `1px solid #F0C3C7`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: C.coralInk, marginBottom: 4 }}>Milestone reached</div>
+                <div style={{ fontSize: 10.5, fontWeight: 700, color: C.coralInk, marginBottom: 4 }}>Milestone reached</div>
                 <div style={{ fontWeight: 600, color: C.ink, fontSize: 15 }}>{newest.label}</div>
                 <Muted size={13} style={{ marginTop: 3 }}>{newest.note}.</Muted>
               </div>
@@ -104,7 +104,7 @@ export default function JourneyPage() {
         </Card>
       )}
 
-      {/* The stage timeline (shared) — the "where you are" lens */}
+      {/* The stage timeline (shared), the "where you are" lens */}
       <Card>
         <H size={18} style={{ marginBottom: ownership ? 16 : 6 }}>Your steps to owning</H>
         {!ownership && (
@@ -120,13 +120,13 @@ export default function JourneyPage() {
             return (
               <div key={s.id} style={{ display: "flex", gap: 14, paddingBottom: last ? 0 : 22, position: "relative" }}>
                 {!last && <span style={{ position: "absolute", left: 11, top: 24, bottom: 0, width: 2, background: done ? C.green : C.line }} />}
-                <span style={{ width: 24, height: 24, borderRadius: 999, flexShrink: 0, zIndex: 1, display: "grid", placeItems: "center",
+                <span style={{ width: 24, height: 24, borderRadius: 2, flexShrink: 0, zIndex: 1, display: "grid", placeItems: "center",
                   background: done || now ? C.green : C.surface, border: `2px solid ${done || now ? C.green : C.line}`,
                   animation: now ? "hm-pulse 2s infinite" : "none" }}>
                   {done ? (
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                   ) : now ? (
-                    <span style={{ width: 8, height: 8, borderRadius: 999, background: "#fff" }} />
+                    <span style={{ width: 8, height: 8, borderRadius: 2, background: "#fff" }} />
                   ) : (
                     <span style={{ fontSize: 11, color: C.muted, fontWeight: 600 }}>{i + 1}</span>
                   )}

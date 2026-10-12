@@ -5,7 +5,7 @@ import { euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { computePlan, planSeries } from "@/lib/calculator";
 
-// Mirrors homely-website's AffordabilityCalculator — "Rent-to-own plan" tab.
+// Mirrors homely-website's AffordabilityCalculator, "Rent-to-own plan" tab.
 // Inputs on the left, dark results panel on the right with a live SVG chart
 // of the discount built over the term.
 
@@ -42,7 +42,7 @@ export function AffordabilityCalculator({ initialPrice = 400000 }) {
         {/* Inputs */}
         <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, padding: 22 }}>
           <div style={{ fontSize: 15, fontWeight: 600, color: C.navy }}>Your numbers</div>
-          <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>Drag the sliders — the plan and chart update live.</div>
+          <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>Drag the sliders, the plan and chart update live.</div>
 
           <div style={{ marginTop: 18, display: "flex", flexDirection: "column", gap: 18 }}>
             <Slider label="Home price" value={homePrice} min={200000} max={800000} step={5000} onChange={setHomePrice} format={euro} />
@@ -93,8 +93,8 @@ export function AffordabilityCalculator({ initialPrice = 400000 }) {
                 <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.navy }}>Under 25 or a key worker?</span>
                 <span style={{ display: "block", fontSize: 11.5, color: C.muted, marginTop: 2 }}>Pay 1% now, the balance within 6 months</span>
               </span>
-              <span style={{ position: "relative", width: 42, height: 24, borderRadius: 999, background: under25 ? C.green : C.line, flexShrink: 0, transition: "background .15s ease" }}>
-                <span style={{ position: "absolute", left: 2, top: 2, width: 20, height: 20, borderRadius: 999, background: "#fff", boxShadow: "0 1px 3px rgba(0,0,0,0.15)", transition: "transform .15s ease", transform: under25 ? "translateX(18px)" : "translateX(0)" }} />
+              <span style={{ position: "relative", width: 42, height: 24, borderRadius: 2, background: under25 ? C.green : C.line, flexShrink: 0, transition: "background .15s ease" }}>
+                <span style={{ position: "absolute", left: 2, top: 2, width: 20, height: 20, borderRadius: 2, background: "#fff", boxShadow: "0 1px 3px rgba(0,0,0,0.15)", transition: "transform .15s ease", transform: under25 ? "translateX(18px)" : "translateX(0)" }} />
               </span>
             </button>
           </div>
@@ -136,12 +136,12 @@ export function AffordabilityCalculator({ initialPrice = 400000 }) {
 
           <div style={{ marginTop: 14 }}>
             {saved ? (
-              <div style={{ display: "inline-flex", alignItems: "center", background: C.sagePill, color: C.green, borderRadius: 999, padding: "6px 14px", fontSize: 12.5, fontWeight: 600 }}>
+              <div style={{ display: "inline-flex", alignItems: "center", background: C.sagePill, color: C.green, borderRadius: 2, padding: "6px 14px", fontSize: 12.5, fontWeight: 600 }}>
                 ✓ Plan saved to your account
               </div>
             ) : (
               <button type="button" onClick={() => setSaved(true)}
-                style={{ width: "100%", height: 42, borderRadius: 999, background: "#fff", color: C.greenDeep, border: "none", fontSize: 14, fontWeight: 500, fontFamily: FONT, cursor: "pointer" }}>
+                style={{ width: "100%", height: 42, borderRadius: 2, background: "#fff", color: C.greenDeep, border: "none", fontSize: 14, fontWeight: 500, fontFamily: FONT, cursor: "pointer" }}>
                 Save my plan
               </button>
             )}
@@ -151,7 +151,7 @@ export function AffordabilityCalculator({ initialPrice = 400000 }) {
 
       {/* Under-25 callout */}
       <div style={{ background: C.greenTint, border: `1px solid #CFE1D4`, borderRadius: RADIUS.lg, padding: 22 }}>
-        <div style={{ display: "inline-flex", background: C.green, color: "#fff", padding: "3px 10px", borderRadius: 999, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 8 }}>
+        <div style={{ display: "inline-flex", background: C.green, color: "#fff", padding: "3px 10px", borderRadius: 2, fontSize: 10.5, fontWeight: 700, marginBottom: 8 }}>
           Under 25s &amp; key workers
         </div>
         <div style={{ fontFamily: FONT_DISPLAY, fontSize: 18, fontWeight: 600, color: C.navy }}>A flexible way onto the ladder</div>
@@ -229,7 +229,7 @@ function HeroTile({ label, value, sub, valueColor }) {
 function HeroTileCream({ label, value, sub }) {
   return (
     <div style={{ background: "#fff", color: C.greenDeep, borderRadius: RADIUS.md, padding: 14, display: "flex", flexDirection: "column", justifyContent: "center" }}>
-      <div style={{ fontSize: 10, fontWeight: 700, color: C.green, letterSpacing: "0.04em", textTransform: "uppercase" }}>{label}</div>
+      <div style={{ fontSize: 10, fontWeight: 700, color: C.green }}>{label}</div>
       <div style={{ marginTop: 4, fontFamily: FONT_DISPLAY, fontSize: 36, fontWeight: 700, color: C.green, lineHeight: 1, letterSpacing: "-0.02em" }}>{value}</div>
       <div style={{ marginTop: 6, fontSize: 10.5, color: C.muted, lineHeight: 1.3 }}>{sub}</div>
     </div>
@@ -245,7 +245,7 @@ function RowDim({ label, value }) {
   );
 }
 
-// Live SVG chart of the discount built over the term — ported from the website.
+// Live SVG chart of the discount built over the term, ported from the website.
 function BuildChart({ series, termYears }) {
   const W = 520, H = 168;
   const padL = 46, padR = 16, padT = 26, padB = 24;
@@ -272,7 +272,7 @@ function BuildChart({ series, termYears }) {
       <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
         <div style={{ fontSize: 11.5, fontWeight: 500, color: "rgba(255,255,255,0.85)" }}>Discount built over {termYears} years</div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10, fontSize: 10, color: "rgba(255,255,255,0.7)" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 999, background: "#fff" }} /> Total</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 8, height: 8, borderRadius: 2, background: "#fff" }} /> Total</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><DashSwatch color={brand300} /> Payments</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}><DashSwatch color={amber300} /> Value uplift</span>
         </div>

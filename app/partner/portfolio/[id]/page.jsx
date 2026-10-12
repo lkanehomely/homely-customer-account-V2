@@ -61,7 +61,7 @@ export default function PartnerPropertyDetail() {
 
       {/* Header */}
       <div style={{ display: "flex", gap: 18, alignItems: "flex-start", margin: "12px 0 22px", flexWrap: "wrap" }}>
-        <div style={{ width: 160, height: 108, borderRadius: 12, background: p.tone || P.greenTint, overflow: "hidden", flexShrink: 0, border: `1px solid ${P.lineSoft}` }}>
+        <div style={{ width: 160, height: 108, borderRadius: 2, background: p.tone || P.greenTint, overflow: "hidden", flexShrink: 0, border: `1px solid ${P.lineSoft}` }}>
           {p.photo && /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.photo} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />}
         </div>
         <div style={{ flex: 1, minWidth: 240 }}>
@@ -73,12 +73,12 @@ export default function PartnerPropertyDetail() {
             {p.town}, Co. {p.county} · {p.beds}
             {isDev
               ? ` · ${units.length} unit${units.length === 1 ? "" : "s"}${occupiedUnits ? ` · ${occupiedUnits} occupied` : ""}`
-              : ` · Occupier: ${p.occupier || "—"}`}
+              : ` · Occupier: ${p.occupier || "–"}`}
           </Muted>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <Button variant="ghost" size="sm" href={`/partner/portfolio/${p.id}/pl`}>P&amp;L statement</Button>
-          <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${encodeURIComponent(`Partner enquiry — ${p.name}`)}&body=${encodeURIComponent(`Hi Homely team,\n\nRegarding ${p.name} (${p.town}, Co. ${p.county}):\n\n[Your question here]\n`)}`}>Email the Homely team</Button>
+          <Button variant="ghost" size="sm" href={`mailto:partners@ownhomely.com?subject=${encodeURIComponent(`Partner enquiry, ${p.name}`)}&body=${encodeURIComponent(`Hi Homely team,\n\nRegarding ${p.name} (${p.town}, Co. ${p.county}):\n\n[Your question here]\n`)}`}>Email the Homely team</Button>
         </div>
       </div>
 
@@ -97,10 +97,10 @@ export default function PartnerPropertyDetail() {
           <Card>
             <Eyebrow color={P.muted}>Contracted income</Eyebrow>
             <div style={{ marginTop: 12 }}>
-              <Row label="Occupier" value={p.occupier || "—"} />
-              <Row label="Monthly rent" value={p.monthlyRent ? `${euro(p.monthlyRent)}/mo` : "—"} />
-              <Row label="Monthly option fee" value={p.monthlyOptionFee ? `${euro(p.monthlyOptionFee)}/mo` : "—"} />
-              <Row label="Combined monthly" value={combined ? `${euro(combined)}/mo` : "—"} strong />
+              <Row label="Occupier" value={p.occupier || "–"} />
+              <Row label="Monthly rent" value={p.monthlyRent ? `${euro(p.monthlyRent)}/mo` : "–"} />
+              <Row label="Monthly option fee" value={p.monthlyOptionFee ? `${euro(p.monthlyOptionFee)}/mo` : "–"} />
+              <Row label="Combined monthly" value={combined ? `${euro(combined)}/mo` : "–"} strong />
               <Row label="Upfront payment" value={euro(p.upfrontPayment)} />
               <Row label="Income to date" value={euro(p.incomeToDate)} />
               <Row label="Total expected income" value={euro(p.expectedIncome)} last />
@@ -116,7 +116,7 @@ export default function PartnerPropertyDetail() {
               <Row label="Net equity" value={euro(p.currentValue - (p.loanAmount || 0))} strong />
               <Row label="Loan-to-value" value={`${p.currentValue ? ((p.loanAmount || 0) / p.currentValue * 100).toFixed(1) : "0"}%`} />
               <Row label="Yield (p.a.)" value={`${p.yieldPct}%`} />
-              <Row label="Term" value={p.termMonths ? `${p.termMonths} months` : "—"} />
+              <Row label="Term" value={p.termMonths ? `${p.termMonths} months` : "–"} />
               <Row label="Start date" value={fmtDate(p.startDate)} />
               <Row label="Last updated" value={fmtDate(p.lastUpdate)} last />
             </div>
@@ -127,7 +127,7 @@ export default function PartnerPropertyDetail() {
 
       {tab === "units" && (
         <Card pad={0} style={{ overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, color: P.muted }}>
             <span>Unit</span><span>Beds</span><span>Size</span><span style={{ textAlign: "right" }}>Rent / mo</span><span>Occupier</span><span style={{ textAlign: "right" }}>Status</span>
           </div>
           {units.map((u, i) => {
@@ -135,9 +135,9 @@ export default function PartnerPropertyDetail() {
             return (
               <div key={u.id || i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "13px 18px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", alignItems: "center" }}>
                 <span style={{ fontSize: 13.5, fontWeight: 600, color: P.ink, fontFamily: PSERIF }}>{u.name || `Unit ${i + 1}`}</span>
-                <span style={{ fontSize: 12.5, color: P.body }}>{u.beds || "—"}</span>
-                <span style={{ fontSize: 12.5, color: P.body }}>{u.sizeSqm != null ? `${u.sizeSqm} m²` : "—"}</span>
-                <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.rent != null ? `€${Math.round(u.rent).toLocaleString("en-IE")}` : "—"}</span>
+                <span style={{ fontSize: 12.5, color: P.body }}>{u.beds || "–"}</span>
+                <span style={{ fontSize: 12.5, color: P.body }}>{u.sizeSqm != null ? `${u.sizeSqm} m²` : "–"}</span>
+                <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.rent != null ? `€${Math.round(u.rent).toLocaleString("en-IE")}` : "–"}</span>
                 <span style={{ fontSize: 12.5, color: u.occupier ? P.ink : P.muted, fontWeight: u.occupier ? 500 : 400 }}>{u.occupier || "Vacant"}</span>
                 <span style={{ textAlign: "right" }}><Tag tone={unitStatus.tone}>{unitStatus.label}</Tag></span>
               </div>
@@ -160,7 +160,7 @@ export default function PartnerPropertyDetail() {
           )}
           <Card pad={0} style={{ overflow: "hidden" }}>
             {(p.paymentSchedule || []).length === 0 ? (
-              <div style={{ padding: 22 }}><Muted>No scheduled payments — this property isn&apos;t generating income yet.</Muted></div>
+              <div style={{ padding: 22 }}><Muted>No scheduled payments, this property isn&apos;t generating income yet.</Muted></div>
             ) : (
               <div style={{ overflowX: "auto" }}>
                 <div style={{ minWidth: 560 }}>
@@ -205,7 +205,7 @@ export default function PartnerPropertyDetail() {
                 return (
                   <div key={m.id} style={{ display: "flex", gap: 14, position: "relative", paddingBottom: last ? 0 : 18 }}>
                     {!last && <div style={{ position: "absolute", left: 8, top: 18, bottom: 0, width: 2, background: m.status === "done" ? P.green : P.lineSoft }} />}
-                    <div style={{ width: 18, height: 18, borderRadius: 999, flexShrink: 0, marginTop: 1, background: m.status === "upcoming" ? "#fff" : ring, border: `2px solid ${ring}`, display: "grid", placeItems: "center", zIndex: 1 }}>
+                    <div style={{ width: 18, height: 18, borderRadius: 2, flexShrink: 0, marginTop: 1, background: m.status === "upcoming" ? "#fff" : ring, border: `2px solid ${ring}`, display: "grid", placeItems: "center", zIndex: 1 }}>
                       {m.status === "done" && <span style={{ color: "#fff", fontSize: 10, fontWeight: 900, lineHeight: 1 }}>✓</span>}
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
@@ -226,7 +226,7 @@ export default function PartnerPropertyDetail() {
               {(p.activity || []).length === 0 && <Muted>No recent activity.</Muted>}
               {(p.activity || []).map((a, i) => (
                 <div key={a.id} style={{ display: "flex", gap: 11, padding: "10px 0", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                  <span style={{ width: 7, height: 7, borderRadius: 999, background: P.green, marginTop: 6, flexShrink: 0 }} />
+                  <span style={{ width: 7, height: 7, borderRadius: 2, background: P.green, marginTop: 6, flexShrink: 0 }} />
                   <div><div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div><div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div></div>
                 </div>
               ))}
@@ -267,7 +267,7 @@ function Row({ label, value, strong, last }) {
 
 function ScheduleHead() {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase", color: P.muted }}>
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr 1fr 1.3fr", gap: 12, padding: "12px 18px", fontSize: 10.5, fontWeight: 700, color: P.muted }}>
       <span>Date</span><span>Description</span><span style={{ textAlign: "right" }}>Amount</span><span style={{ textAlign: "right" }}>Status</span>
     </div>
   );

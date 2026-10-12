@@ -92,7 +92,7 @@ export default function PartnerShell({ children }) {
           <Link href="/partner" style={{ textDecoration: "none", display: "inline-flex" }}>
             <Logo height={22} color="#F3EFE7" />
           </Link>
-          <div style={{ marginTop: 12, fontSize: 10.5, fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase", color: P.greenBright }}>Partner Portal</div>
+          <div style={{ marginTop: 12, fontSize: 10.5, fontWeight: 700, color: P.greenBright }}>Partner Portal</div>
         </div>
 
         <div style={{ margin: "8px 16px 16px", padding: "13px 14px", background: "rgba(255,255,255,0.05)", border: `1px solid ${P.lineDark}`, borderRadius: PRADIUS.md }}>
@@ -124,26 +124,26 @@ export default function PartnerShell({ children }) {
           <PartnerHeaderSearch sections={NAV} />
           <div style={{ display: "flex", alignItems: "center", gap: 14, flexShrink: 0 }}>
           {isPreview && (
-            <span style={{ fontSize: 11, color: "#E7EFE9", background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, padding: "4px 12px", borderRadius: 999, letterSpacing: "0.02em" }}>
+            <span style={{ fontSize: 11, color: "#E7EFE9", background: "rgba(255,255,255,0.09)", border: `1px solid ${P.lineDark}`, padding: "4px 12px", borderRadius: 2, letterSpacing: "0.02em" }}>
               Staff preview · sample data
             </span>
           )}
           <div style={{ position: "relative" }}>
             <button aria-label="Notifications" onClick={toggleNotif} style={iconBtn}>
               <Icon name="bell" color="#CFDCD3" size={17} />
-              {!seen && <span style={{ position: "absolute", top: 6, right: 7, width: 8, height: 8, borderRadius: 999, background: P.greenBright, border: `1.5px solid ${P.greenDark}` }} />}
+              {!seen && <span style={{ position: "absolute", top: 6, right: 7, width: 8, height: 8, borderRadius: 2, background: P.greenBright, border: `1.5px solid ${P.greenDark}` }} />}
 
             </button>
             {notifOpen && (
               <>
                 <div onClick={() => setNotifOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 40 }} />
                 <div style={{ position: "absolute", top: 44, right: 0, width: 320, maxWidth: "86vw", background: P.surface, border: `1px solid ${P.line}`, borderRadius: PRADIUS.md, boxShadow: "0 14px 40px rgba(11,30,56,0.22)", zIndex: 41, overflow: "hidden" }}>
-                  <div style={{ padding: "12px 16px", borderBottom: `1px solid ${P.lineSoft}`, fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: P.muted }}>Notifications</div>
+                  <div style={{ padding: "12px 16px", borderBottom: `1px solid ${P.lineSoft}`, fontSize: 12, fontWeight: 700, color: P.muted }}>Notifications</div>
                   <div style={{ maxHeight: 340, overflowY: "auto" }}>
                     {activity.length === 0 && <div style={{ padding: 18, fontSize: 13, color: P.muted }}>No recent activity.</div>}
                     {activity.map((a, i) => (
                       <div key={a.id} style={{ display: "flex", gap: 10, padding: "12px 16px", borderTop: i ? `1px solid ${P.lineSoft}` : "none" }}>
-                        <span style={{ width: 7, height: 7, borderRadius: 999, background: P.green, marginTop: 5, flexShrink: 0 }} />
+                        <span style={{ width: 7, height: 7, borderRadius: 2, background: P.green, marginTop: 5, flexShrink: 0 }} />
                         <div><div style={{ fontSize: 12.8, color: P.ink, lineHeight: 1.45 }}>{a.text}</div><div style={{ fontSize: 11, color: P.muted, marginTop: 2 }}>{fmtDate(a.date)}</div></div>
                       </div>
                     ))}

@@ -60,7 +60,7 @@ export default function PaymentsPage() {
             const current = i === paymentsMade;
             return (
               <div key={i} title={`Payment ${i + 1}${paid ? " · paid" : current ? " · due next" : ""}`}
-                style={{ flex: 1, height: 18, borderRadius: 3, background: paid ? C.green : current ? C.coral : C.line, transition: "background .2s ease" }} />
+                style={{ flex: 1, height: 18, borderRadius: 2, background: paid ? C.green : current ? C.coral : C.line, transition: "background .2s ease" }} />
             );
           })}
         </div>
@@ -92,7 +92,7 @@ export default function PaymentsPage() {
               <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: i < activity.length - 1 ? `1px solid ${C.lineSoft}` : "none" }}>
                 <span style={{ width: 82, flexShrink: 0, fontSize: 12, color: C.muted }}>{fmt(a.date)}</span>
                 <span style={{ flex: 1, fontSize: 13.5, color: C.ink }}>{a.label}</span>
-                <span style={{ fontSize: 13, color: C.body, width: 60, textAlign: "right" }}>{a.amount ? euro(a.amount) : "—"}</span>
+                <span style={{ fontSize: 13, color: C.body, width: 60, textAlign: "right" }}>{a.amount ? euro(a.amount) : "–"}</span>
                 <Pill tone={a.tone}>{a.status}</Pill>
               </div>
             ))}
@@ -122,7 +122,7 @@ export default function PaymentsPage() {
 function Legend({ swatch, border, label }) {
   return (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-      <span style={{ width: 11, height: 11, borderRadius: 3, background: swatch, border: `1.5px solid ${border || swatch}` }} />
+      <span style={{ width: 11, height: 11, borderRadius: 2, background: swatch, border: `1.5px solid ${border || swatch}` }} />
       {label}
     </span>
   );

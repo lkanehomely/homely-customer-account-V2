@@ -5,7 +5,7 @@ import { euro } from "@/components/ui/kit";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { computePlan, priceForMonthly } from "@/lib/calculator";
 
-// Mirrors homely-website's RentVsHomelyCalculator — "Renting vs owning" tab.
+// Mirrors homely-website's RentVsHomelyCalculator, "Renting vs owning" tab.
 // Shows total rent paid vs value built, side-by-side.
 
 const RENT_GROWTH = 0.02;
@@ -68,8 +68,8 @@ export function RentVsHomelyCalculator() {
             <div style={{ marginTop: 14, fontSize: 15, fontWeight: 600, color: C.navy }}>Carry on renting</div>
             <div style={{ marginTop: 2, fontSize: 12.5, color: C.muted }}>Rent paid over {termYears} years</div>
             <div style={{ marginTop: 10, fontFamily: FONT_DISPLAY, fontSize: 30, fontWeight: 700, color: C.navy, letterSpacing: "-0.02em" }}>{euro(rentPaid)}</div>
-            <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: C.neutralPill, overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${(rentPaid / max) * 100}%`, background: C.sage, borderRadius: 999, transition: "width .3s ease" }} />
+            <div style={{ marginTop: 10, height: 8, borderRadius: 2, background: C.neutralPill, overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(rentPaid / max) * 100}%`, background: C.sage, borderRadius: 2, transition: "width .3s ease" }} />
             </div>
             <div style={{ marginTop: "auto", paddingTop: 16, fontSize: 13, fontWeight: 500, color: C.muted }}>Gone, and you still don't own a home.</div>
           </div>
@@ -80,8 +80,8 @@ export function RentVsHomelyCalculator() {
             <div style={{ marginTop: 14, fontSize: 15, fontWeight: 600 }}>With Homely</div>
             <div style={{ marginTop: 2, fontSize: 12.5, color: "rgba(255,255,255,0.8)" }}>Value built from your payments</div>
             <div style={{ marginTop: 10, fontFamily: FONT_DISPLAY, fontSize: 30, fontWeight: 700, color: C.greenMid, letterSpacing: "-0.02em" }}>{euro(valueBuilt)}</div>
-            <div style={{ marginTop: 10, height: 8, borderRadius: 999, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
-              <div style={{ height: "100%", width: `${(valueBuilt / max) * 100}%`, background: C.greenMid, borderRadius: 999, transition: "width .3s ease" }} />
+            <div style={{ marginTop: 10, height: 8, borderRadius: 2, background: "rgba(255,255,255,0.1)", overflow: "hidden" }}>
+              <div style={{ height: "100%", width: `${(valueBuilt / max) * 100}%`, background: C.greenMid, borderRadius: 2, transition: "width .3s ease" }} />
             </div>
             <div style={{ marginTop: "auto", paddingTop: 16, fontSize: 13, fontWeight: 500, color: "rgba(255,255,255,0.9)" }}>
               A discount towards buying a <strong style={{ color: "#fff" }}>{euro(price)}</strong> home you live in from day one.
@@ -91,7 +91,7 @@ export function RentVsHomelyCalculator() {
       </div>
 
       <div style={{ marginTop: 14, fontSize: 11, color: C.muted, lineHeight: 1.55 }}>
-        Assumes your rent rises 2% a year. With Homely you'd also build a value-uplift discount — a share of any growth in the home's value over your term — on top of the figure shown. Figures are indicative.
+        Assumes your rent rises 2% a year. With Homely you'd also build a value-uplift discount, a share of any growth in the home's value over your term, on top of the figure shown. Figures are indicative.
       </div>
 
       <style>{`@media (max-width: 560px){ .hm-compare-grid{ grid-template-columns: 1fr !important; } }`}</style>

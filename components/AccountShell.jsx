@@ -117,7 +117,7 @@ export default function AccountShell({ children }) {
         </nav>
       </aside>
 
-      {/* Main column — green ground with a rounded content panel nested inside */}
+      {/* Main column, green ground with a rounded content panel nested inside */}
       <div className="hm-main" style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", background: C.greenDeep }}>
         {/* Top bar (sits on the green) */}
         <header style={{ height: 58, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "0 22px 0 26px" }}>
@@ -125,7 +125,7 @@ export default function AccountShell({ children }) {
           <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
             <button aria-label="Notifications" style={iconBtn}><Icon name="bell" color="#CFE0D5" size={17} /></button>
             <div style={{ display: "flex", alignItems: "center", gap: 10, paddingLeft: 6 }} className="hm-userchip">
-              <div aria-hidden style={{ width: 34, height: 34, borderRadius: 999, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
+              <div aria-hidden style={{ width: 34, height: 34, borderRadius: 2, background: "rgba(255,255,255,0.16)", color: "#fff", display: "grid", placeItems: "center", fontWeight: 600, fontSize: 13 }}>{user?.initials}</div>
               <div style={{ lineHeight: 1.2 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: "#F5F1E6" }}>{user?.fullName}</div>
                 <button type="button" onClick={async () => { await signOut(); router.replace("/login"); }} style={{ background: "none", border: "none", padding: 0, color: C.sage, fontSize: 12, cursor: "pointer", fontFamily: FONT }}>Sign out</button>
@@ -134,15 +134,15 @@ export default function AccountShell({ children }) {
           </div>
         </header>
 
-        {/* The content panel — curves in at the top-left, own scroll */}
+        {/* The content panel, curves in at the top-left, own scroll */}
         <main className="hm-panel"><div className="hm-panel-inner">{children}</div></main>
       </div>
 
-      {/* Mobile "More" sheet — every section reachable on a phone */}
+      {/* Mobile "More" sheet, every section reachable on a phone */}
       {moreOpen && (
         <div className="hm-more-sheet" onClick={() => setMoreOpen(false)}>
           <div className="hm-more-panel" onClick={(e) => e.stopPropagation()}>
-            <div style={{ width: 36, height: 4, borderRadius: 999, background: C.line, margin: "0 auto 14px" }} />
+            <div style={{ width: 36, height: 4, borderRadius: 2, background: C.line, margin: "0 auto 14px" }} />
             {NAV.map((item) => {
               const active = isActive(item.href);
               return (
@@ -220,4 +220,4 @@ export default function AccountShell({ children }) {
   );
 }
 
-const iconBtn = { width: 34, height: 34, borderRadius: 999, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };
+const iconBtn = { width: 34, height: 34, borderRadius: 2, border: `1px solid rgba(255,255,255,0.16)`, background: "rgba(255,255,255,0.10)", display: "grid", placeItems: "center", cursor: "pointer" };

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { C, FONT, RADIUS } from "@/lib/theme";
 import { getHomes } from "@/lib/homes";
 
-// Global search in the account top bar — jumps to a section or an available home.
+// Global search in the account top bar, jumps to a section or an available home.
 export default function HeaderSearch({ sections = [] }) {
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -36,7 +36,7 @@ export default function HeaderSearch({ sections = [] }) {
 
   return (
     <form onSubmit={onSubmit} ref={boxRef} style={{ position: "relative", flex: 1, maxWidth: 440 }} role="search">
-      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 8, padding: "0 11px", height: 36 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "rgba(255,255,255,0.12)", border: "1px solid rgba(255,255,255,0.16)", borderRadius: 2, padding: "0 11px", height: 36 }}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#CFE0D5" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="7" /><path d="m20 20-3-3" /></svg>
         <input
           value={q}
@@ -68,7 +68,7 @@ export default function HeaderSearch({ sections = [] }) {
 function Group({ title, children }) {
   return (
     <div>
-      <div style={{ padding: "9px 14px 4px", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.07em", textTransform: "uppercase", color: C.muted }}>{title}</div>
+      <div style={{ padding: "9px 14px 4px", fontSize: 10.5, fontWeight: 700, color: C.muted }}>{title}</div>
       {children}
     </div>
   );

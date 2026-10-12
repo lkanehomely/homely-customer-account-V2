@@ -12,8 +12,8 @@ import { P, PFONT, PSERIF } from "@/lib/partnerTheme";
 import { getPartnerProperty, cashflow, STATUS_META, MGMT_FEE_PCT, LOAN_RATE_PCT } from "@/lib/partners";
 import { marksFromProperties } from "@/lib/partnerPayments";
 
-const euro = (n) => (n == null || isNaN(n) ? "—" : "€" + Math.round(n).toLocaleString("en-IE"));
-const date = (d) => (d ? new Date(d).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }) : "—");
+const euro = (n) => (n == null || isNaN(n) ? "–" : "€" + Math.round(n).toLocaleString("en-IE"));
+const date = (d) => (d ? new Date(d).toLocaleDateString("en-IE", { day: "numeric", month: "long", year: "numeric" }) : "–");
 
 export default function PartnerPropertyPL() {
   const { id } = useParams();
@@ -46,12 +46,12 @@ export default function PartnerPropertyPL() {
 
   return (
     <Page>
-      {/* Toolbar — hidden on print */}
+      {/* Toolbar, hidden on print */}
       <div className="pl-toolbar">
         <Link href={`/partner/portfolio/${p.id}`} style={{ fontSize: 13, color: P.muted, textDecoration: "none" }}>← Back to property</Link>
         <div style={{ display: "flex", gap: 10 }}>
           <button type="button" onClick={() => window.print()}
-            style={{ background: P.green, color: "#fff", border: "none", borderRadius: 999, padding: "9px 18px", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: PFONT }}>
+            style={{ background: P.green, color: "#fff", border: "none", borderRadius: 2, padding: "9px 18px", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: PFONT }}>
             Print / Save as PDF
           </button>
         </div>
@@ -61,7 +61,7 @@ export default function PartnerPropertyPL() {
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 18, borderBottom: `2px solid ${P.greenDark}`, paddingBottom: 18, marginBottom: 24 }}>
         <div>
           <div style={{ fontFamily: PSERIF, fontSize: 24, fontWeight: 600, color: P.greenDeep, letterSpacing: "-0.015em" }}>Homely</div>
-          <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: P.muted, marginTop: 2 }}>Partner statement</div>
+          <div style={{ fontSize: 10.5, fontWeight: 700, color: P.muted, marginTop: 2 }}>Partner statement</div>
         </div>
         <div style={{ textAlign: "right", fontSize: 11.5, color: P.muted, lineHeight: 1.5 }}>
           <div>Homely Technologies Limited</div>
@@ -127,7 +127,7 @@ export default function PartnerPropertyPL() {
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginTop: 10 }}>
           <Mini label="Net operating yield" value={`${cf.netYield.toFixed(1)}%`} />
           <Mini label="Cash-on-cash" value={`${cf.cashOnCash.toFixed(1)}%`} />
-          <Mini label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "—"} />
+          <Mini label="Debt service coverage" value={cf.dscr ? `${cf.dscr.toFixed(2)}×` : "–"} />
         </div>
       </section>
 
@@ -151,7 +151,7 @@ export default function PartnerPropertyPL() {
           <SectionLabel>Received payments</SectionLabel>
           <table style={{ ...plTable, marginTop: 6 }}>
             <thead>
-              <tr style={{ fontSize: 10, fontWeight: 700, color: P.muted, textTransform: "uppercase", letterSpacing: "0.06em" }}>
+              <tr style={{ fontSize: 10, fontWeight: 700, color: P.muted }}>
                 <th style={{ textAlign: "left", padding: "6px 10px", borderBottom: `1px solid ${P.line}` }}>Date</th>
                 <th style={{ textAlign: "left", padding: "6px 10px", borderBottom: `1px solid ${P.line}` }}>Description</th>
                 <th style={{ textAlign: "right", padding: "6px 10px", borderBottom: `1px solid ${P.line}` }}>Amount</th>
@@ -178,7 +178,7 @@ export default function PartnerPropertyPL() {
         <strong>Notes.</strong> This statement is produced for information only and
         is not a tax document. Received amounts reflect payments reconciled by
         Homely. The Net-to-equity block uses an {MGMT_FEE_PCT}% platform &amp;
-        management fee and an assumed {LOAN_RATE_PCT}% cost of debt — your
+        management fee and an assumed {LOAN_RATE_PCT}% cost of debt, your
         actual terms govern. For questions, email partners@ownhomely.com.
       </footer>
 
@@ -195,7 +195,7 @@ export default function PartnerPropertyPL() {
 function Page({ children }) {
   return (
     <div style={{ minHeight: "100vh", background: P.paper, color: P.ink, fontFamily: PFONT, padding: "28px 20px 48px" }}>
-      <div style={{ maxWidth: 820, margin: "0 auto", background: "#fff", border: `1px solid ${P.lineSoft}`, borderRadius: 16, padding: "32px 36px" }}>
+      <div style={{ maxWidth: 820, margin: "0 auto", background: "#fff", border: `1px solid ${P.lineSoft}`, borderRadius: 2, padding: "32px 36px" }}>
         {children}
       </div>
     </div>
@@ -203,7 +203,7 @@ function Page({ children }) {
 }
 
 function SectionLabel({ children, style }) {
-  return <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: P.muted, ...style }}>{children}</div>;
+  return <div style={{ fontSize: 10.5, fontWeight: 700, color: P.muted, ...style }}>{children}</div>;
 }
 
 const plTable = { width: "100%", borderCollapse: "collapse", marginTop: 8 };
@@ -247,8 +247,8 @@ function KvRow({ k, v }) {
 
 function Mini({ label, value }) {
   return (
-    <div style={{ background: P.paper, border: `1px solid ${P.lineSoft}`, borderRadius: 12, padding: "10px 12px" }}>
-      <div style={{ fontSize: 10, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: P.muted }}>{label}</div>
+    <div style={{ background: P.paper, border: `1px solid ${P.lineSoft}`, borderRadius: 2, padding: "10px 12px" }}>
+      <div style={{ fontSize: 10, fontWeight: 700, color: P.muted }}>{label}</div>
       <div style={{ fontFamily: PSERIF, fontSize: 18, fontWeight: 600, color: P.ink, marginTop: 2 }}>{value}</div>
     </div>
   );

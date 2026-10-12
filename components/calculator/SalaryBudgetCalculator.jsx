@@ -7,14 +7,14 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { netAnnualIncome, priceForMonthly } from "@/lib/calculator";
 import { getHomes } from "@/lib/homes";
 
-// Lowest monthly cost for a listing — min across unit rents for a dev, else monthly.
+// Lowest monthly cost for a listing, min across unit rents for a dev, else monthly.
 function lowestMonthly(h) {
   const unitRents = (h.types || []).map((u) => u.rent).filter((n) => typeof n === "number");
   if (unitRents.length) return Math.min(...unitRents);
   return h.monthly;
 }
 
-// Mirrors homely-website's SalaryBudgetCalculator — "Budget from salary" tab.
+// Mirrors homely-website's SalaryBudgetCalculator, "Budget from salary" tab.
 // Start from gross salary (single or joint) OR enter take-home directly, then
 // see three budget tiers (cautious / balanced / stretch) and what each affords.
 
@@ -71,10 +71,10 @@ export function SalaryBudgetCalculator() {
         <div style={{ fontSize: 13, color: C.muted, marginTop: 2 }}>We'll estimate your take-home pay and what it means for your budget.</div>
 
         {/* Single / Joint */}
-        <div style={{ marginTop: 18, display: "inline-flex", background: C.greenTint, borderRadius: 999, padding: 4 }}>
+        <div style={{ marginTop: 18, display: "inline-flex", background: C.greenTint, borderRadius: 2, padding: 4 }}>
           {[{ k: false, label: "Just me" }, { k: true, label: "Joint" }].map((o) => (
             <button key={String(o.k)} type="button" onClick={() => setJoint(o.k)} aria-pressed={joint === o.k}
-              style={{ borderRadius: 999, padding: "6px 16px", fontSize: 13, fontWeight: 500, fontFamily: FONT, cursor: "pointer", border: "none",
+              style={{ borderRadius: 2, padding: "6px 16px", fontSize: 13, fontWeight: 500, fontFamily: FONT, cursor: "pointer", border: "none",
                 background: joint === o.k ? C.green : "transparent",
                 color: joint === o.k ? "#fff" : C.greenDark,
                 transition: "background .15s ease, color .15s ease" }}>
@@ -127,7 +127,7 @@ export function SalaryBudgetCalculator() {
               boxShadow: t.featured ? "0 6px 16px rgba(0,0,0,0.2)" : "none",
               border: t.featured ? `2px solid ${C.greenMid}` : "none",
             }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase",
+              <div style={{ fontSize: 10.5, fontWeight: 700,
                 color: t.featured ? C.green : "rgba(255,255,255,0.8)" }}>{t.label}</div>
               <div style={{ fontSize: 10.5, marginTop: 2, color: t.featured ? C.muted : "rgba(255,255,255,0.6)" }}>{t.note}</div>
               <div style={{ marginTop: 10, fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, lineHeight: 1,
@@ -148,13 +148,13 @@ export function SalaryBudgetCalculator() {
 
         <div style={{ marginTop: 14, background: "rgba(255,255,255,0.05)", borderRadius: RADIUS.md, padding: 12, display: "flex", gap: 8, fontSize: 11.5, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>
           <span style={{ color: C.greenMid, flexShrink: 0 }}>ⓘ</span>
-          <span>With rent-to-own, a good chunk of your monthly cost is really <strong style={{ color: "#fff" }}>building value towards owning</strong>, not just rent — so a higher share of income can make sense than a standard mortgage.</span>
+          <span>With rent-to-own, a good chunk of your monthly cost is really <strong style={{ color: "#fff" }}>building value towards owning</strong>, not just rent, so a higher share of income can make sense than a standard mortgage.</span>
         </div>
 
         <div style={{ marginTop: 10, border: "1px solid rgba(158,194,168,0.3)", background: "rgba(0,0,0,0.2)", borderRadius: RADIUS.md, padding: 12 }}>
           <div style={{ fontSize: 13, fontWeight: 600, color: "#fff" }}>Could you comfortably live on what's left?</div>
           <div style={{ marginTop: 4, fontSize: 11.5, color: "rgba(255,255,255,0.8)", lineHeight: 1.5 }}>
-            Only you know your real outgoings — bills, childcare, savings, life. These figures are indicative and not financial advice. Please speak to a qualified financial advisor before committing to anything.
+            Only you know your real outgoings, bills, childcare, savings, life. These figures are indicative and not financial advice. Please speak to a qualified financial advisor before committing to anything.
           </div>
         </div>
       </div>
@@ -162,7 +162,7 @@ export function SalaryBudgetCalculator() {
       <style>{`@media (max-width: 560px){ .hm-tier-grid{ grid-template-columns: 1fr !important; } }`}</style>
     </div>
 
-    {/* Homes within your budget — matched against the Balanced 40% tier */}
+    {/* Homes within your budget, matched against the Balanced 40% tier */}
     {matches.homes.length > 0 && (
       <div style={{ background: C.surface, border: `1px solid ${C.lineSoft}`, borderRadius: RADIUS.lg, padding: 22 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 4 }}>
@@ -174,7 +174,7 @@ export function SalaryBudgetCalculator() {
         <div style={{ fontSize: 12.5, color: C.muted, marginBottom: 14 }}>
           {matches.kind === "in"
             ? `Homes with a monthly cost within your ${euro(balancedBudget)}/mo Balanced budget.`
-            : `Nothing within your ${euro(balancedBudget)}/mo Balanced budget right now — here are the closest matches.`}
+            : `Nothing within your ${euro(balancedBudget)}/mo Balanced budget right now, here are the closest matches.`}
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 12 }}>
           {matches.homes.map(({ h, rent }) => (

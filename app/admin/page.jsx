@@ -55,7 +55,7 @@ export default function AdminHome() {
     <div>
       <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 18 }}>
         <div>
-          <div style={{ fontSize: 11.5, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: C.green }}>Customers</div>
+          <div style={{ fontSize: 11.5, fontWeight: 700, color: C.green }}>Customers</div>
           <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 26, fontWeight: 600, color: C.navy, margin: "4px 0 0" }}>All customers</h1>
         </div>
         <Button variant="primary" size="sm" onClick={openAdd}>+ Add customer</Button>
@@ -80,7 +80,7 @@ export default function AdminHome() {
         }
       >
         <p style={{ margin: "0 0 14px", fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
-          Creates the customer and emails them a magic link to sign into their account — no password needed. Re-sending to an existing email just sends a fresh link.
+          Creates the customer and emails them a magic link to sign into their account, no password needed. Re-sending to an existing email just sends a fresh link.
         </p>
         <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
           <label style={{ flex: 1 }}>
@@ -97,7 +97,7 @@ export default function AdminHome() {
           <input style={addInput} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="sarah@example.com"
             onKeyDown={(e) => { if (e.key === "Enter" && !addBusy) submitAdd(); }} />
         </label>
-        {addError && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 8, padding: "8px 11px", marginTop: 10 }}>{addError}</p>}
+        {addError && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10 }}>{addError}</p>}
       </Modal>
 
       {/* Stage summary */}
@@ -125,7 +125,7 @@ export default function AdminHome() {
       {/* Table (scrolls horizontally on narrow screens instead of clipping) */}
       <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg }}>
        <div style={{ minWidth: 680 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, letterSpacing: "0.05em", textTransform: "uppercase", color: C.muted }}>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, color: C.muted }}>
           <span>Customer</span><span>Stage</span><span>Property</span><span>Documents</span><span>Last active</span>
         </div>
         {filtered.map((c) => (
@@ -135,7 +135,7 @@ export default function AdminHome() {
               <div style={{ fontSize: 12, color: C.muted }}>{c.email}</div>
             </div>
             <span><Pill tone={STAGE_TONE[c.stage]}>{stageMeta(c.stage).label}</Pill></span>
-            <span style={{ fontSize: 13, color: c.assignedProperty ? C.ink : C.muted }}>{c.assignedProperty || "—"}</span>
+            <span style={{ fontSize: 13, color: c.assignedProperty ? C.ink : C.muted }}>{c.assignedProperty || "–"}</span>
             <span style={{ fontSize: 13, color: c.docs.done >= c.docs.total ? C.green : C.body }}>{c.docs.done}/{c.docs.total}{c.docs.done >= c.docs.total ? " ✓" : ""}</span>
             <span style={{ fontSize: 12.5, color: C.muted }}>{new Date(c.lastActive).toLocaleDateString("en-IE", { day: "numeric", month: "short" })}</span>
           </Link>

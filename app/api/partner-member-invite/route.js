@@ -31,7 +31,7 @@ export async function POST(req) {
     return NextResponse.json({ ok: false, error: "partnerId and valid email required" }, { status: 400 });
   }
 
-  // Authenticated client (reads the user's cookie) — we use it to check that
+  // Authenticated client (reads the user's cookie), we use it to check that
   // THEY are allowed to invite someone to this partner.
   const { createServerClient } = await import("@supabase/ssr");
   const cookieStore = await cookies();
@@ -63,7 +63,7 @@ export async function POST(req) {
   const admin = createClient(url, serviceKey, { auth: { autoRefreshToken: false, persistSession: false } });
   const { error } = await admin.auth.admin.inviteUserByEmail(email, redirectTo ? { redirectTo } : undefined);
   if (error) {
-    // 422 usually means the user already exists in auth — the DB trigger will
+    // 422 usually means the user already exists in auth, the DB trigger will
     // link them next time anyway, and the pending partner_members row is in
     // place, so treat as success for UX.
     if (/registered|exists|already/i.test(error.message || "")) {

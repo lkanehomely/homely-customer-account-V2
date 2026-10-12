@@ -12,7 +12,7 @@ export default function LegalPage({ title, lastUpdated, children }) {
       <header style={{ borderBottom: `1px solid ${C.line}`, background: C.surface }}>
         <div style={{ maxWidth: 920, margin: "0 auto", padding: "18px 22px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <Link href="/" style={{ textDecoration: "none", display: "inline-flex" }}>
-            <Logo height={22} color={C.green} />
+            <Logo height={22} color={C.navy} />
           </Link>
           <Link href="/login" style={{ fontSize: 13, color: C.green, textDecoration: "none", fontWeight: 600 }}>
             Back to account →
@@ -22,7 +22,7 @@ export default function LegalPage({ title, lastUpdated, children }) {
 
       {/* Content */}
       <main style={{ maxWidth: 760, margin: "0 auto", padding: "48px 22px 72px" }}>
-        <div style={{ fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.14em", color: C.green, fontWeight: 700, marginBottom: 10 }}>Legal</div>
+        <div style={{ fontSize: 11.5, color: C.green, fontWeight: 700, marginBottom: 10 }}>Legal</div>
         <h1 style={{ fontFamily: FONT_DISPLAY, fontSize: 36, fontWeight: 600, letterSpacing: "-0.01em", margin: 0, color: C.navy }}>{title}</h1>
         {lastUpdated && (
           <div style={{ fontSize: 13, color: C.muted, marginTop: 10 }}>

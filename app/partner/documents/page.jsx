@@ -39,10 +39,10 @@ export default function PartnerDocuments() {
     <div>
       <Eyebrow>Data room</Eyebrow>
       <H size={30} as="h1" style={{ margin: "8px 0 6px" }}>Reports &amp; documents</H>
-      <Muted style={{ marginBottom: 20 }}>Your agreements, BER certs, valuations and reports — also available on each property.</Muted>
+      <Muted style={{ marginBottom: 20 }}>Your agreements, BER certs, valuations and reports, also available on each property.</Muted>
 
       {/* Search */}
-      <div style={{ marginBottom: 16, display: "flex", gap: 10, alignItems: "center", background: P.surface, border: `1px solid ${P.line}`, borderRadius: 999, padding: "6px 14px", maxWidth: 440 }}>
+      <div style={{ marginBottom: 16, display: "flex", gap: 10, alignItems: "center", background: P.surface, border: `1px solid ${P.line}`, borderRadius: 2, padding: "6px 14px", maxWidth: 440 }}>
         <IconSearch />
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Search by document, category or property name"
@@ -78,7 +78,7 @@ function SearchResults({ groups, propName }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
       {groups.map((g) => (
         <div key={g.category}>
-          <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", color: P.muted, marginBottom: 8 }}>{g.category} · {g.docs.length}</div>
+          <div style={{ fontSize: 11, fontWeight: 700, color: P.muted, marginBottom: 8 }}>{g.category} · {g.docs.length}</div>
           <DocList docs={g.docs} propName={propName} />
         </div>
       ))}

@@ -61,7 +61,7 @@ export default function DocumentsPage() {
   const sections = [...SECTIONS];
   if (employment === "business") sections.push(BUSINESS_SECTION);
 
-  // The first still-to-do REQUIRED item, in section order — skips conditional
+  // The first still-to-do REQUIRED item, in section order, skips conditional
   // items so the nudge always points at something genuinely needed.
   const nextId = REQUIRED_ITEMS.find((i) => docs[i.id] === "needed" || docs[i.id] === "rejected")?.id;
 
@@ -77,7 +77,7 @@ export default function DocumentsPage() {
       <Eyebrow>Your application</Eyebrow>
       <H size={30} as="h1" style={{ marginTop: 4 }}>Documents</H>
       <Muted size={14} style={{ marginTop: 6, marginBottom: 18 }}>
-        Upload each item once. We check them as they come in — watch your progress fill up.
+        Upload each item once. We check them as they come in, watch your progress fill up.
       </Muted>
 
       {agreements.length > 0 && <AgreementsCard agreements={agreements} />}
@@ -97,26 +97,26 @@ export default function DocumentsPage() {
           </div>
           <span style={{ fontFamily: FONT_DISPLAY, fontSize: 20, fontWeight: 700, color: C.green }}>{pct}%</span>
         </div>
-        <div style={{ height: 10, background: "#fff", borderRadius: 999, overflow: "hidden", border: `1px solid ${C.line}` }}>
+        <div style={{ height: 10, background: "#fff", borderRadius: 2, overflow: "hidden", border: `1px solid ${C.line}` }}>
           <div style={{ height: "100%", width: `${pct}%`, background: C.green, transition: "width .4s ease" }} />
         </div>
       </div>
 
-      {/* Applicant details — shared with the account profile */}
+      {/* Applicant details, shared with the account profile */}
       {profile && (
         <Card style={{ marginBottom: 22 }}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 12 }}>
             <div>
               <H size={16}>Your details</H>
-              <Muted size={12.5} style={{ marginTop: 2 }}>Used on your application — kept in sync with your account.</Muted>
+              <Muted size={12.5} style={{ marginTop: 2 }}>Used on your application, kept in sync with your account.</Muted>
             </div>
             <Link href="/account/account" style={{ color: C.green, fontSize: 12.5, fontWeight: 600, textDecoration: "none", whiteSpace: "nowrap" }}>Edit in account →</Link>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "10px 20px" }}>
             <Detail label="Name" value={fullName(profile)} />
             <Detail label="Email" value={profile.email} />
-            <Detail label="Phone" value={profile.phone || "—"} />
-            <Detail label="Address" value={[profile.addressLine1, profile.addressCity, profile.addressCounty, profile.eircode].filter(Boolean).join(", ") || "—"} />
+            <Detail label="Phone" value={profile.phone || "–"} />
+            <Detail label="Address" value={[profile.addressLine1, profile.addressCity, profile.addressCounty, profile.eircode].filter(Boolean).join(", ") || "–"} />
             {profile.coApplicant?.name && <Detail label="Co-applicant" value={profile.coApplicant.name} />}
           </div>
         </Card>
@@ -167,12 +167,12 @@ export default function DocumentsPage() {
         ))}
         <div style={{ marginTop: 8 }}>
           {submitted ? (
-            <Pill tone="ok">✓ Submitted — we'll be in touch</Pill>
+            <Pill tone="ok">✓ Submitted, we'll be in touch</Pill>
           ) : (
             <Button variant="primary" disabled={!allConsented} onClick={() => setSubmitted(true)}>Sign and submit</Button>
           )}
           {!allConsented && !submitted && (
-            <Muted size={11.5} style={{ marginTop: 8 }}>Tick all three to submit.{DEMO_MODE && " (Demo — a real signature needs an audit trail; review with your legal advisor.)"}</Muted>
+            <Muted size={11.5} style={{ marginTop: 8 }}>Tick all three to submit.{DEMO_MODE && " (Demo, a real signature needs an audit trail; review with your legal advisor.)"}</Muted>
           )}
         </div>
       </Card>
@@ -183,7 +183,7 @@ export default function DocumentsPage() {
 function Detail({ label, value }) {
   return (
     <div>
-      <div style={{ fontSize: 11, color: C.muted, textTransform: "uppercase", letterSpacing: "0.05em", marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 11, color: C.muted, marginBottom: 2 }}>{label}</div>
       <div style={{ fontSize: 13.5, color: C.ink }}>{value}</div>
     </div>
   );
@@ -257,13 +257,13 @@ function AgreementRow({ a, first }) {
   };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 0", borderTop: first ? "none" : `1px solid ${C.lineSoft}` }}>
-      <div style={{ width: 32, height: 32, borderRadius: 8, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 10.5, fontWeight: 700 }}>PDF</div>
+      <div style={{ width: 32, height: 32, borderRadius: 2, background: C.greenTint, color: C.green, display: "grid", placeItems: "center", flexShrink: 0, fontSize: 10.5, fontWeight: 700 }}>PDF</div>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 13.5, fontWeight: 600, color: C.ink }}>{a.title}</div>
         <div style={{ fontSize: 11.5, color: C.muted }}>{a.category}{a.size ? ` · ${a.size}` : ""}</div>
       </div>
       <button type="button" onClick={open} disabled={busy}
-        style={{ border: `1px solid ${C.line}`, background: "#fff", color: err ? C.muted : C.ink, fontSize: 12.5, fontWeight: 600, padding: "7px 16px", borderRadius: 999, cursor: busy ? "default" : "pointer", fontFamily: FONT }}>
+        style={{ border: `1px solid ${C.line}`, background: "#fff", color: err ? C.muted : C.ink, fontSize: 12.5, fontWeight: 600, padding: "7px 16px", borderRadius: 2, cursor: busy ? "default" : "pointer", fontFamily: FONT }}>
         {busy ? "…" : err ? "Unavailable" : "Download"}
       </button>
     </div>

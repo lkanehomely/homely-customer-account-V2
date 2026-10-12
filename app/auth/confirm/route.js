@@ -4,7 +4,7 @@
 // Handles both link styles:
 //   • token_hash + type  → verifyOtp  (cross-device safe: works when the person
 //                           clicks the link on a different device than the one
-//                           that generated it — e.g. a staff-sent invite). This
+//                           that generated it, e.g. a staff-sent invite). This
 //                           needs the email template to use {{ .TokenHash }}.
 //   • code               → exchangeCodeForSession (PKCE; same-browser only, the
 //                           default template style).
@@ -33,7 +33,7 @@ export async function GET(request) {
   if (error) {
     return NextResponse.redirect(`${origin}/login?error=link_expired`);
   }
-  // New magic-link/invite users have no password yet — nudge them to set one.
+  // New magic-link/invite users have no password yet, nudge them to set one.
   const dest = next.startsWith("/") ? next : "/account";
   return NextResponse.redirect(`${origin}${dest}`);
 }

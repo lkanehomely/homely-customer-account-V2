@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { C, FONT, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
 
-// Shared UI kit — Design System v2. Serif display, forest/coral palette.
+// Shared UI kit, Design System v2. Serif display, forest/coral palette.
 
 export function Card({ children, style, pad = 18, ...rest }) {
   return (

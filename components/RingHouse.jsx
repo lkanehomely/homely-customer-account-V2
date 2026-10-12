@@ -1,16 +1,16 @@
-// RingHouse — the signature Homely progress piece. A segmented ring around a
+// RingHouse, the signature Homely progress piece. A segmented ring around a
 // house that fills as rent-to-own payments accrue; closes into a solid ring with
 // a filled house at completion. Reused on the dashboard, journey and milestones.
 // Ported from the approved prototype, re-skinned to Homely brand tokens.
 
 const PALETTES = {
-  // green on light — default
-  green: { track: "#D5E2D3", fill: "#2E5A42", house: "#1E2A22", done: "#2E5A42", door: "#E7EEE4" },
-  plain: { track: "#E7E3D6", fill: "#2E5A42", house: "#1E2A22", done: "#2E5A42", door: "#FFFFFF" },
+  // green on light, default
+  green: { track: "#D7EBDE", fill: "#176B43", house: "#0A1338", done: "#176B43", door: "#ECF7F0" },
+  plain: { track: "#E5DFD2", fill: "#176B43", house: "#0A1338", done: "#176B43", door: "#FFFFFF" },
   gold: { track: "#F2DCAE", fill: "#8A5A00", house: "#5A3B0B", done: "#5A3B0B", door: "#FBF1DE" },
-  onDark: { track: "#3B6650", fill: "#EFC9CC", house: "#EFEAD9", done: "#EFC9CC", door: "#163A2B" },
-  // coral ring on the forest-green hero banner
-  coral: { track: "#3B6650", fill: "#E09AA0", house: "#F3EEDF", done: "#E09AA0", door: "#163A2B" },
+  onDark: { track: "#2E5A47", fill: "#6FBD92", house: "#F3EFE7", done: "#6FBD92", door: "#0E3826" },
+  // mint ring on the forest-green hero banner (brand: mint is the accent on dark)
+  coral: { track: "#2E5A47", fill: "#6FBD92", house: "#F3EFE7", done: "#6FBD92", door: "#062017" },
 };
 
 export default function RingHouse({ n = 0, total = 48, palette = "green", size = 210 }) {
@@ -96,7 +96,7 @@ export default function RingHouse({ n = 0, total = 48, palette = "green", size =
       role="img"
       aria-label={
         complete
-          ? "Completed circle around a filled house — home owned"
+          ? "Completed circle around a filled house, home owned"
           : `Progress circle, ${n} of ${total} payments made`
       }
     >

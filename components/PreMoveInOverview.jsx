@@ -32,7 +32,7 @@ export default function PreMoveInOverview({ journey, stage }) {
       setProfileDone(!!(p.phone && p.dob && p.addressLine1));
       setPref(p.homePreference);
       // Greet by the real profile name; if the profile is still sparse (new
-      // user), fall back to the signed-in identity, then a neutral "there" —
+      // user), fall back to the signed-in identity, then a neutral "there",
       // never the demo persona.
       if (p.firstName) setFirstName(p.firstName);
       else { const u = await currentUser(); if (u?.name) setFirstName(u.name); }
@@ -48,13 +48,13 @@ export default function PreMoveInOverview({ journey, stage }) {
   const clearPref = () => { setPref(null); saveProfile({ homePreference: null }); };
 
   const subtitle = approved
-    ? "Great news — you're approved and we're securing your home."
-    : "Let's get you application-ready — upload your documents and choose how you'd like to find your home.";
+    ? "Great news, you're approved and we're securing your home."
+    : "Let's get you application-ready, upload your documents and choose how you'd like to find your home.";
 
   const tasks = [
     { done: profileDone, title: "Complete your details", desc: "Confirm your contact and personal details.", href: "/account/account", cta: "Review details" },
     { done: docsComplete, title: "Upload your documents", desc: `${doc.done} of ${doc.total} in. We need these to assess you.`, href: "/account/documents", cta: docsComplete ? "View documents" : "Upload documents", primary: !docsComplete },
-    { done: !!pref, title: "Choose how you'll find your home", desc: prefInfo ? prefInfo.label : "Our available homes, or your own — we'll assess it.", href: null, cta: null },
+    { done: !!pref, title: "Choose how you'll find your home", desc: prefInfo ? prefInfo.label : "Our available homes, or your own, we'll assess it.", href: null, cta: null },
     { done: counts.viewings > 0, title: "Explore homes & book a viewing", desc: counts.saved ? `${counts.saved} saved · ${counts.viewings} viewing${counts.viewings === 1 ? "" : "s"} booked` : "Browse available homes and save your favourites.", href: "/account/homes", cta: "Browse homes" },
   ];
   const tasksDone = tasks.filter((t) => t.done).length;
@@ -65,7 +65,7 @@ export default function PreMoveInOverview({ journey, stage }) {
       <H size={30} as="h1" style={{ marginTop: 4 }}>Hi {firstName} 👋</H>
       <Muted size={14.5} style={{ marginTop: 6, marginBottom: 18 }}>{subtitle}</Muted>
 
-      {/* Stage stepper (up to moved-in) — the "where you are" lens */}
+      {/* Stage stepper (up to moved-in), the "where you are" lens */}
       <Card pad={20} style={{ marginBottom: 18 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
           <Eyebrow>Where you are</Eyebrow>
@@ -74,7 +74,7 @@ export default function PreMoveInOverview({ journey, stage }) {
         <div style={{ display: "flex", gap: 6 }}>
           {STAGES.slice(0, 3).map((s, i) => (
             <div key={s.id} style={{ flex: 1 }}>
-              <div style={{ height: 6, borderRadius: 999, background: i <= idx ? C.green : C.line, transition: "background .3s ease" }} />
+              <div style={{ height: 6, borderRadius: 2, background: i <= idx ? C.green : C.line, transition: "background .3s ease" }} />
               <div style={{ fontSize: 11.5, marginTop: 7, color: i === idx ? C.navy : C.muted, fontWeight: i === idx ? 700 : 500 }}>{s.short}</div>
             </div>
           ))}
@@ -89,7 +89,7 @@ export default function PreMoveInOverview({ journey, stage }) {
           {!pref ? (
             <Card style={{ marginBottom: 18 }} pad={20}>
               <H size={18}>How would you like to find your home?</H>
-              <Muted size={13} style={{ marginTop: 4, marginBottom: 14 }}>This shapes your timeline — you can change it any time.</Muted>
+              <Muted size={13} style={{ marginTop: 4, marginBottom: 14 }}>This shapes your timeline, you can change it any time.</Muted>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }} className="hm-pref-grid">
                 {Object.values(HOME_PREFERENCES).map((p) => (
                   <button key={p.id} type="button" onClick={() => choose(p.id)}
@@ -115,7 +115,7 @@ export default function PreMoveInOverview({ journey, stage }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {tasks.map((t, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 14px", borderRadius: RADIUS.md, border: `1px solid ${t.done ? C.lineSoft : C.line}`, background: t.done ? C.greenTint : C.surface }}>
-                  <span style={{ width: 26, height: 26, borderRadius: 999, flexShrink: 0, display: "grid", placeItems: "center", background: t.done ? C.green : C.surface, border: `2px solid ${t.done ? C.green : C.line}` }}>
+                  <span style={{ width: 26, height: 26, borderRadius: 2, flexShrink: 0, display: "grid", placeItems: "center", background: t.done ? C.green : C.surface, border: `2px solid ${t.done ? C.green : C.line}` }}>
                     {t.done ? <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5"/></svg> : <span style={{ fontSize: 12, color: C.muted, fontWeight: 700 }}>{i + 1}</span>}
                   </span>
                   <div style={{ flex: 1, minWidth: 0 }}>
@@ -168,7 +168,7 @@ function Timeline({ info, onChange }) {
             <div key={i} style={{ position: "relative", paddingBottom: last ? 0 : 14 }}>
               {!last && <span style={{ position: "absolute", left: 8, top: 20, bottom: 0, width: 2, background: "#EEC9CD" }} />}
               <div style={{ display: "flex", gap: 12 }}>
-                <span style={{ width: 18, height: 18, borderRadius: 999, background: "#fff", border: `2px solid ${C.coral}`, flexShrink: 0, zIndex: 1, marginTop: 1 }} />
+                <span style={{ width: 18, height: 18, borderRadius: 2, background: "#fff", border: `2px solid ${C.coral}`, flexShrink: 0, zIndex: 1, marginTop: 1 }} />
                 <div style={{ flex: 1 }}>
                   <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 7, fontSize: 13.5, color: C.ink, fontWeight: 500 }}>
@@ -176,7 +176,7 @@ function Timeline({ info, onChange }) {
                       {s.info && (
                         <button type="button" onClick={() => setOpen((o) => ({ ...o, [i]: !o[i] }))}
                           aria-label={`More about "${s.label}"`} aria-expanded={isOpen}
-                          style={{ width: 17, height: 17, borderRadius: 999, border: `1px solid ${C.coral}`, background: isOpen ? C.coral : "transparent", color: isOpen ? "#fff" : C.coralInk, fontSize: 11, fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif", cursor: "pointer", display: "grid", placeItems: "center", lineHeight: 1, padding: 0 }}>i</button>
+                          style={{ width: 17, height: 17, borderRadius: 2, border: `1px solid ${C.coral}`, background: isOpen ? C.coral : "transparent", color: isOpen ? "#fff" : C.coralInk, fontSize: 11, fontWeight: 700, fontStyle: "italic", fontFamily: "Georgia, serif", cursor: "pointer", display: "grid", placeItems: "center", lineHeight: 1, padding: 0 }}>i</button>
                       )}
                     </span>
                     {s.note && <span style={{ fontSize: 12, color: C.coralInk, fontWeight: 600 }}>{s.note}</span>}
@@ -196,7 +196,7 @@ function Timeline({ info, onChange }) {
   );
 }
 
-// Approved & matched — home secured, awaiting move-in.
+// Approved & matched, home secured, awaiting move-in.
 function ApprovedHome({ journey, pref }) {
   const info = pref ? HOME_PREFERENCES[pref] : null;
   return (
