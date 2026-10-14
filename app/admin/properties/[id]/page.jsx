@@ -45,6 +45,7 @@ export default function AdminPropertyEditor() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
+  const [uploadingUnit, setUploadingUnit] = useState(null);
 
   useEffect(() => {
     if (isNew) return;
@@ -76,6 +77,18 @@ export default function AdminPropertyEditor() {
       const url = await uploadHomePhoto(effectiveId, file);
       set({ gallery: [...(h.gallery || []), url], photo: h.photo || url });
     } catch (err) { setError(err.message); } finally { setBusy(false); }
+  };
+
+  const onUploadUnit = async (i, e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!effectiveId) { setError("Set a name/slug before uploading photos."); return; }
+    setError(null); setUploadingUnit(i);
+    try {
+      const url = await uploadHomePhoto(effectiveId, file);
+      updateType(h, set, i, { image: url });
+    } catch (err) { setError(err.message); } finally { setUploadingUnit(null); }
   };
 
   const removePhoto = (url) => {
@@ -156,10 +169,22 @@ export default function AdminPropertyEditor() {
                   <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
                   <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Option fee (€)" />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
                   <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
                   <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
-                  <input style={inpSm} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Image URL" />
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  {t.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={t.image} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 2, border: "1px solid #E7E7EA", flexShrink: 0 }} />
+                  ) : (
+                    <div style={{ width: 40, height: 40, borderRadius: 2, border: "1px dashed #D5D5DA", background: "#fff", flexShrink: 0 }} />
+                  )}
+                  <input style={{ ...inpSm, flex: 1 }} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Unit photo — paste an image URL or upload →" />
+                  <label style={{ ...btnGhost, margin: 0, whiteSpace: "nowrap", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled || uploadingUnit !== null ? 0.6 : 1 }}>
+                    {uploadingUnit === i ? "Uploading…" : "Upload"}
+                    <input type="file" accept="image/*" disabled={disabled || uploadingUnit !== null} onChange={(e) => onUploadUnit(i, e)} style={{ display: "none" }} />
+                  </label>
                 </div>
               </div>
             ))}
