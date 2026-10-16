@@ -98,9 +98,21 @@ export default function AdminPropertyEditor() {
     updateType(h, set, i, { gallery: cur.filter((u) => u !== url) });
   };
 
+  // Make a unit photo the cover: move it to the front of that unit's gallery.
+  const setUnitCover = (i, url) => {
+    const cur = h.types[i]?.gallery || [];
+    updateType(h, set, i, { gallery: [url, ...cur.filter((u) => u !== url)] });
+  };
+
   const removePhoto = (url) => {
     const gallery = (h.gallery || []).filter((g) => g !== url);
     set({ gallery, photo: h.photo === url ? gallery[0] || "" : h.photo });
+  };
+
+  // Make a photo the hero: move it to the front of the gallery and sync `photo`.
+  const setHeroPhoto = (url) => {
+    const gallery = [url, ...(h.gallery || []).filter((g) => g !== url)];
+    set({ gallery, photo: url });
   };
 
   const save = async () => {
@@ -181,13 +193,17 @@ export default function AdminPropertyEditor() {
                   <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Unit photos (first = cover) — these are the only images shown on this unit&apos;s page.</div>
+                  <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Unit photos — these are the only images shown on this unit&apos;s page. The cover is shown first; use <strong>Set cover</strong> to choose which.</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     {(t.gallery || []).map((url, gi) => (
-                      <div key={url + gi} style={{ position: "relative", width: 64, height: 48, borderRadius: 2, overflow: "hidden", border: gi === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA", flexShrink: 0 }}>
+                      <div key={url + gi} style={{ position: "relative", width: 72, height: 54, borderRadius: 2, overflow: "hidden", border: gi === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA", flexShrink: 0 }}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                        {gi === 0 && <span style={{ position: "absolute", top: 2, left: 2, background: C.green, color: "#fff", fontSize: 8, fontWeight: 700, padding: "0 4px", borderRadius: 2 }}>COVER</span>}
+                        {gi === 0 ? (
+                          <span style={{ position: "absolute", top: 2, left: 2, background: C.green, color: "#fff", fontSize: 8, fontWeight: 700, padding: "0 4px", borderRadius: 2 }}>COVER</span>
+                        ) : (
+                          <button type="button" onClick={() => setUnitCover(i, url)} style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: "rgba(0,0,0,0.62)", color: "#fff", border: "none", fontSize: 8, fontWeight: 700, letterSpacing: 0.3, padding: "2px 0", cursor: "pointer", fontFamily: FONT }}>SET COVER</button>
+                        )}
                         <button type="button" onClick={() => removeUnitPhoto(i, url)} style={{ position: "absolute", top: 2, right: 2, width: 15, height: 15, borderRadius: 2, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 11, cursor: "pointer", lineHeight: 1 }}>×</button>
                       </div>
                     ))}
@@ -262,13 +278,17 @@ export default function AdminPropertyEditor() {
       </Section>
 
       <Section title="Photos">
-        <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>The first photo is the cover. Uploads go to the public homes-media bucket.</p>
+        <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>The hero photo (marked <strong>HERO</strong>) is shown on the listing card and at the top of the detail page. Use <strong>Set as hero</strong> on any photo to choose it. Uploads go to the public homes-media bucket.</p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
           {(h.gallery || []).map((url, i) => (
             <div key={url} style={{ position: "relative", width: 120, height: 84, borderRadius: 2, overflow: "hidden", border: i === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA" }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-              {i === 0 && <span style={{ position: "absolute", top: 4, left: 4, background: C.green, color: "#fff", fontSize: 9.5, fontWeight: 700, padding: "1px 6px", borderRadius: 2 }}>COVER</span>}
+              {i === 0 ? (
+                <span style={{ position: "absolute", top: 4, left: 4, background: C.green, color: "#fff", fontSize: 9.5, fontWeight: 700, padding: "1px 6px", borderRadius: 2 }}>HERO</span>
+              ) : (
+                <button type="button" onClick={() => setHeroPhoto(url)} style={{ position: "absolute", left: 4, bottom: 4, background: "rgba(0,0,0,0.62)", color: "#fff", border: "none", fontSize: 9.5, fontWeight: 600, padding: "3px 8px", borderRadius: 2, cursor: "pointer", fontFamily: FONT }}>Set as hero</button>
+              )}
               <button type="button" onClick={() => removePhoto(url)} style={{ position: "absolute", top: 4, right: 4, width: 18, height: 18, borderRadius: 2, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 12, cursor: "pointer", lineHeight: 1 }}>×</button>
             </div>
           ))}
