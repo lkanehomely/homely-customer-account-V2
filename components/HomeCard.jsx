@@ -27,14 +27,11 @@ export default function HomeCard({ home, onChange }) {
 
   const canView = home.status === "available" || home.status === "reserved";
   const offMarket = home.status === "sold" || home.status === "occupied" || home.status === "let";
-  const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : offMarket ? (home.status === "sold" ? "Sold" : "Occupied") : "From (indicative)";
+  const priceLabel = home.status === "coming-soon" ? (home.availableFrom ? `Available ${home.availableFrom}` : "Coming soon") : offMarket ? (home.status === "sold" ? "Purchased" : "Occupied") : "From (indicative)";
 
   // Multi-unit development: list the dev at summary level, show per-unit on detail.
   const isDev = (home.types?.length ?? 0) > 0;
   const unitTypeCount = isDev ? home.types.length : 0;
-  const unitsAvailable = isDev
-    ? home.types.map((u) => u.availableCount).filter((n) => typeof n === "number").reduce((a, b) => a + b, 0) || null
-    : null;
   const fromRent = isDev
     ? home.types.map((u) => u.rent).filter((n) => typeof n === "number").sort((a, b) => a - b)[0]
     : home.monthly;
@@ -55,11 +52,6 @@ export default function HomeCard({ home, onChange }) {
         <img src={home.photo} alt={home.name} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", filter: offMarket ? "grayscale(0.5)" : "none" }} />
         <div style={{ position: "absolute", top: 10, left: 10, display: "flex", gap: 6, flexWrap: "wrap" }}>
           <Pill tone={STATUS_TONE[home.status]}>{STATUS_LABEL[home.status]}</Pill>
-          {!offMarket && isDev && unitsAvailable ? (
-            <Pill tone="gold">{unitsAvailable} home{unitsAvailable === 1 ? "" : "s"} available</Pill>
-          ) : home.status === "available" && home.remaining ? (
-            <Pill tone="gold">{home.remaining}</Pill>
-          ) : null}
         </div>
         <button type="button" aria-label={saved ? "Remove from saved" : "Save home"} onClick={heart}
           style={{ position: "absolute", top: 8, right: 8, width: 34, height: 34, borderRadius: 2, border: "none", background: "rgba(255,255,255,0.92)", cursor: "pointer", display: "grid", placeItems: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}>

@@ -99,7 +99,7 @@ export default function PartnerPropertyDetail() {
             <div style={{ marginTop: 12 }}>
               <Row label="Occupier" value={p.occupier || "–"} />
               <Row label="Monthly rent" value={p.monthlyRent ? `${euro(p.monthlyRent)}/mo` : "–"} />
-              <Row label="Monthly option fee" value={p.monthlyOptionFee ? `${euro(p.monthlyOptionFee)}/mo` : "–"} />
+              <Row label="Monthly purchase option payment" value={p.monthlyOptionFee ? `${euro(p.monthlyOptionFee)}/mo` : "–"} />
               <Row label="Combined monthly" value={combined ? `${euro(combined)}/mo` : "–"} strong />
               <Row label="Upfront payment" value={euro(p.upfrontPayment)} />
               <Row label="Income to date" value={euro(p.incomeToDate)} />

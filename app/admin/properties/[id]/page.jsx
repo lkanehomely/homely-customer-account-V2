@@ -18,7 +18,7 @@ const STATUS_BUTTONS = [
   { value: "available",   label: "Available now" },
   { value: "reserved",    label: "Reserved" },
   { value: "occupied",    label: "Occupied" },
-  { value: "sold",        label: "Sold" },
+  { value: "sold",        label: "Purchased" },
 ];
 const OCCUPANCY_STATUSES = ["available", "reserved", "occupied", "purchased"];
 
@@ -31,7 +31,7 @@ const BLANK = {
 
 const BLANK_TYPE = {
   name: "", beds: "", propertyType: "", sizeSqm: "", status: "available",
-  rent: "", option: "", remaining: "", availableCount: "", image: "", spec: "", note: "",
+  rent: "", option: "", remaining: "", availableCount: "", image: "", gallery: [], spec: "", note: "",
 };
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -80,15 +80,22 @@ export default function AdminPropertyEditor() {
   };
 
   const onUploadUnit = async (i, e) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-    if (!file) return;
+    if (!files.length) return;
     if (!effectiveId) { setError("Set a name/slug before uploading photos."); return; }
     setError(null); setUploadingUnit(i);
     try {
-      const url = await uploadHomePhoto(effectiveId, file);
-      updateType(h, set, i, { image: url });
+      const urls = [];
+      for (const f of files) urls.push(await uploadHomePhoto(effectiveId, f));
+      const cur = h.types[i]?.gallery || [];
+      updateType(h, set, i, { gallery: [...cur, ...urls] });
     } catch (err) { setError(err.message); } finally { setUploadingUnit(null); }
+  };
+
+  const removeUnitPhoto = (i, url) => {
+    const cur = h.types[i]?.gallery || [];
+    updateType(h, set, i, { gallery: cur.filter((u) => u !== url) });
   };
 
   const removePhoto = (url) => {
@@ -167,24 +174,28 @@ export default function AdminPropertyEditor() {
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
                   <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
-                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Option fee (€)" />
+                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Purchase option payment (€)" />
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
                   <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
                   <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
                 </div>
-                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                  {t.image ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={t.image} alt="" style={{ width: 40, height: 40, objectFit: "cover", borderRadius: 2, border: "1px solid #E7E7EA", flexShrink: 0 }} />
-                  ) : (
-                    <div style={{ width: 40, height: 40, borderRadius: 2, border: "1px dashed #D5D5DA", background: "#fff", flexShrink: 0 }} />
-                  )}
-                  <input style={{ ...inpSm, flex: 1 }} value={t.image || ""} onChange={(e) => updateType(h, set, i, { image: e.target.value })} placeholder="Unit photo — paste an image URL or upload →" />
-                  <label style={{ ...btnGhost, margin: 0, whiteSpace: "nowrap", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled || uploadingUnit !== null ? 0.6 : 1 }}>
-                    {uploadingUnit === i ? "Uploading…" : "Upload"}
-                    <input type="file" accept="image/*" disabled={disabled || uploadingUnit !== null} onChange={(e) => onUploadUnit(i, e)} style={{ display: "none" }} />
-                  </label>
+                <div>
+                  <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Unit photos (first = cover) — these are the only images shown on this unit&apos;s page.</div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+                    {(t.gallery || []).map((url, gi) => (
+                      <div key={url + gi} style={{ position: "relative", width: 64, height: 48, borderRadius: 2, overflow: "hidden", border: gi === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA", flexShrink: 0 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                        {gi === 0 && <span style={{ position: "absolute", top: 2, left: 2, background: C.green, color: "#fff", fontSize: 8, fontWeight: 700, padding: "0 4px", borderRadius: 2 }}>COVER</span>}
+                        <button type="button" onClick={() => removeUnitPhoto(i, url)} style={{ position: "absolute", top: 2, right: 2, width: 15, height: 15, borderRadius: 2, border: "none", background: "rgba(0,0,0,0.55)", color: "#fff", fontSize: 11, cursor: "pointer", lineHeight: 1 }}>×</button>
+                      </div>
+                    ))}
+                    <label style={{ ...btnGhost, margin: 0, whiteSpace: "nowrap", cursor: disabled ? "not-allowed" : "pointer", opacity: disabled || uploadingUnit !== null ? 0.6 : 1 }}>
+                      {uploadingUnit === i ? "Uploading…" : "+ Photo"}
+                      <input type="file" accept="image/*" multiple disabled={disabled || uploadingUnit !== null} onChange={(e) => onUploadUnit(i, e)} style={{ display: "none" }} />
+                    </label>
+                  </div>
                 </div>
               </div>
             ))}
@@ -236,7 +247,7 @@ export default function AdminPropertyEditor() {
         </Row>
         <Row>
           <Field label="Monthly rent (€)"><input style={inp} type="number" value={h.monthly} onChange={(e) => set({ monthly: e.target.value })} placeholder="1800" /></Field>
-          <Field label="Option fee / month (€)"><input style={inp} type="number" value={h.option} onChange={(e) => set({ option: e.target.value })} placeholder="420" /></Field>
+          <Field label="Purchase option payment / month (€)"><input style={inp} type="number" value={h.option} onChange={(e) => set({ option: e.target.value })} placeholder="420" /></Field>
           <Field label="Price (€)"><input style={inp} type="number" value={h.price} onChange={(e) => set({ price: e.target.value })} placeholder="395000" /></Field>
           <Field label="Setup fee (€)"><input style={inp} type="number" value={h.setupFee} onChange={(e) => set({ setupFee: e.target.value })} placeholder="10000" /></Field>
         </Row>

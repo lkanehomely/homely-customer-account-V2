@@ -129,7 +129,7 @@ export default function HomeDetailPage() {
                 {home.types.map((t, i) => {
                   const specLine = t.spec || [t.beds, t.propertyType, t.sizeSqm ? `${t.sizeSqm} m²` : null].filter(Boolean).join(" · ");
                   const badge = t.status === "reserved" ? { tone: "navy", label: "Reserved" }
-                              : t.status === "sold" ? { tone: "navy", label: "Sold" }
+                              : t.status === "sold" ? { tone: "navy", label: "Purchased" }
                               : (typeof t.availableCount === "number" && t.availableCount > 0) ? { tone: "gold", label: `${t.availableCount} available` }
                               : t.remaining ? { tone: "gold", label: t.remaining }
                               : t.note ? { tone: /reserved/i.test(t.note) ? "navy" : "gold", label: t.note }
@@ -191,7 +191,7 @@ export default function HomeDetailPage() {
                 )
               ) : (
                 <div style={{ textAlign: "center", background: C.paper, border: `1px solid ${C.line}`, borderRadius: RADIUS.md, padding: "10px 12px" }}>
-                  <Muted size={12.5}>This home is {home.status === "sold" ? "now sold" : home.status === "occupied" || home.status === "let" ? "currently occupied" : "no longer available"}.</Muted>
+                  <Muted size={12.5}>{home.status === "sold" ? "This home has been purchased." : home.status === "occupied" || home.status === "let" ? "This home is currently occupied." : "This home is no longer available."}</Muted>
                 </div>
               )}
               <Button variant="ghost" full href={`/account/calculator?home=${home.id}`}>Estimate my plan</Button>

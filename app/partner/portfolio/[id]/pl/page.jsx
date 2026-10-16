@@ -101,7 +101,7 @@ export default function PartnerPropertyPL() {
         <table style={plTable}>
           <tbody>
             <Row label="Monthly rent (contracted)" value={euro(p.monthlyRent)} />
-            <Row label="Monthly option fee (contracted)" value={euro(p.monthlyOptionFee)} />
+            <Row label="Monthly purchase option payment (contracted)" value={euro(p.monthlyOptionFee)} />
             <Row label="Combined monthly" value={euro(p.monthlyRent + p.monthlyOptionFee)} strong />
             <Row label="Upfront payment" value={euro(p.upfrontPayment)} />
             <Row label="Received to date (reconciled)" value={euro(receivedTotal + (p.upfrontPayment || 0))} strong />

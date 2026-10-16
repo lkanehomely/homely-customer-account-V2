@@ -111,7 +111,7 @@ export default function PartnerPayments() {
       </Card>
 
       <Muted size={11.5} style={{ marginTop: 14 }}>
-        Amounts reflect the contracted rent and option fee per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received, a future Xero / bank-feed integration will do this automatically.
+        Amounts reflect the contracted rent and purchase option payment per the tenancy and purchase-option agreements. Payment processing is handled directly between you and the occupier. Marking a payment as paid flips its status to Received, a future Xero / bank-feed integration will do this automatically.
       </Muted>
     </div>
   );
