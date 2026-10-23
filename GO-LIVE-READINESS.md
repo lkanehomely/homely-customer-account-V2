@@ -41,9 +41,9 @@ The app was built prototype-first, and several screens still fall back to hardco
 - **B2 — Vercel env-var action (not code).** `POST /api/partner-member-invite` needs `SUPABASE_SERVICE_ROLE_KEY`; without it it returns 500 and the invitee never gets a magic link (`route.js:23-25`). The route already fails clearly. **Action:** set `SUPABASE_SERVICE_ROLE_KEY` in Vercel (Production + Preview) — `SUBDOMAIN-SETUP.md` has been corrected (it previously said "leave unset"). *(Partner/customer OTP sign-in does not need it — only team-member invites do.)*
 - **B3 — ✅ FIXED (apply migration).** `0029_partner_docs_member_read.sql` widens the `partner-docs` storage read policy from primary-owner-only to `my_partner_ids()`, matching the table RLS, so invited accountants/solicitors can download. **Action:** apply the migration to the live Supabase project.
 
-### C. Legal pages are drafts, not final
+### C. Legal pages — ✅ FIXED (not yet deployed)
 
-`/privacy` and `/terms` render a visible **"Scaffold — working first draft"** banner and multiple **`[TBC]`** markers (company number, processor list, international transfers, retention periods, liability clause). These can't be public as-is and need legal sign-off. (Consistent with the website's own legal-sign-off item.)
+`/privacy` and `/terms` previously rendered a visible **"Scaffold — working first draft"** banner and six **`[TBC]`** markers. As of 23 Oct 2026 (content signed off): both scaffold banners removed, the company number filled in (**724457**), the CRM processor corrected to **HubSpot**, and the processor/international-transfer/retention/liability notes cleared (wording confirmed final). Build passes. Not yet merged to `main`/production.
 
 ---
 

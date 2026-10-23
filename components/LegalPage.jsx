@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import Logo from "@/components/brand/Logo";
-import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
+import { C, FONT, FONT_DISPLAY } from "@/lib/theme";
 
 export default function LegalPage({ title, lastUpdated, children }) {
   return (
@@ -77,18 +77,25 @@ export default function LegalPage({ title, lastUpdated, children }) {
           text-underline-offset: 2px;
         }
         .legal-prose strong { color: ${C.navy}; font-weight: 600; }
-        .legal-prose .todo {
-          display: block;
-          background: ${C.coralSoft};
-          border-left: 3px solid ${C.coralInk};
-          border-radius: ${RADIUS.sm}px;
-          padding: 10px 14px;
-          font-size: 13.5px;
-          color: ${C.coralInk};
-          margin: 10px 0 18px;
-          line-height: 1.55;
+        .legal-prose table {
+          width: 100%;
+          border-collapse: collapse;
+          margin: 4px 0 18px;
+          font-size: 14.5px;
         }
-        .legal-prose .todo b { color: ${C.navy}; }
+        .legal-prose th, .legal-prose td {
+          text-align: left;
+          padding: 9px 12px;
+          border: 1px solid ${C.line};
+          vertical-align: top;
+          color: ${C.body};
+          line-height: 1.5;
+        }
+        .legal-prose th {
+          background: ${C.surface};
+          color: ${C.navy};
+          font-weight: 600;
+        }
       `}</style>
     </div>
   );

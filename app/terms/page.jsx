@@ -9,14 +9,6 @@ export const metadata = {
 export default function Terms() {
   return (
     <LegalPage title="Terms of Use" lastUpdated="October 2026">
-      <p className="todo">
-        <b>Scaffold.</b> This is a working first draft to be reviewed and finalised
-        by Homely Technologies Limited before go-live. The remaining <b>[TBC]</b>
-        markers (company number and final liability clause) need legal sign-off.
-        These terms govern use of the account app and partner portal, your
-        separate rent-to-own tenancy, purchase and partnership agreements are
-        covered by their own contracts.
-      </p>
 
       <h2>1. About these terms</h2>
       <p>
@@ -24,7 +16,7 @@ export default function Terms() {
         of the Homely customer account and the Homely partner portal (together,
         the &quot;Service&quot;) operated by{" "}
         <strong>Homely Technologies Limited</strong>, 33 Dawson Street, Dublin
-        2, D02 V974, Ireland (company number [TBC]). By creating an account or
+        2, D02 V974, Ireland (company number 724457). By creating an account or
         signing in, you agree to these Terms.
       </p>
       <p>
@@ -146,8 +138,6 @@ export default function Terms() {
         events outside our reasonable control. Nothing in these Terms limits our
         liability for death or personal injury caused by our negligence, for
         fraud, or for any other liability that cannot be limited by Irish law.
-        [TBC, final liability wording and any caps to be confirmed with
-        legal.]
       </p>
 
       <h2>11. Governing law</h2>

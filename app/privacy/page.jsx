@@ -9,14 +9,6 @@ export const metadata = {
 export default function Privacy() {
   return (
     <LegalPage title="Privacy Policy" lastUpdated="October 2026">
-      <p className="todo">
-        <b>Scaffold.</b> This is a working first draft to be reviewed and finalised
-        by Homely Technologies Limited before go-live. The remaining <b>[TBC]</b>
-        markers (company number, final processor list once CRM wiring is
-        decided, international-transfers wording, specific retention periods and
-        final liability clause) need legal sign-off.
-      </p>
-
       <h2>1. Who we are</h2>
       <p>
         This Privacy Policy applies to the Homely customer account and the
@@ -28,7 +20,7 @@ export default function Privacy() {
         <br />
         33 Dawson Street, Dublin 2, D02 V974, Ireland
         <br />
-        Company number: [TBC]
+        Company number: 724457
         <br />
         Email:{" "}
         <a href="mailto:info@ownhomely.com">info@ownhomely.com</a>
@@ -150,9 +142,8 @@ export default function Privacy() {
           <strong>Vercel</strong>, application hosting and edge network.
         </li>
         <li>
-          <strong>Pipedrive</strong>, our CRM, used to coordinate your
-          application and journey with the Homely team. [TBC, confirm once CRM
-          integration is live.]
+          <strong>HubSpot</strong>, our CRM, used to coordinate your
+          application and journey with the Homely team.
         </li>
       </ul>
       <p>
@@ -169,18 +160,60 @@ export default function Privacy() {
       <p>
         Our processors may store or process your data outside the European
         Economic Area. Where they do, we rely on Standard Contractual Clauses
-        and the additional safeguards offered by those providers. [TBC, confirm
-        per current processor hosting regions.]
+        and the additional safeguards offered by those providers.
       </p>
 
       <h2>6. How long we keep your data</h2>
       <p>
         We keep your account and application data while you are using the
         Service, and for a reasonable period afterwards to meet our regulatory,
-        tax and legal retention obligations. Partner records are kept for the
-        life of the partner relationship and a reasonable period after. [TBC:
-        specific retention periods per data category to be confirmed with
-        legal.]
+        tax and legal retention obligations. We retain, cleanse and delete data
+        in line with our data retention policy:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Document type</th>
+            <th>Retention period</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Risk assessments</td>
+            <td>3 years from last review date</td>
+          </tr>
+          <tr>
+            <td>Documents of external origin</td>
+            <td>6 years</td>
+          </tr>
+          <tr>
+            <td>Emails and other electronic information (relevant client / third-party data)</td>
+            <td>6 years</td>
+          </tr>
+          <tr>
+            <td>Property documents such as leases and lease termination agreements</td>
+            <td>6 years after lease termination</td>
+          </tr>
+          <tr>
+            <td>Client / third-party feedback and complaints</td>
+            <td>7 years</td>
+          </tr>
+          <tr>
+            <td>Invoices</td>
+            <td>7 years</td>
+          </tr>
+          <tr>
+            <td>Client project related records</td>
+            <td>15 years</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Partner records are kept for the life of the partner relationship and a
+        reasonable period afterwards. Unless the circumstances otherwise require
+        (for example legal or regulatory requirements, or an ongoing contractual
+        dispute), your personal data will be deleted at the end of the relevant
+        retention period.
       </p>
       <p>
         You can request deletion of your account and personal data at any time
