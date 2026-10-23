@@ -1,6 +1,6 @@
 -- ============================================================================
 -- Test partners — Ashford Capital Partners & Tamzin Property Partners, each with
--- their OWN properties (different homes from Clorte Capital) so you can prove
+-- their OWN properties (different homes from Acme Capital) so you can prove
 -- multi-tenant isolation: sign in as each and confirm they see only their own
 -- portfolio. Run after 0009/0010/0011 + seed-partners.sql. Idempotent.
 --

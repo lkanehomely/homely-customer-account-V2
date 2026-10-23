@@ -1,17 +1,17 @@
 -- ============================================================================
--- Seed the partner portal with a rent-to-own portfolio (Clorte Capital).
+-- Seed the partner portal with a rent-to-own portfolio (Acme Capital).
 -- Run AFTER 0009 + 0010, in the Supabase SQL Editor. Idempotent (fixed UUIDs +
 -- upserts). Maps to the real seeded homes: clos-na-croise, the-bailey,
 -- hazel-mews, riverside-manor.
 --
 -- Then create the partner login (Admin → Partners → Add partner, or Auth →
--- Users) for ronan@clorte.ie and run supabase/grant-partner.sql.
+-- Users) for alex@acmecapital.ie and run supabase/grant-partner.sql.
 -- ============================================================================
 
 -- ── Partner (with company/contact details) ──────────────────────────────────
 insert into public.partners (id, name, type, contact, email, company, company_reg, address, phone, since, relationship_manager, rm_email)
-values ('11111111-1111-1111-1111-111111111111', 'Clorte Capital', 'development', 'Rónán Clorte', 'ronan@clorte.ie',
-        'Clorte Capital Partners Ltd', 'IE 678421', '14 Fitzwilliam Square, Dublin 2, D02 XY45', '+353 1 442 8890',
+values ('11111111-1111-1111-1111-111111111111', 'Acme Capital', 'development', 'Alex Carter', 'alex@acmecapital.ie',
+        'Acme Capital Partners Ltd', 'IE 678421', '14 Fitzwilliam Square, Dublin 2, D02 XY45', '+353 1 442 8890',
         '2025-03-01', 'Fiona McElroy', 'fiona@ownhomely.com')
 on conflict (id) do update set
   name = excluded.name, type = excluded.type, contact = excluded.contact, email = excluded.email,
@@ -63,43 +63,43 @@ delete from public.partner_payments where partner_property_id in
   ('22222222-0000-0000-0000-000000000001','22222222-0000-0000-0000-000000000002','22222222-0000-0000-0000-000000000003','22222222-0000-0000-0000-000000000004');
 
 insert into public.partner_payments (partner_property_id, label, due_date, amount, kind, status) values
-  -- Clós na Croise (occupied) — €2,200/mo
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — June 2026',      '2026-06-01', 2200, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — July 2026',      '2026-07-01', 2200, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — August 2026',    '2026-08-01', 2200, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — September 2026', '2026-09-01', 2200, 'distribution', 'due'),
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — October 2026',   '2026-10-01', 2200, 'distribution', 'scheduled'),
-  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option — November 2026',  '2026-11-01', 2200, 'distribution', 'scheduled'),
-  -- The Bailey (purchased — income ceased at completion) — €3,000/mo
-  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option — May 2026',       '2026-05-01', 3000, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option — June 2026',      '2026-06-01', 3000, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option — July 2026',      '2026-07-01', 3000, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option — August 2026',    '2026-08-01', 3000, 'distribution', 'paid'),
-  -- Hazel Mews (reserved, move-in Feb 2027) — first receipts scheduled
-  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option — February 2027',  '2027-02-01', 1950, 'distribution', 'scheduled'),
-  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option — March 2027',     '2027-03-01', 1950, 'distribution', 'scheduled'),
-  -- Riverside Manor (occupied) — €2,150/mo
-  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — June 2026',      '2026-06-01', 2150, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — July 2026',      '2026-07-01', 2150, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — August 2026',    '2026-08-01', 2150, 'distribution', 'paid'),
-  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — September 2026', '2026-09-01', 2150, 'distribution', 'due'),
-  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option — October 2026',   '2026-10-01', 2150, 'distribution', 'scheduled');
+  -- Clós na Croise (occupied) – €2,200/mo
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – June 2026',      '2026-06-01', 2200, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – July 2026',      '2026-07-01', 2200, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – August 2026',    '2026-08-01', 2200, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – September 2026', '2026-09-01', 2200, 'distribution', 'due'),
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – October 2026',   '2026-10-01', 2200, 'distribution', 'scheduled'),
+  ('22222222-0000-0000-0000-000000000001', 'Monthly rent + option – November 2026',  '2026-11-01', 2200, 'distribution', 'scheduled'),
+  -- The Bailey (purchased – income ceased at completion) – €3,000/mo
+  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option – May 2026',       '2026-05-01', 3000, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option – June 2026',      '2026-06-01', 3000, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option – July 2026',      '2026-07-01', 3000, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000002', 'Monthly rent + option – August 2026',    '2026-08-01', 3000, 'distribution', 'paid'),
+  -- Hazel Mews (reserved, move-in Feb 2027) – first receipts scheduled
+  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option – February 2027',  '2027-02-01', 1950, 'distribution', 'scheduled'),
+  ('22222222-0000-0000-0000-000000000003', 'Monthly rent + option – March 2027',     '2027-03-01', 1950, 'distribution', 'scheduled'),
+  -- Riverside Manor (occupied) – €2,150/mo
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option – June 2026',      '2026-06-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option – July 2026',      '2026-07-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option – August 2026',    '2026-08-01', 2150, 'distribution', 'paid'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option – September 2026', '2026-09-01', 2150, 'distribution', 'due'),
+  ('22222222-0000-0000-0000-000000000004', 'Monthly rent + option – October 2026',   '2026-10-01', 2150, 'distribution', 'scheduled');
 
 -- ── Documents (5 categories; portfolio-wide + per property) ──────────────────
 delete from public.partner_documents where partner_id = '11111111-1111-1111-1111-111111111111';
 
 insert into public.partner_documents (partner_id, home_id, title, category, doc_date, size) values
-  ('11111111-1111-1111-1111-111111111111', null,             'Homely Platform Services Agreement — Clorte Capital', 'Homely Platform Services Agreements', '2025-03-01', '1.4 MB'),
-  ('11111111-1111-1111-1111-111111111111', null,             'Master Side Letter — Portfolio Terms',                'Side Letters',                        '2025-03-01', '620 KB'),
+  ('11111111-1111-1111-1111-111111111111', null,             'Homely Platform Services Agreement – Acme Capital', 'Homely Platform Services Agreements', '2025-03-01', '1.4 MB'),
+  ('11111111-1111-1111-1111-111111111111', null,             'Master Side Letter – Portfolio Terms',                'Side Letters',                        '2025-03-01', '620 KB'),
   ('11111111-1111-1111-1111-111111111111', null,             'Q3 2026 Portfolio Report',                            'Other documents',                     '2026-09-30', '3.4 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Tenancy Agreement — Clós na Croise',                  'Tenancy Agreements',                  '2025-11-01', '2.1 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Purchase Option Agreement — Clós na Croise',          'Purchase Option Agreements',          '2025-11-01', '1.8 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Side Letter — Clós na Croise',                        'Side Letters',                        '2026-07-12', '540 KB'),
-  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Tenancy Agreement — The Bailey',                      'Tenancy Agreements',                  '2024-06-01', '2.0 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Purchase Option Agreement — The Bailey',              'Purchase Option Agreements',          '2024-06-01', '1.9 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Completion Statement — The Bailey',                   'Other documents',                     '2026-08-30', '410 KB'),
-  ('11111111-1111-1111-1111-111111111111', 'hazel-mews',     'Reservation & Option Agreement — Hazel Mews',         'Purchase Option Agreements',          '2026-09-05', '1.7 MB'),
-  ('11111111-1111-1111-1111-111111111111', 'hazel-mews',     'Tenancy Agreement (draft) — Hazel Mews',              'Tenancy Agreements',                  '2026-09-05', '1.6 MB');
+  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Tenancy Agreement – Clós na Croise',                  'Tenancy Agreements',                  '2025-11-01', '2.1 MB'),
+  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Purchase Option Agreement – Clós na Croise',          'Purchase Option Agreements',          '2025-11-01', '1.8 MB'),
+  ('11111111-1111-1111-1111-111111111111', 'clos-na-croise', 'Side Letter – Clós na Croise',                        'Side Letters',                        '2026-07-12', '540 KB'),
+  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Tenancy Agreement – The Bailey',                      'Tenancy Agreements',                  '2024-06-01', '2.0 MB'),
+  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Purchase Option Agreement – The Bailey',              'Purchase Option Agreements',          '2024-06-01', '1.9 MB'),
+  ('11111111-1111-1111-1111-111111111111', 'the-bailey',     'Completion Statement – The Bailey',                   'Other documents',                     '2026-08-30', '410 KB'),
+  ('11111111-1111-1111-1111-111111111111', 'hazel-mews',     'Reservation & Option Agreement – Hazel Mews',         'Purchase Option Agreements',          '2026-09-05', '1.7 MB'),
+  ('11111111-1111-1111-1111-111111111111', 'hazel-mews',     'Tenancy Agreement (draft) – Hazel Mews',              'Tenancy Agreements',                  '2026-09-05', '1.6 MB');
 
 -- Verify:
 select p.name, count(distinct pp.home_id) as properties,

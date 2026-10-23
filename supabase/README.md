@@ -117,7 +117,7 @@ developments yet, so onboarding never shows an empty shell.
 1. **Schema** — run `supabase/migrations/0009_partners.sql` (partners,
    partner_properties, partner_milestones, partner_payments, partner_documents,
    RLS, and the `partner` role on `profiles`).
-2. **Seed a portfolio** — run `supabase/seed-partners.sql` (Clorte Capital +
+2. **Seed a portfolio** — run `supabase/seed-partners.sql` (Acme Capital +
    3 developments mapped to the real homes `clos-na-croise`, `the-bailey`,
    `hazel-mews`, with milestones, payments, documents). Idempotent.
 3. **Create the partner login** — Admin → Partners → *Add partner* (emails a

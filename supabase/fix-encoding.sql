@@ -7,7 +7,7 @@
 -- ============================================================================
 
 -- ── Names ────────────────────────────────────────────────────────────────────
-update public.partners set contact = U&'R\00F3n\00E1n Clorte'  where lower(email) = 'ronan@clorte.ie';
+update public.partners set contact = 'Alex Carter'            where lower(email) = 'alex@acmecapital.ie';
 update public.partners set contact = U&'\00C1ine Tamzin'        where lower(email) = 'aine@tamzin.ie';
 update public.partner_properties set occupier_name = U&'D\00E1ith\00ED \00D3 Ceallaigh' where home_id = 'castletroy-development';
 
@@ -16,21 +16,21 @@ update public.profiles set address_line1 = U&'12 Cl\00F3s na Croise' where lower
 
 -- Owner's header display name (from auth metadata).
 update auth.users
-set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('first_name', U&'R\00F3n\00E1n', 'last_name', 'Clorte')
-where lower(email) = 'ronan@clorte.ie';
+set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('first_name', 'Alex', 'last_name', 'Carter')
+where lower(email) = 'alex@acmecapital.ie';
 
 -- ── Document titles (re-set cleanly: fadas restored, em dash → " - ") ────────
 do $$
-declare clorte uuid; ashford uuid; tamzin uuid;
+declare acme uuid; ashford uuid; tamzin uuid;
 begin
-  select id into clorte  from public.partners where lower(email) = 'ronan@clorte.ie';
+  select id into acme    from public.partners where lower(email) = 'alex@acmecapital.ie';
   select id into ashford from public.partners where lower(email) = 'grace@ashford.ie';
   select id into tamzin  from public.partners where lower(email) = 'aine@tamzin.ie';
 
-  -- Clorte
-  update public.partner_documents set title = 'Homely Platform Services Agreement - Clorte Capital' where partner_id = clorte and home_id is null and category = 'Homely Platform Services Agreements';
-  update public.partner_documents set title = 'Master Side Letter - Portfolio Terms'                 where partner_id = clorte and home_id is null and category = 'Side Letters';
-  update public.partner_documents set title = 'Q3 2026 Portfolio Report'                             where partner_id = clorte and home_id is null and category = 'Other documents';
+  -- Acme
+  update public.partner_documents set title = 'Homely Platform Services Agreement - Acme Capital' where partner_id = acme and home_id is null and category = 'Homely Platform Services Agreements';
+  update public.partner_documents set title = 'Master Side Letter - Portfolio Terms'                 where partner_id = acme and home_id is null and category = 'Side Letters';
+  update public.partner_documents set title = 'Q3 2026 Portfolio Report'                             where partner_id = acme and home_id is null and category = 'Other documents';
   update public.partner_documents set title = U&'Tenancy Agreement - Cl\00F3s na Croise'             where home_id = 'clos-na-croise' and category = 'Tenancy Agreements';
   update public.partner_documents set title = U&'Purchase Option Agreement - Cl\00F3s na Croise'     where home_id = 'clos-na-croise' and category = 'Purchase Option Agreements';
   update public.partner_documents set title = U&'Side Letter - Cl\00F3s na Croise'                   where home_id = 'clos-na-croise' and category = 'Side Letters';

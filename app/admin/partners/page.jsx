@@ -64,7 +64,7 @@ export default function AdminPartnersPage() {
         </p>
         <label style={{ display: "block", marginBottom: 12 }}>
           <span style={lbl}>Partner / fund name</span>
-          <input style={inp} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Clorte Capital" />
+          <input style={inp} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Acme Capital" />
         </label>
         <div style={{ display: "flex", gap: 10, marginBottom: 12 }}>
           <label style={{ flex: 1 }}>
@@ -75,12 +75,12 @@ export default function AdminPartnersPage() {
           </label>
           <label style={{ flex: 1 }}>
             <span style={lbl}>Primary contact</span>
-            <input style={inp} value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Rónán Clorte" />
+            <input style={inp} value={form.contact} onChange={(e) => setForm({ ...form, contact: e.target.value })} placeholder="Alex Carter" />
           </label>
         </div>
         <label style={{ display: "block" }}>
           <span style={lbl}>Email</span>
-          <input style={inp} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="ronan@clorte.ie"
+          <input style={inp} type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="alex@acmecapital.ie"
             onKeyDown={(e) => { if (e.key === "Enter" && !busy) submit(); }} />
         </label>
         {err && <p style={{ color: C.danger, fontSize: 12.5, background: C.dangerTint, border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10 }}>{err}</p>}

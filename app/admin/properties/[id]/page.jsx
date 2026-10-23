@@ -449,10 +449,10 @@ function ProgrammeAssignment({ homeId }) {
           <div style={{ marginTop: 10, padding: "12px 14px", border: "1px dashed #CBD8CF", borderRadius: 2, background: "#F7FAF8" }}>
             <div style={{ fontSize: 11.5, fontWeight: 700, color: C.green, marginBottom: 10 }}>New partner</div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <Mini label="Partner / fund name"><input style={inpSm} value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} placeholder="Clorte Capital" /></Mini>
+              <Mini label="Partner / fund name"><input style={inpSm} value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} placeholder="Acme Capital" /></Mini>
               <Mini label="Type"><select style={inpSm} value={np.type} onChange={(e) => setNp({ ...np, type: e.target.value })}>{PARTNER_TYPES.map((t) => <option key={t} value={t}>{PARTNER_TYPE_LABEL[t]}</option>)}</select></Mini>
-              <Mini label="Primary contact"><input style={inpSm} value={np.contact} onChange={(e) => setNp({ ...np, contact: e.target.value })} placeholder="Rónán Clorte" /></Mini>
-              <Mini label="Email"><input style={inpSm} type="email" value={np.email} onChange={(e) => setNp({ ...np, email: e.target.value })} placeholder="ronan@clorte.ie" /></Mini>
+              <Mini label="Primary contact"><input style={inpSm} value={np.contact} onChange={(e) => setNp({ ...np, contact: e.target.value })} placeholder="Alex Carter" /></Mini>
+              <Mini label="Email"><input style={inpSm} type="email" value={np.email} onChange={(e) => setNp({ ...np, email: e.target.value })} placeholder="alex@acmecapital.ie" /></Mini>
             </div>
             <button type="button" onClick={createPartner} disabled={npBusy} style={{ ...btnPrimary, marginTop: 10, opacity: npBusy ? 0.5 : 1, cursor: npBusy ? "not-allowed" : "pointer" }}>{npBusy ? "Creating…" : "Create & select"}</button>
           </div>
