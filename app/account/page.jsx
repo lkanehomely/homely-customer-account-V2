@@ -8,9 +8,9 @@ import PreMoveInOverview from "@/components/PreMoveInOverview";
 import ContactTeam from "@/components/ContactTeam";
 import { Card, Button, Pill, H, Muted, Eyebrow, Figure, Stat, SectionTitle, euro } from "@/components/ui/kit";
 import { C, FONT_SERIF, FONT_DISPLAY, RADIUS, SHADOW } from "@/lib/theme";
-import { getJourney, TERM_MONTHS } from "@/lib/data/journey";
-import { getFinancials } from "@/lib/data/payments";
-import { getProgress } from "@/lib/data/progress";
+import { getJourney, TERM_MONTHS } from "@/lib/journey";
+import { getFinancials } from "@/lib/payments";
+import { getProgress } from "@/lib/progress";
 import { getStage, capabilities } from "@/lib/lifecycle";
 
 // A hopeful, second-person line about how far along you are.
@@ -36,7 +36,7 @@ export default function OverviewPage() {
       setStage(st);
       if (capabilities(st).fullJourney) {
         setFin(await getFinancials());
-        setProg(getProgress());
+        setProg(await getProgress());
       }
     })();
   }, []);
@@ -51,7 +51,7 @@ export default function OverviewPage() {
   if (!fin || !prog) return null;
   const { summary, activity, nextStep, mortgageReady } = fin;
   const mrDone = mortgageReady.filter((m) => m.state === "done").length;
-  const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
+  const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   return (
     <div style={{ maxWidth: 1140, margin: "0 auto", animation: "hm-fade-up .4s ease both" }}>

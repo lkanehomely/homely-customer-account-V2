@@ -39,7 +39,7 @@ website just reads it.
    | `NEXT_PUBLIC_SUPABASE_URL` | `https://lqccrszvgvkdfabglxar.supabase.co` |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | the anon key (public, RLS-protected) — same as `.env.local` |
    | `NEXT_PUBLIC_USE_SUPABASE` | `1` |
-   | `SUPABASE_SERVICE_ROLE_KEY` | *(leave unset — no runtime code needs it yet; only for later server-side Pipedrive sync)* |
+   | `SUPABASE_SERVICE_ROLE_KEY` | **Required now** (this note supersedes the old "leave unset"). The partner team-member invite route (`/api/partner-member-invite`) uses it to send magic-link invites; without it that endpoint returns 500 and invitees get no email. Set it for Production + Preview. Server-only — keep it secret, never `NEXT_PUBLIC_`. |
 
    These mirror the local `.env.local`. Changing env vars requires a redeploy.
 3. **Add the domain**: Project → Settings → Domains → add

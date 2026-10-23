@@ -1,3 +1,8 @@
+-- SUPERSEDED (2026-10-23) by migration 0028_partner_role_autogrant.sql, which
+-- grants the 'partner' role automatically when a user is linked as a primary
+-- partner or an active partner_member (and backfills everyone already linked).
+-- You normally no longer need to run this by hand; kept for one-off manual fixes.
+--
 -- Grant partner-portal access to an investor / development partner. A partner =
 -- an auth user with app_metadata.role = 'partner' (what is_partner() and the
 -- /partner gate check), linked to a row in public.partners.

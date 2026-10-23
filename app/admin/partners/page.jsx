@@ -50,7 +50,7 @@ export default function AdminPartnersPage() {
 
       {sent && (
         <div style={{ background: C.greenTint, border: `1px solid #CFE1D4`, color: C.greenDark, borderRadius: RADIUS.md, padding: "10px 14px", fontSize: 13, marginBottom: 16 }}>
-          Invite sent to <strong>{sent}</strong>. Once they sign in, run <code>supabase/grant-partner.sql</code> to grant the partner role and they&apos;ll land in the partner portal.
+          Invite sent to <strong>{sent}</strong>. They&apos;ll get the partner role automatically on first sign-in and land in the partner portal.
         </div>
       )}
 
@@ -60,7 +60,7 @@ export default function AdminPartnersPage() {
           <Button variant="primary" size="sm" onClick={submit} disabled={busy}>{busy ? "Sending…" : "Create & invite"}</Button>
         </>}>
         <p style={{ margin: "0 0 14px", fontSize: 13.5, color: C.muted, lineHeight: 1.5 }}>
-          Creates the partner and emails a magic link into the partner portal. Grant the partner role afterwards to unlock access.
+          Creates the partner and emails a magic link into the partner portal. The partner role is granted automatically when they first sign in.
         </p>
         <label style={{ display: "block", marginBottom: 12 }}>
           <span style={lbl}>Partner / fund name</span>

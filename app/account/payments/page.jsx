@@ -4,14 +4,17 @@ import { useEffect, useState } from "react";
 import { Card, Pill, H, Muted, Eyebrow, Stat, Figure, SectionTitle, euro } from "@/components/ui/kit";
 import { Count } from "@/components/fx";
 import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
-import { getFinancials } from "@/lib/data/payments";
-import { getStage, capabilities, stageMeta } from "@/lib/data/lifecycle";
+import { getFinancials } from "@/lib/payments";
+import { getStage, capabilities, stageMeta } from "@/lib/lifecycle";
 import { LockedScreen } from "@/components/LockedScreen";
 
 export default function PaymentsPage() {
   const [fin, setFin] = useState(null);
   const [stage, setStage] = useState(null);
-  useEffect(() => { getFinancials().then(setFin); setStage(getStage()); }, []);
+  // getStage() is async on the real backend (reads the admin-owned
+  // customer_lifecycle.stage); a brand-new user resolves to "preparing", so the
+  // screen locks instead of defaulting to the moved-in demo view.
+  useEffect(() => { getFinancials().then(setFin); getStage().then(setStage); }, []);
   if (!stage) return null;
   if (!capabilities(stage).payments) {
     return (
@@ -24,7 +27,7 @@ export default function PaymentsPage() {
   }
   if (!fin) return null;
   const { summary, activity, schedule } = fin;
-  const fmt = (iso) => new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" });
+  const fmt = (iso) => (iso ? new Date(iso).toLocaleDateString("en-IE", { day: "numeric", month: "short", year: "numeric" }) : "—");
 
   const { paymentsMade, termMonths } = summary;
   const toGo = termMonths - paymentsMade;

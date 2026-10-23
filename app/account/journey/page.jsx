@@ -6,9 +6,9 @@ import RingHouse from "@/components/RingHouse";
 import { Confetti, Count, Flame } from "@/components/fx";
 import { Card, Button, Pill, H, Muted, Eyebrow } from "@/components/ui/kit";
 import { C, FONT_DISPLAY, RADIUS } from "@/lib/theme";
-import { TERM_MONTHS, getJourney } from "@/lib/data/journey";
+import { TERM_MONTHS, getJourney } from "@/lib/journey";
 import { STAGES, stageIndex, capabilities, getStage } from "@/lib/lifecycle";
-import { getProgress } from "@/lib/data/progress";
+import { getProgress } from "@/lib/progress";
 import { shouldCelebrate, markCelebrated } from "@/lib/data/celebrations";
 
 export default function JourneyPage() {
@@ -24,7 +24,7 @@ export default function JourneyPage() {
       setJ(jj);
       setStage(st);
       if (capabilities(st).fullJourney) {
-        const pp = getProgress();
+        const pp = await getProgress();
         setProg(pp);
         const earned = pp.achievements.filter((a) => a.earned);
         const newest = earned[earned.length - 1];
