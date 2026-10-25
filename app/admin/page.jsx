@@ -6,10 +6,11 @@ import { Pill, Button } from "@/components/ui/kit";
 import Modal from "@/components/Modal";
 import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { STAGES, stageMeta } from "@/lib/data/lifecycle";
-import { getCustomers, STAGE_TONE, inviteCustomer } from "@/lib/admin";
+import { getCustomers, getLastLogins, STAGE_TONE, inviteCustomer } from "@/lib/admin";
 
 export default function AdminHome() {
   const [customers, setCustomers] = useState([]);
+  const [lastLogins, setLastLogins] = useState({});
   const [q, setQ] = useState("");
   const [stageFilter, setStageFilter] = useState("all");
 
@@ -21,7 +22,7 @@ export default function AdminHome() {
   const [addSent, setAddSent] = useState(null); // email of the last invite sent
 
   const refresh = () => getCustomers().then(setCustomers);
-  useEffect(() => { refresh(); }, []);
+  useEffect(() => { refresh(); getLastLogins().then(setLastLogins); }, []);
 
   const openAdd = () => { setForm({ firstName: "", lastName: "", email: "" }); setAddError(null); setAddSent(null); setAddOpen(true); };
 
@@ -125,11 +126,11 @@ export default function AdminHome() {
       {/* Table (scrolls horizontally on narrow screens instead of clipping) */}
       <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg }}>
        <div style={{ minWidth: 680 }}>
-        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, color: C.muted }}>
-          <span>Customer</span><span>Stage</span><span>Property</span><span>Documents</span><span>Last active</span>
+        <div style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr 1fr", gap: 12, padding: "12px 16px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, color: C.muted }}>
+          <span>Customer</span><span>Stage</span><span>Property</span><span>Documents</span><span>Last active</span><span>Last login</span>
         </div>
         {filtered.map((c) => (
-          <Link key={c.id} href={`/admin/${c.id}`} style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr", gap: 12, padding: "13px 16px", borderBottom: "1px solid #F1F2F3", textDecoration: "none", color: C.ink, alignItems: "center" }}>
+          <Link key={c.id} href={`/admin/${c.id}`} style={{ display: "grid", gridTemplateColumns: "2fr 1.2fr 1.6fr 1fr 1fr 1fr", gap: 12, padding: "13px 16px", borderBottom: "1px solid #F1F2F3", textDecoration: "none", color: C.ink, alignItems: "center" }}>
             <div>
               <div style={{ fontWeight: 600, fontSize: 14, color: C.navy }}>{c.name}{c.live && <span style={{ fontSize: 10, color: C.green, marginLeft: 6 }}>● live</span>}</div>
               <div style={{ fontSize: 12, color: C.muted }}>{c.email}</div>
@@ -138,6 +139,9 @@ export default function AdminHome() {
             <span style={{ fontSize: 13, color: c.assignedProperty ? C.ink : C.muted }}>{c.assignedProperty || "–"}</span>
             <span style={{ fontSize: 13, color: c.docs.done >= c.docs.total ? C.green : C.body }}>{c.docs.done}/{c.docs.total}{c.docs.done >= c.docs.total ? " ✓" : ""}</span>
             <span style={{ fontSize: 12.5, color: C.muted }}>{new Date(c.lastActive).toLocaleDateString("en-IE", { day: "numeric", month: "short" })}</span>
+            <span style={{ fontSize: 12.5, color: lastLogins[c.id] ? C.body : C.muted }} title={lastLogins[c.id] ? new Date(lastLogins[c.id]).toLocaleString("en-IE") : "No login recorded yet"}>
+              {lastLogins[c.id] ? new Date(lastLogins[c.id]).toLocaleDateString("en-IE", { day: "numeric", month: "short" }) : "–"}
+            </span>
           </Link>
         ))}
         {filtered.length === 0 && <div style={{ padding: 24, textAlign: "center", color: C.muted, fontSize: 13.5 }}>No customers match.</div>}

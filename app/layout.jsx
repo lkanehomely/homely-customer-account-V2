@@ -1,5 +1,6 @@
 import "./globals.css";
 import { Poppins, Lora } from "next/font/google";
+import LoginTracker from "@/components/LoginTracker";
 
 const poppins = Poppins({
   subsets: ["latin"],
@@ -31,7 +32,10 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en-IE" className={`${poppins.variable} ${lora.variable}`}>
-      <body>{children}</body>
+      <body>
+        <LoginTracker />
+        {children}
+      </body>
     </html>
   );
 }

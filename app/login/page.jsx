@@ -69,11 +69,13 @@ export default function LoginPage() {
     setPending(true);
     try {
       if (mode === "signin") {
+        try { sessionStorage.setItem("homely_login_method", "password"); } catch {}
         const { ok, error } = await signInWithPassword(email, password);
         if (!ok) { setError(error || "Couldn't sign in, check your details."); return; }
         const u = await currentUser();
         router.replace(destinationFor(u)); // land by role, whichever tab was used
       } else {
+        try { sessionStorage.setItem("homely_login_method", "signup"); } catch {}
         const { ok, error, needsConfirm } = await signUpWithPassword(email, password, {
           first_name: firstName.trim(),
           last_name: lastName.trim(),
