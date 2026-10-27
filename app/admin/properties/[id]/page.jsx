@@ -26,15 +26,27 @@ const BLANK = {
   id: "", name: "", town: "", county: "", propertyType: "", beds: "", baths: "",
   sizeSqm: "", ber: "", monthly: "", option: "", price: "", setupFee: "", term: "", status: "available",
   remaining: "", availableFrom: "", tone: "#9FE1CB", photo: "", gallery: [], features: [],
-  types: [], blurb: "", placeholder: false,
+  types: [], units: [], blurb: "", placeholder: false,
 };
 
+// A unit TYPE (marketing: shown on the website availability page). No occupier or
+// valuation here — those are per individual unit below.
 const BLANK_TYPE = {
   name: "", beds: "", propertyType: "", sizeSqm: "", status: "available",
-  rent: "", option: "", currentValue: "", projectedValue: "", remaining: "", availableCount: "", image: "", gallery: [], spec: "", note: "",
+  rent: "", option: "", remaining: "", availableCount: "", image: "", gallery: [], spec: "", note: "",
+};
+
+// An individual UNIT (private: the unit-by-unit breakdown). Each is one of a unit
+// type (homeTypeKey → a type's id) and carries its own occupier/status/pricing/value.
+const BLANK_UNIT = {
+  label: "", homeTypeKey: "", occupier: "", status: "available",
+  rent: "", option: "", currentValue: "", projectedValue: "",
 };
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+// Transient client key for a newly-added unit type, so individual units can link
+// to it before it has a DB id. Resolved to the real id on save (by sort).
+const newKey = () => "new-" + Math.random().toString(36).slice(2, 9);
 
 export default function AdminPropertyEditor() {
   const { id } = useParams();
@@ -61,8 +73,8 @@ export default function AdminPropertyEditor() {
   // The toggle flips it: on → seeds one blank type (if none); off → clears all.
   const isDev = (h?.types?.length ?? 0) > 0;
   const toggleDev = (on) => {
-    if (on && !isDev) set({ types: [{ ...BLANK_TYPE }] });
-    if (!on && isDev && confirm("Removing all unit types, are you sure?")) set({ types: [] });
+    if (on && !isDev) set({ types: [{ ...BLANK_TYPE, id: newKey() }] });
+    if (!on && isDev && confirm("Removing all unit types and individual units, are you sure?")) set({ types: [], units: [] });
   };
 
   if (h === null) return <p style={{ fontFamily: FONT, color: "#8A8A90", fontSize: 13.5 }}>{error || "Loading…"}</p>;
@@ -166,16 +178,16 @@ export default function AdminPropertyEditor() {
         {isDev && (
           <>
             <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>
-              Add each unit one by one with its own beds, pricing, status and occupier. The public listing shows the development as a single card; each unit appears on the detail page. One partner is assigned at the development level in Programme Assignment below.
+              <strong>Unit types</strong> are the marketing records shown on the website availability page — one per type (e.g. &ldquo;2-bed apartment&rdquo;) with its advertised pricing and how many are available. Set the individual unit-by-unit breakdown (occupiers, per-unit values) below.
             </p>
             {(h.types || []).map((t, i) => (
-              <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
+              <div key={t.id || i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                  <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>Unit {i + 1}</strong>
+                  <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>{t.name || `Type ${i + 1}`}</strong>
                   <button type="button" onClick={() => set({ types: h.types.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
                 </div>
                 <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Name, e.g. The Cedar / Unit 1" />
+                  <input style={inpSm} value={t.name || ""} onChange={(e) => updateType(h, set, i, { name: e.target.value })} placeholder="Type name, e.g. The Cedar / 2-bed apt" />
                   <input style={inpSm} value={t.beds || ""} onChange={(e) => updateType(h, set, i, { beds: e.target.value })} placeholder="Beds, e.g. 1 bed" />
                   <input style={inpSm} value={t.propertyType || ""} onChange={(e) => updateType(h, set, i, { propertyType: e.target.value })} placeholder="Type, Apartment" />
                 </div>
@@ -185,21 +197,14 @@ export default function AdminPropertyEditor() {
                   <select style={inpSm} value={t.status || "available"} onChange={(e) => updateType(h, set, i, { status: e.target.value })}>
                     {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                   </select>
-                  <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
-                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Purchase option payment (€)" />
+                  <input style={inpSm} type="number" value={t.rent ?? ""} onChange={(e) => updateType(h, set, i, { rent: e.target.value })} placeholder="Advertised rent (€)" />
+                  <input style={inpSm} type="number" value={t.option ?? ""} onChange={(e) => updateType(h, set, i, { option: e.target.value })} placeholder="Advertised option (€)" />
                 </div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
-                  <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
-                </div>
-                {/* Confidential per-unit valuations — feed the development total and
-                    each partner's portfolio value. Never shown on the public site. */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
-                  <input style={inpSm} type="number" value={t.currentValue ?? ""} onChange={(e) => updateType(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
-                  <input style={inpSm} type="number" value={t.projectedValue ?? ""} onChange={(e) => updateType(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
+                <div style={{ marginBottom: 8 }}>
+                  <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Availability badge override (optional), e.g. “2 left”" />
                 </div>
                 <div>
-                  <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Unit photos — these are the only images shown on this unit&apos;s page. The cover is shown first; use <strong>Set cover</strong> to choose which.</div>
+                  <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Type photos — shown for this unit type on the website. The cover is shown first; use <strong>Set cover</strong> to choose which.</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
                     {(t.gallery || []).map((url, gi) => (
                       <div key={url + gi} style={{ position: "relative", width: 72, height: 54, borderRadius: 2, overflow: "hidden", border: gi === 0 ? `2px solid ${C.green}` : "1px solid #E7E7EA", flexShrink: 0 }}>
@@ -221,10 +226,50 @@ export default function AdminPropertyEditor() {
                 </div>
               </div>
             ))}
-            <button type="button" onClick={() => set({ types: [...(h.types || []), { ...BLANK_TYPE }] })} style={btnGhost}>+ Add unit</button>
+            <button type="button" onClick={() => set({ types: [...(h.types || []), { ...BLANK_TYPE, id: newKey() }] })} style={btnGhost}>+ Add unit type</button>
           </>
         )}
       </div>
+
+      {/* Unit-by-unit breakdown — the individual physical units (Unit 1, Unit 2 …),
+          each one of a unit type above, with its own occupier, status, pricing and
+          confidential valuation. Private: never shown on the public website. */}
+      {isDev && (
+        <div style={{ background: "#fff", border: `2px solid ${C.navy}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: C.navy, marginBottom: 4 }}>Unit-by-unit breakdown</div>
+          <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 12px" }}>
+            One row per physical unit. Pick which unit type it is, then set its occupier, status, rent, option fee and valuation. These feed the occupier records and each partner&apos;s portfolio value — they are never shown on the public website.
+          </p>
+          {(h.units || []).map((u, i) => (
+            <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>{u.label || `Unit ${i + 1}`}</strong>
+                <button type="button" onClick={() => set({ units: h.units.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr 1.4fr", gap: 8, marginBottom: 8 }}>
+                <input style={inpSm} value={u.label || ""} onChange={(e) => updateUnit(h, set, i, { label: e.target.value })} placeholder="Label, e.g. Unit 1" />
+                <select style={inpSm} value={u.homeTypeKey || ""} onChange={(e) => updateUnit(h, set, i, { homeTypeKey: e.target.value })}>
+                  <option value="">Unit type…</option>
+                  {(h.types || []).map((t, ti) => <option key={t.id || ti} value={t.id}>{t.name || `Type ${ti + 1}`}</option>)}
+                </select>
+                <input style={inpSm} value={u.occupier || ""} onChange={(e) => updateUnit(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
+                <select style={inpSm} value={u.status || "available"} onChange={(e) => updateUnit(h, set, i, { status: e.target.value })}>
+                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+                <input style={inpSm} type="number" value={u.rent ?? ""} onChange={(e) => updateUnit(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
+                <input style={inpSm} type="number" value={u.option ?? ""} onChange={(e) => updateUnit(h, set, i, { option: e.target.value })} placeholder="Option payment (€)" />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                <input style={inpSm} type="number" value={u.currentValue ?? ""} onChange={(e) => updateUnit(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
+                <input style={inpSm} type="number" value={u.projectedValue ?? ""} onChange={(e) => updateUnit(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
+              </div>
+            </div>
+          ))}
+          <button type="button" onClick={() => set({ units: [...(h.units || []), { ...BLANK_UNIT }] })} style={btnGhost}>+ Add unit</button>
+        </div>
+      )}
 
       <Section title="Basics">
         <Row>
@@ -317,10 +362,10 @@ export default function AdminPropertyEditor() {
       {isNew
         ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
         : <><ProgrammeAssignment homeId={id} isDev={isDev}
-              unitCurrent={(h.types || []).reduce((a, t) => a + (Number(t.currentValue) || 0), 0)}
-              unitProjected={(h.types || []).reduce((a, t) => a + (Number(t.projectedValue) || 0), 0)}
-              unitRent={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.rent) || 0), 0)}
-              unitOption={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.option) || 0), 0)} /><PropertyDocuments homeId={id} /></>}
+              unitCurrent={(h.units || []).reduce((a, u) => a + (Number(u.currentValue) || 0), 0)}
+              unitProjected={(h.units || []).reduce((a, u) => a + (Number(u.projectedValue) || 0), 0)}
+              unitRent={(h.units || []).filter((u) => u.occupier).reduce((a, u) => a + (Number(u.rent) || 0), 0)}
+              unitOption={(h.units || []).filter((u) => u.occupier).reduce((a, u) => a + (Number(u.option) || 0), 0)} /><PropertyDocuments homeId={id} /></>}
 
       {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "9px 12px" }}>{error}</p>}
 
@@ -335,6 +380,10 @@ export default function AdminPropertyEditor() {
 
 function updateType(h, set, i, patch) {
   set({ types: h.types.map((t, j) => (j === i ? { ...t, ...patch } : t)) });
+}
+
+function updateUnit(h, set, i, patch) {
+  set({ units: h.units.map((u, j) => (j === i ? { ...u, ...patch } : u)) });
 }
 
 function Section({ title, children }) {
