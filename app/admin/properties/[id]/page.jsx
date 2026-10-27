@@ -318,7 +318,9 @@ export default function AdminPropertyEditor() {
         ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
         : <><ProgrammeAssignment homeId={id} isDev={isDev}
               unitCurrent={(h.types || []).reduce((a, t) => a + (Number(t.currentValue) || 0), 0)}
-              unitProjected={(h.types || []).reduce((a, t) => a + (Number(t.projectedValue) || 0), 0)} /><PropertyDocuments homeId={id} /></>}
+              unitProjected={(h.types || []).reduce((a, t) => a + (Number(t.projectedValue) || 0), 0)}
+              unitRent={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.rent) || 0), 0)}
+              unitOption={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.option) || 0), 0)} /><PropertyDocuments homeId={id} /></>}
 
       {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "9px 12px" }}>{error}</p>}
 
@@ -368,7 +370,7 @@ const roBox = { ...inpSm, background: "#F4F5F6", color: "#4A4A52", fontWeight: 6
 // → the existing customer_lifecycle.assigned_home_id, so it feeds both the
 // applicant's account and the partner portal. Persists once migration 0009 is
 // applied; before that (or when Supabase is off) it confirms without saving.
-function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProjected = 0 }) {
+function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProjected = 0, unitRent = 0, unitOption = 0 }) {
   const [partners, setPartners] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [current, setCurrent] = useState(null);
@@ -468,8 +470,17 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
           </div>
         )}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-          <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
-          <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>
+          {isDev ? (
+            <>
+              <Mini label="Monthly rent (occupied units)"><div style={roBox}>{unitRent ? `€${Math.round(unitRent).toLocaleString("en-IE")}` : "—"}</div></Mini>
+              <Mini label="Monthly option (occupied units)"><div style={roBox}>{unitOption ? `€${Math.round(unitOption).toLocaleString("en-IE")}` : "—"}</div></Mini>
+            </>
+          ) : (
+            <>
+              <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
+              <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>
+            </>
+          )}
           <Mini label="Upfront (€)"><input style={inpSm} type="number" value={terms.upfrontPayment} onChange={(e) => setT({ upfrontPayment: e.target.value })} placeholder="12000" /></Mini>
           <Mini label="Income to date (€)"><input style={inpSm} type="number" value={terms.incomeToDate} onChange={(e) => setT({ incomeToDate: e.target.value })} placeholder="34200" /></Mini>
           <Mini label="Expected income (€)"><input style={inpSm} type="number" value={terms.expectedIncome} onChange={(e) => setT({ expectedIncome: e.target.value })} placeholder="117600" /></Mini>
