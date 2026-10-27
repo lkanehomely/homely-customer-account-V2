@@ -41,7 +41,7 @@ export default function AdminPartnerDetail() {
       </div>
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12, marginBottom: 20 }}>
-        <Tile label="Properties" value={(p.properties || []).length} />
+        <Tile label="Properties" value={(p.properties || []).reduce((a, x) => a + (x.unitCount || 1), 0)} />
         <Tile label="Portfolio value" value={euro(value)} />
         <Tile label="Income to date" value={euro(income)} />
       </div>
