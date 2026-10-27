@@ -11,6 +11,8 @@ import { marksFromProperties, markPaid, paymentsToCsv, downloadCsv } from "@/lib
 const SCHED_TONE = { received: "green", due: "amber", upcoming: "muted" };
 const SCHED_LABEL = { received: "Received", due: "Due", upcoming: "Upcoming" };
 const MS_TONE = { done: P.green, "in-progress": P.blue, upcoming: P.line };
+// Units table columns: Unit · Beds · Size · Rent · Current value · Projected value · Occupier · Status
+const UNIT_COLS = "1.3fr 0.6fr 0.7fr 0.9fr 1fr 1fr 1.2fr 0.8fr";
 
 export default function PartnerPropertyDetail() {
   const { id } = useParams();
@@ -127,22 +129,37 @@ export default function PartnerPropertyDetail() {
 
       {tab === "units" && (
         <Card pad={0} style={{ overflow: "hidden" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, color: P.muted }}>
-            <span>Unit</span><span>Beds</span><span>Size</span><span style={{ textAlign: "right" }}>Rent / mo</span><span>Occupier</span><span style={{ textAlign: "right" }}>Status</span>
-          </div>
-          {units.map((u, i) => {
-            const unitStatus = STATUS_META[u.status] || { label: u.status, tone: "muted" };
-            return (
-              <div key={u.id || i} style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr 1.4fr 0.8fr", gap: 12, padding: "13px 18px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", alignItems: "center" }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: P.ink, fontFamily: PSERIF }}>{u.name || `Unit ${i + 1}`}</span>
-                <span style={{ fontSize: 12.5, color: P.body }}>{u.beds || "–"}</span>
-                <span style={{ fontSize: 12.5, color: P.body }}>{u.sizeSqm != null ? `${u.sizeSqm} m²` : "–"}</span>
-                <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.rent != null ? `€${Math.round(u.rent).toLocaleString("en-IE")}` : "–"}</span>
-                <span style={{ fontSize: 12.5, color: u.occupier ? P.ink : P.muted, fontWeight: u.occupier ? 500 : 400 }}>{u.occupier || "Vacant"}</span>
-                <span style={{ textAlign: "right" }}><Tag tone={unitStatus.tone}>{unitStatus.label}</Tag></span>
+          <div style={{ overflowX: "auto" }}>
+            <div style={{ minWidth: 760 }}>
+              <div style={{ display: "grid", gridTemplateColumns: UNIT_COLS, gap: 12, padding: "12px 18px", borderBottom: `1px solid ${P.line}`, fontSize: 10.5, fontWeight: 700, color: P.muted }}>
+                <span>Unit</span><span>Beds</span><span>Size</span><span style={{ textAlign: "right" }}>Rent / mo</span><span style={{ textAlign: "right" }}>Current value</span><span style={{ textAlign: "right" }}>Projected value</span><span>Occupier</span><span style={{ textAlign: "right" }}>Status</span>
               </div>
-            );
-          })}
+              {units.map((u, i) => {
+                const unitStatus = STATUS_META[u.status] || { label: u.status, tone: "muted" };
+                return (
+                  <div key={u.id || i} style={{ display: "grid", gridTemplateColumns: UNIT_COLS, gap: 12, padding: "13px 18px", borderTop: i ? `1px solid ${P.lineSoft}` : "none", alignItems: "center" }}>
+                    <span style={{ fontSize: 13.5, fontWeight: 600, color: P.ink, fontFamily: PSERIF }}>{u.name || `Unit ${i + 1}`}</span>
+                    <span style={{ fontSize: 12.5, color: P.body }}>{u.beds || "–"}</span>
+                    <span style={{ fontSize: 12.5, color: P.body }}>{u.sizeSqm != null ? `${u.sizeSqm} m²` : "–"}</span>
+                    <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.rent != null ? `€${Math.round(u.rent).toLocaleString("en-IE")}` : "–"}</span>
+                    <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.currentValue != null ? euro(u.currentValue, { compact: true }) : "–"}</span>
+                    <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, color: P.ink }}>{u.projectedValue != null ? euro(u.projectedValue, { compact: true }) : "–"}</span>
+                    <span style={{ fontSize: 12.5, color: u.occupier ? P.ink : P.muted, fontWeight: u.occupier ? 500 : 400 }}>{u.occupier || "Vacant"}</span>
+                    <span style={{ textAlign: "right" }}><Tag tone={unitStatus.tone}>{unitStatus.label}</Tag></span>
+                  </div>
+                );
+              })}
+              {units.some((u) => u.currentValue != null || u.projectedValue != null) && (
+                <div style={{ display: "grid", gridTemplateColumns: UNIT_COLS, gap: 12, padding: "13px 18px", borderTop: `2px solid ${P.line}`, alignItems: "center", background: P.greenTint }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: P.ink }}>Development total</span>
+                  <span /><span /><span />
+                  <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, fontWeight: 700, color: P.green }}>{euro(p.currentValue, { compact: true })}</span>
+                  <span style={{ textAlign: "right", fontFamily: PSERIF, fontSize: 14, fontWeight: 700, color: P.green }}>{euro(p.projectedValue, { compact: true })}</span>
+                  <span /><span />
+                </div>
+              )}
+            </div>
+          </div>
           {units.length === 0 && <div style={{ padding: 22 }}><Muted>No units added to this development yet.</Muted></div>}
         </Card>
       )}
