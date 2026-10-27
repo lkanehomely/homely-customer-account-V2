@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHome, COUNTIES } from "@/lib/homes";
 import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
-import { getPartners, invitePartner, assignPartnerToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
+import { getPartners, invitePartner, assignPartnerToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, getUnitDocuments, uploadUnitDocument, deletePartnerDocument, DOC_CATEGORIES, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
@@ -281,6 +281,11 @@ export default function AdminPropertyEditor() {
               <input style={inpSm} type="number" value={u.currentValue ?? ""} onChange={(e) => updateUnit(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
               <input style={inpSm} type="number" value={u.projectedValue ?? ""} onChange={(e) => updateUnit(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
             </div>
+            {/* Per-unit documents & agreements (tenant-visible ones reach only this
+                unit's occupier). Needs a saved unit to attach files to. */}
+            {u.id
+              ? <UnitDocuments homeId={id} unitId={u.id} />
+              : <div style={{ fontSize: 11.5, color: "#8A8A90", marginTop: 8 }}>Save the property to attach documents to this unit.</div>}
           </div>
         ))}
         <button type="button" onClick={() => set({ units: [...(h.units || []), { ...BLANK_UNIT }] })} style={btnGhost}>+ Add unit</button>
@@ -607,9 +612,9 @@ function PropertyDocuments({ homeId }) {
 
   return (
     <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-      <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 4 }}>Documents & agreements</div>
+      <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 4 }}>Development documents & agreements</div>
       <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
-        Tenancy, purchase-option, platform-services and other agreements for this property. All appear in the owner&apos;s data room; tick <strong>visible to tenant</strong> for the occupier to see it too.
+        Development-wide agreements — the Homely &amp; developer/investor contracts, platform-services and anything covering the whole scheme. These sit in the owner&apos;s data room. Unit-specific agreements (tenancy, purchase option) go on each unit in the breakdown above. Tick <strong>visible to tenant</strong> only for genuinely shared documents — those reach every occupier of the development.
       </p>
 
       {docs === null ? <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>Loading…</p>
@@ -648,6 +653,86 @@ function PropertyDocuments({ homeId }) {
         <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 13, fontWeight: 600, padding: "8px 20px", borderRadius: RADIUS.pill, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload document"}</button>
       </div>
       {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 10, marginBottom: 0 }}>{err}</p>}
+    </div>
+  );
+}
+
+// Compact, collapsible per-unit document manager shown inside each saved unit in
+// the breakdown. Tenant-visible files here reach only this unit's occupier.
+function UnitDocuments({ homeId, unitId }) {
+  const [open, setOpen] = useState(false);
+  const [docs, setDocs] = useState(null);
+  const [file, setFile] = useState(null);
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState(DOC_CATEGORIES[0]);
+  const [tenantVisible, setTenantVisible] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(null);
+
+  const refresh = () => getUnitDocuments(unitId).then(setDocs);
+  useEffect(() => { if (open && docs === null) refresh(); /* eslint-disable-next-line */ }, [open, unitId]);
+
+  const upload = async () => {
+    setErr(null);
+    if (!file) { setErr("Choose a file to upload."); return; }
+    setBusy(true);
+    try {
+      const { ok, error, simulated } = await uploadUnitDocument(homeId, unitId, { file, title, category, tenantVisible });
+      if (!ok) { setErr(error || "Upload failed."); return; }
+      if (simulated) { setErr("Connect Supabase with a staff login to upload real files."); return; }
+      setFile(null); setTitle(""); setTenantVisible(false); refresh();
+    } finally { setBusy(false); }
+  };
+  const remove = async (d) => {
+    if (!confirm(`Remove "${d.title}"? This deletes the file.`)) return;
+    await deletePartnerDocument(d.id, d.storagePath); refresh();
+  };
+
+  const count = docs?.length ?? null;
+  return (
+    <div style={{ marginTop: 10, borderTop: "1px dashed #E2E2E6", paddingTop: 8 }}>
+      <button type="button" onClick={() => setOpen((o) => !o)} style={{ background: "none", border: "none", padding: 0, color: C.navy, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: FONT }}>
+        {open ? "▾" : "▸"} Documents &amp; agreements{count != null ? ` (${count})` : ""}
+      </button>
+      {open && (
+        <div style={{ marginTop: 8 }}>
+          {docs === null ? <p style={{ fontSize: 12.5, color: "#8A8A90", margin: 0 }}>Loading…</p>
+            : docs.length === 0 ? <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 10px" }}>No documents for this unit yet.</p>
+            : (
+              <div style={{ marginBottom: 10 }}>
+                {docs.map((d) => (
+                  <div key={d.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "7px 0", borderBottom: "1px solid #F1F2F3" }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: C.navy }}>{d.title}</div>
+                      <div style={{ fontSize: 11, color: "#8A8A90" }}>{d.category}{d.size ? ` · ${d.size}` : ""} · {d.tenantVisible ? "Owner + this unit's occupier" : "Owner only"}</div>
+                    </div>
+                    <button type="button" onClick={() => remove(d)} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 12, fontWeight: 600 }}>Remove</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "flex-end" }}>
+            <label style={{ flex: 2, minWidth: 150 }}>
+              <span style={dlbl}>Title</span>
+              <input style={dinp} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tenancy Agreement" />
+            </label>
+            <label style={{ flex: 1, minWidth: 140 }}>
+              <span style={dlbl}>Category</span>
+              <select style={dinp} value={category} onChange={(e) => setCategory(e.target.value)}>
+                {DOC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
+          <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 10, flexWrap: "wrap" }}>
+            <input type="file" onChange={(e) => { setFile(e.target.files?.[0] || null); if (!title && e.target.files?.[0]) setTitle(e.target.files[0].name.replace(/\.[^.]+$/, "")); }} style={{ fontSize: 12, fontFamily: FONT }} />
+            <label style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12.5, color: C.body, cursor: "pointer" }}>
+              <input type="checkbox" checked={tenantVisible} onChange={(e) => setTenantVisible(e.target.checked)} /> Visible to this unit&apos;s occupier
+            </label>
+            <button type="button" onClick={upload} disabled={busy || !SUPABASE_ENABLED} style={{ background: C.green, color: "#fff", border: "none", fontSize: 12.5, fontWeight: 600, padding: "7px 16px", borderRadius: RADIUS.pill, cursor: busy || !SUPABASE_ENABLED ? "not-allowed" : "pointer", opacity: busy || !SUPABASE_ENABLED ? 0.5 : 1, fontFamily: FONT }}>{busy ? "Uploading…" : "Upload"}</button>
+          </div>
+          {err && <p style={{ color: "#B04A3F", fontSize: 12, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "7px 10px", marginTop: 8, marginBottom: 0 }}>{err}</p>}
+        </div>
+      )}
     </div>
   );
 }
