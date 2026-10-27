@@ -7,7 +7,7 @@ import { C, FONT, FONT_DISPLAY, RADIUS } from "@/lib/theme";
 import { SUPABASE_ENABLED } from "@/lib/supabase/env";
 import { getHome, COUNTIES } from "@/lib/homes";
 import { saveHome, deleteHome, uploadHomePhoto } from "@/lib/homesAdmin";
-import { getPartners, invitePartner, assignPartnerToProperty, assignApplicantToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
+import { getPartners, invitePartner, assignPartnerToProperty, getPropertyAssignment, getPropertyDocuments, uploadPropertyDocument, deletePartnerDocument, DOC_CATEGORIES, PARTNER_TYPES, PARTNER_TYPE_LABEL } from "@/lib/partnersAdmin";
 import { getCustomers } from "@/lib/admin";
 
 const STATUSES = ["available", "coming-soon", "reserved", "sold", "let"];
@@ -39,7 +39,7 @@ const BLANK_TYPE = {
 // An individual UNIT (private: the unit-by-unit breakdown). Each is one of a unit
 // type (homeTypeKey → a type's id) and carries its own occupier/status/pricing/value.
 const BLANK_UNIT = {
-  label: "", homeTypeKey: "", occupier: "", status: "available",
+  label: "", homeTypeKey: "", occupier: "", occupierProfileId: "", status: "available",
   rent: "", option: "", currentValue: "", projectedValue: "",
 };
 
@@ -58,6 +58,7 @@ export default function AdminPropertyEditor() {
   const [error, setError] = useState(null);
   const [saved, setSaved] = useState(false);
   const [uploadingUnit, setUploadingUnit] = useState(null);
+  const [customers, setCustomers] = useState([]); // for the per-unit occupier picker
 
   useEffect(() => {
     if (isNew) return;
@@ -66,6 +67,8 @@ export default function AdminPropertyEditor() {
       else setError("Property not found.");
     });
   }, [id, isNew]);
+
+  useEffect(() => { getCustomers().then(setCustomers); }, []);
 
   const set = (patch) => setH((p) => ({ ...p, ...patch }));
   const effectiveId = useMemo(() => (isNew ? (h?.id || slugify(h?.name || "")) : id), [isNew, h, id]);
@@ -234,42 +237,54 @@ export default function AdminPropertyEditor() {
       {/* Unit-by-unit breakdown — the individual physical units (Unit 1, Unit 2 …),
           each one of a unit type above, with its own occupier, status, pricing and
           confidential valuation. Private: never shown on the public website. */}
-      {isDev && (
-        <div style={{ background: "#fff", border: `2px solid ${C.navy}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: C.navy, marginBottom: 4 }}>Unit-by-unit breakdown</div>
-          <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 12px" }}>
-            One row per physical unit. Pick which unit type it is, then set its occupier, status, rent, option fee and valuation. These feed the occupier records and each partner&apos;s portfolio value — they are never shown on the public website.
-          </p>
-          {(h.units || []).map((u, i) => (
-            <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>{u.label || `Unit ${i + 1}`}</strong>
-                <button type="button" onClick={() => set({ units: h.units.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1.2fr 1.4fr", gap: 8, marginBottom: 8 }}>
-                <input style={inpSm} value={u.label || ""} onChange={(e) => updateUnit(h, set, i, { label: e.target.value })} placeholder="Label, e.g. Unit 1" />
+      <div style={{ background: "#fff", border: `2px solid ${C.navy}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.navy, marginBottom: 4 }}>Unit-by-unit breakdown</div>
+        <p style={{ fontSize: 12.5, color: "#8A8A90", margin: "0 0 12px" }}>
+          One row per physical unit{isDev ? " — pick which unit type each one is" : " (a single-let home has one)"}. Link the occupier&apos;s customer account so it shows in their own account and unlocks their documents; set status, rent, option fee and valuation. These feed each partner&apos;s portfolio value and are never shown on the public website.
+        </p>
+        {(h.units || []).map((u, i) => (
+          <div key={i} style={{ border: "1px solid #E7E7EA", borderRadius: 2, padding: 12, marginBottom: 10, background: "#FAFAFB" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+              <strong style={{ fontSize: 12.5, color: "#4A4A52" }}>{u.label || `Unit ${i + 1}`}</strong>
+              <button type="button" onClick={() => set({ units: h.units.filter((_, j) => j !== i) })} style={{ border: "none", background: "none", color: "#B04A3F", cursor: "pointer", fontSize: 13 }}>Remove</button>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: isDev ? "1fr 1.2fr 1fr" : "1fr 1fr", gap: 8, marginBottom: 8 }}>
+              <input style={inpSm} value={u.label || ""} onChange={(e) => updateUnit(h, set, i, { label: e.target.value })} placeholder="Label, e.g. Unit 1" />
+              {isDev && (
                 <select style={inpSm} value={u.homeTypeKey || ""} onChange={(e) => updateUnit(h, set, i, { homeTypeKey: e.target.value })}>
                   <option value="">Unit type…</option>
                   {(h.types || []).map((t, ti) => <option key={t.id || ti} value={t.id}>{t.name || `Type ${ti + 1}`}</option>)}
                 </select>
-                <input style={inpSm} value={u.occupier || ""} onChange={(e) => updateUnit(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-                <select style={inpSm} value={u.status || "available"} onChange={(e) => updateUnit(h, set, i, { status: e.target.value })}>
-                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-                <input style={inpSm} type="number" value={u.rent ?? ""} onChange={(e) => updateUnit(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
-                <input style={inpSm} type="number" value={u.option ?? ""} onChange={(e) => updateUnit(h, set, i, { option: e.target.value })} placeholder="Option payment (€)" />
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                <input style={inpSm} type="number" value={u.currentValue ?? ""} onChange={(e) => updateUnit(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
-                <input style={inpSm} type="number" value={u.projectedValue ?? ""} onChange={(e) => updateUnit(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
-              </div>
+              )}
+              <select style={inpSm} value={u.status || "available"} onChange={(e) => updateUnit(h, set, i, { status: e.target.value })}>
+                {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+              </select>
             </div>
-          ))}
-          <button type="button" onClick={() => set({ units: [...(h.units || []), { ...BLANK_UNIT }] })} style={btnGhost}>+ Add unit</button>
-        </div>
-      )}
+            {/* Occupier: link a customer account (assigns them to this unit across all
+                their accounts) and/or a display name shown to the partner. */}
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
+              <select style={inpSm} value={u.occupierProfileId || ""} onChange={(e) => {
+                const pid = e.target.value;
+                const c = customers.find((x) => x.id === pid);
+                updateUnit(h, set, i, { occupierProfileId: pid, occupier: pid ? (c?.name || u.occupier || "") : u.occupier });
+              }}>
+                <option value="">Occupier account… (optional)</option>
+                {customers.map((c) => <option key={c.id} value={c.id}>{c.name}{c.email ? ` · ${c.email}` : ""}</option>)}
+              </select>
+              <input style={inpSm} value={u.occupier || ""} onChange={(e) => updateUnit(h, set, i, { occupier: e.target.value })} placeholder="Occupier name (shown to the partner)" />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
+              <input style={inpSm} type="number" value={u.rent ?? ""} onChange={(e) => updateUnit(h, set, i, { rent: e.target.value })} placeholder="Monthly rent (€)" />
+              <input style={inpSm} type="number" value={u.option ?? ""} onChange={(e) => updateUnit(h, set, i, { option: e.target.value })} placeholder="Option payment (€)" />
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+              <input style={inpSm} type="number" value={u.currentValue ?? ""} onChange={(e) => updateUnit(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
+              <input style={inpSm} type="number" value={u.projectedValue ?? ""} onChange={(e) => updateUnit(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
+            </div>
+          </div>
+        ))}
+        <button type="button" onClick={() => set({ units: [...(h.units || []), { ...BLANK_UNIT }] })} style={btnGhost}>+ Add unit</button>
+      </div>
 
       <Section title="Basics">
         <Row>
@@ -360,8 +375,8 @@ export default function AdminPropertyEditor() {
       </Section>
 
       {isNew
-        ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
-        : <><ProgrammeAssignment homeId={id} isDev={isDev}
+        ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign the partner (owner) to it. Occupiers are set in the unit-by-unit breakdown above.</div>
+        : <><ProgrammeAssignment homeId={id} hasUnits={(h.units || []).length > 0}
               unitCurrent={(h.units || []).reduce((a, u) => a + (Number(u.currentValue) || 0), 0)}
               unitProjected={(h.units || []).reduce((a, u) => a + (Number(u.projectedValue) || 0), 0)}
               unitRent={(h.units || []).filter((u) => u.occupier).reduce((a, u) => a + (Number(u.rent) || 0), 0)}
@@ -419,13 +434,11 @@ const roBox = { ...inpSm, background: "#F4F5F6", color: "#4A4A52", fontWeight: 6
 // → the existing customer_lifecycle.assigned_home_id, so it feeds both the
 // applicant's account and the partner portal. Persists once migration 0009 is
 // applied; before that (or when Supabase is off) it confirms without saving.
-function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProjected = 0, unitRent = 0, unitOption = 0 }) {
+function ProgrammeAssignment({ homeId, hasUnits = false, unitCurrent = 0, unitProjected = 0, unitRent = 0, unitOption = 0 }) {
   const [partners, setPartners] = useState([]);
-  const [customers, setCustomers] = useState([]);
   const [current, setCurrent] = useState(null);
   const [partnerId, setPartnerId] = useState("");
-  const [applicantId, setApplicantId] = useState("");
-  const [terms, setTerms] = useState({ monthlyRent: "", monthlyOptionFee: "", upfrontPayment: "", incomeToDate: "", expectedIncome: "", currentValue: "", projectedValue: "", yieldPct: "", loanAmount: "", termMonths: "48", startDate: "", occupancyStatus: "available", occupierName: "" });
+  const [terms, setTerms] = useState({ monthlyRent: "", monthlyOptionFee: "", upfrontPayment: "", incomeToDate: "", expectedIncome: "", currentValue: "", projectedValue: "", yieldPct: "", loanAmount: "", termMonths: "48", startDate: "", occupancyStatus: "available" });
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState(null);
   const [err, setErr] = useState(null);
@@ -435,7 +448,6 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
 
   useEffect(() => {
     getPartners().then(setPartners);
-    getCustomers().then(setCustomers);
     getPropertyAssignment(homeId).then((a) => {
       setCurrent(a);
       if (a?.partnerId) setPartnerId(a.partnerId);
@@ -475,24 +487,13 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
     } finally { setBusy(false); }
   };
 
-  const saveApplicant = async () => {
-    if (!applicantId) { setErr("Choose an applicant first."); return; }
-    setErr(null); setMsg(null); setBusy(true);
-    try {
-      const { ok, error, simulated } = await assignApplicantToProperty(homeId, applicantId);
-      if (!ok) { setErr(error || "Couldn't assign the applicant."); return; }
-      const name = customers.find((c) => c.id === applicantId)?.name;
-      setMsg(simulated ? `Assigned ${name} (preview, persists once Supabase is connected).` : `Assigned ${name} to this development.`);
-    } finally { setBusy(false); }
-  };
-
   const setT = (patch) => setTerms((t) => ({ ...t, ...patch }));
 
   return (
     <div style={{ background: "#fff", border: `1px solid ${C.green}`, borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 14 }}>
       <div style={{ fontSize: 12, fontWeight: 700, color: C.green, marginBottom: 4 }}>Programme assignment</div>
       <p style={{ fontSize: 12.5, color: "#6B6B72", margin: "0 0 14px" }}>
-        Assign an investor/development partner and the applicant for this home. Feeds the partner portal and the applicant&apos;s account.
+        Assign the investor/development partner (owner) for this home. Occupiers are assigned per unit in the unit-by-unit breakdown above.
         {current?.partnerName ? ` Currently assigned to ${current.partnerName}.` : ""}
       </p>
 
@@ -519,7 +520,7 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
           </div>
         )}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-          {isDev ? (
+          {hasUnits ? (
             <>
               <Mini label="Monthly rent (occupied units)"><div style={roBox}>{unitRent ? `€${Math.round(unitRent).toLocaleString("en-IE")}` : "—"}</div></Mini>
               <Mini label="Monthly option (occupied units)"><div style={roBox}>{unitOption ? `€${Math.round(unitOption).toLocaleString("en-IE")}` : "—"}</div></Mini>
@@ -533,7 +534,7 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
           <Mini label="Upfront (€)"><input style={inpSm} type="number" value={terms.upfrontPayment} onChange={(e) => setT({ upfrontPayment: e.target.value })} placeholder="12000" /></Mini>
           <Mini label="Income to date (€)"><input style={inpSm} type="number" value={terms.incomeToDate} onChange={(e) => setT({ incomeToDate: e.target.value })} placeholder="34200" /></Mini>
           <Mini label="Expected income (€)"><input style={inpSm} type="number" value={terms.expectedIncome} onChange={(e) => setT({ expectedIncome: e.target.value })} placeholder="117600" /></Mini>
-          {isDev ? (
+          {hasUnits ? (
             <>
               <Mini label="Current value (from units)"><div style={roBox}>{unitCurrent ? `€${Math.round(unitCurrent).toLocaleString("en-IE")}` : "—"}</div></Mini>
               <Mini label="Projected value (from units)"><div style={roBox}>{unitProjected ? `€${Math.round(unitProjected).toLocaleString("en-IE")}` : "—"}</div></Mini>
@@ -553,24 +554,11 @@ function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProje
               {OCCUPANCY_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
             </select>
           </Mini>
-          <Mini label="Occupier name"><input style={inpSm} value={terms.occupierName} onChange={(e) => setT({ occupierName: e.target.value })} placeholder="Mark & Galina Nathan" /></Mini>
         </div>
         <button type="button" onClick={savePartner} disabled={busy} style={{ ...btnPrimary, marginTop: 12, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign partner</button>
       </div>
 
-      {/* Applicant */}
-      <div style={{ borderTop: "1px solid #EFEFF1", paddingTop: 14 }}>
-        <span style={{ fontSize: 12, fontWeight: 600, color: "#4A4A50", marginBottom: 6, display: "block" }}>Applicant</span>
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <select style={{ ...inp, flex: 2, minWidth: 200 }} value={applicantId} onChange={(e) => setApplicantId(e.target.value)}>
-            <option value="">Select an applicant…</option>
-            {customers.map((c) => <option key={c.id} value={c.id}>{c.name}, {c.email}</option>)}
-          </select>
-          <button type="button" onClick={saveApplicant} disabled={busy} style={{ ...btnPrimary, opacity: busy ? 0.5 : 1, cursor: busy ? "not-allowed" : "pointer" }}>Assign applicant</button>
-        </div>
-      </div>
-
-      {msg && <p style={{ color: C.greenDark, fontSize: 12.5, background: C.greenTint, border: "1px solid #CFE1D4", borderRadius: 2, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{msg}</p>}
+      {msg &&<p style={{ color: C.greenDark, fontSize: 12.5, background: C.greenTint, border: "1px solid #CFE1D4", borderRadius: 2, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{msg}</p>}
       {err && <p style={{ color: "#B04A3F", fontSize: 12.5, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "8px 11px", marginTop: 12, marginBottom: 0 }}>{err}</p>}
     </div>
   );
