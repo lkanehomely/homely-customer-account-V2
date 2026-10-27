@@ -10,6 +10,8 @@ import { listTeamMembers, addTeamMember, removeTeamMember } from "@/lib/partnerA
 import { fmtDate } from "@/components/partner/kit";
 
 const euro = (n) => (n ? "€" + Math.round(n).toLocaleString("en-IE") : "–");
+// Units table columns: Unit · Type · Development · Rent · Option · Current · Projected
+const PU_COLS = "0.8fr 1.1fr 1.3fr 0.9fr 0.9fr 1.1fr 1.1fr";
 
 export default function AdminPartnerDetail() {
   const { id } = useParams();
@@ -47,20 +49,31 @@ export default function AdminPartnerDetail() {
       </div>
 
       <div style={{ background: "#fff", border: "1px solid #E6E7E8", borderRadius: RADIUS.lg, padding: "16px 18px", marginBottom: 16 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>Assigned properties</div>
-        {(p.properties || []).length === 0 && <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No properties assigned yet. Assign this partner to a property from the property editor.</p>}
-        {(p.properties || []).map((prop) => (
-          <div key={prop.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "11px 0", borderBottom: "1px solid #F1F2F3" }}>
-            <div>
-              <div style={{ fontSize: 14, fontWeight: 600, color: C.navy }}>{prop.name}</div>
-              <div style={{ fontSize: 12, color: C.muted }}>{prop.town}{prop.county ? `, Co. ${prop.county}` : ""}{prop.occupier ? ` · ${prop.occupier}` : ""}</div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-              <span style={{ fontSize: 13, fontWeight: 600, color: C.ink }}>{euro(prop.currentValue)}</span>
-              <Link href={`/admin/properties/${prop.id}`} style={{ fontSize: 12.5, color: C.green, fontWeight: 600, textDecoration: "none" }}>Edit →</Link>
+        <div style={{ fontSize: 12, fontWeight: 700, color: C.muted, marginBottom: 12 }}>Properties</div>
+        {(p.units || []).length === 0 ? (
+          <p style={{ fontSize: 13.5, color: C.muted, margin: 0 }}>No properties assigned yet. Assign this partner to a development and add its units from the property editor.</p>
+        ) : (
+          <div style={{ overflowX: "auto" }}>
+            <div style={{ minWidth: 720 }}>
+              <div style={{ display: "grid", gridTemplateColumns: PU_COLS, gap: 12, padding: "10px 4px", borderBottom: "1px solid #EDEEEF", fontSize: 11, fontWeight: 700, color: C.muted }}>
+                <span>Unit</span><span>Type</span><span>Development</span>
+                <span style={{ textAlign: "right" }}>Rent / mo</span><span style={{ textAlign: "right" }}>Option / mo</span>
+                <span style={{ textAlign: "right" }}>Current value</span><span style={{ textAlign: "right" }}>Projected value</span>
+              </div>
+              {(p.units || []).map((u, i) => (
+                <div key={u.id || i} style={{ display: "grid", gridTemplateColumns: PU_COLS, gap: 12, padding: "11px 4px", borderBottom: "1px solid #F1F2F3", alignItems: "center" }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: C.navy }}>{u.label || "—"}</span>
+                  <span style={{ fontSize: 12.5, color: C.body }}>{u.typeName || "—"}</span>
+                  <Link href={`/admin/properties/${u.developmentId}`} style={{ fontSize: 12.5, color: C.green, fontWeight: 600, textDecoration: "none" }}>{u.development}</Link>
+                  <span style={{ textAlign: "right", fontSize: 13, color: C.ink }}>{u.rent != null ? euro(u.rent) : "–"}</span>
+                  <span style={{ textAlign: "right", fontSize: 13, color: C.ink }}>{u.option != null ? euro(u.option) : "–"}</span>
+                  <span style={{ textAlign: "right", fontSize: 13, fontWeight: 600, color: C.ink }}>{u.currentValue != null ? euro(u.currentValue) : "–"}</span>
+                  <span style={{ textAlign: "right", fontSize: 13, color: C.ink }}>{u.projectedValue != null ? euro(u.projectedValue) : "–"}</span>
+                </div>
+              ))}
             </div>
           </div>
-        ))}
+        )}
       </div>
 
       <TeamMembersManager partnerId={p.id} />
