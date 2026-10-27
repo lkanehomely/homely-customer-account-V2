@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { P, PSERIF, PRADIUS } from "@/lib/partnerTheme";
+import { P, PFONT, PSERIF, PRADIUS } from "@/lib/partnerTheme";
 import { Card, Stat, Tag, H, Eyebrow, Muted, Tabs, Button, DownloadButton, euro, fmtDate } from "@/components/partner/kit";
-import { getPartnerProperty, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
+import { getPartnerProperty, savePropertyFinancials, STATUS_META, MILESTONE_TYPE_LABEL } from "@/lib/partners";
 import { marksFromProperties, markPaid, paymentsToCsv, downloadCsv } from "@/lib/partnerPayments";
 
 const SCHED_TONE = { received: "green", due: "amber", upcoming: "muted" };
@@ -95,6 +95,7 @@ export default function PartnerPropertyDetail() {
       <Tabs tabs={TABS} active={tab} onChange={setTab} />
 
       {tab === "detail" && (
+        <>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }} className="pt-cols">
           <Card>
             <Eyebrow color={P.muted}>Contracted income</Eyebrow>
@@ -125,6 +126,8 @@ export default function PartnerPropertyDetail() {
           </Card>
           <style>{`@media (max-width: 760px){ .pt-cols { grid-template-columns: 1fr !important; } }`}</style>
         </div>
+        <FinancingCard property={p} />
+        </>
       )}
 
       {tab === "units" && (
@@ -270,6 +273,54 @@ export default function PartnerPropertyDetail() {
         </Card>
       )}
     </div>
+  );
+}
+
+// Partner-entered financing for this property — equity / debt / price paid, all
+// optional. Saved to the partner's own financials table (visible only to them +
+// the Homely team); never affects the staff-managed valuation figures.
+function FinancingCard({ property }) {
+  const [equity, setEquity] = useState(property.equity ?? "");
+  const [debt, setDebt] = useState(property.debt ?? "");
+  const [pricePaid, setPricePaid] = useState(property.pricePaid ?? "");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState(null);
+  const [err, setErr] = useState(null);
+
+  const save = async () => {
+    setMsg(null); setErr(null); setBusy(true);
+    try {
+      const { ok, error, simulated } = await savePropertyFinancials(property.partnerPropertyId, { equity, debt, pricePaid });
+      if (!ok) { setErr(error || "Couldn't save your financing."); return; }
+      setMsg(simulated ? "Preview only — not saved." : "Saved.");
+    } finally { setBusy(false); }
+  };
+
+  const finInp = { width: "100%", padding: "9px 11px", borderRadius: 2, border: `1px solid ${P.line}`, fontSize: 13.5, fontFamily: PFONT, color: P.ink, background: P.surface, boxSizing: "border-box" };
+  return (
+    <Card style={{ marginTop: 16 }}>
+      <Eyebrow color={P.muted}>Your financing</Eyebrow>
+      <p style={{ fontSize: 12.5, color: P.muted, margin: "6px 0 14px" }}>Your own figures for this property — all optional, and visible only to you and the Homely team.</p>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 12 }}>
+        <FinField label="Equity (€)"><input style={finInp} type="number" value={equity} onChange={(e) => setEquity(e.target.value)} placeholder="e.g. 120000" /></FinField>
+        <FinField label="Debt (€)"><input style={finInp} type="number" value={debt} onChange={(e) => setDebt(e.target.value)} placeholder="e.g. 180000" /></FinField>
+        <FinField label="Price paid (€)"><input style={finInp} type="number" value={pricePaid} onChange={(e) => setPricePaid(e.target.value)} placeholder="e.g. 300000" /></FinField>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, flexWrap: "wrap" }}>
+        <Button variant="primary" size="sm" onClick={save} disabled={busy}>{busy ? "Saving…" : "Save financing"}</Button>
+        {msg && <span style={{ fontSize: 12.5, color: P.green }}>{msg}</span>}
+        {err && <span style={{ fontSize: 12.5, color: "#B04A3F" }}>{err}</span>}
+      </div>
+    </Card>
+  );
+}
+
+function FinField({ label, children }) {
+  return (
+    <label style={{ display: "block" }}>
+      <span style={{ fontSize: 11, fontWeight: 600, color: P.muted, marginBottom: 5, display: "block" }}>{label}</span>
+      {children}
+    </label>
   );
 }
 

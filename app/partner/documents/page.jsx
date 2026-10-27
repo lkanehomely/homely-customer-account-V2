@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { P, PFONT, PRADIUS } from "@/lib/partnerTheme";
-import { Card, H, Eyebrow, Muted, Tabs, EmptyState, DownloadButton, fmtDate } from "@/components/partner/kit";
-import { getPartnerContext, DOC_CATEGORIES } from "@/lib/partners";
+import { Card, H, Eyebrow, Muted, Tabs, EmptyState, DownloadButton, Button, fmtDate } from "@/components/partner/kit";
+import { getPartnerContext, uploadOwnDocument, DOC_CATEGORIES } from "@/lib/partners";
 
 // Partner data-room: tabbed by category, with a search bar that filters
 // across ALL categories by document title OR the property name it's attached
@@ -14,8 +14,29 @@ export default function PartnerDocuments() {
   const [ctx, setCtx] = useState(null);
   const [tab, setTab] = useState(DOC_CATEGORIES[0]);
   const [q, setQ] = useState("");
-  useEffect(() => { getPartnerContext().then(setCtx); }, []);
+  // Partner self-upload
+  const [upOpen, setUpOpen] = useState(false);
+  const [file, setFile] = useState(null);
+  const [upTitle, setUpTitle] = useState("");
+  const [upCategory, setUpCategory] = useState(DOC_CATEGORIES[0]);
+  const [upBusy, setUpBusy] = useState(false);
+  const [upErr, setUpErr] = useState(null);
+  const refresh = () => getPartnerContext().then(setCtx);
+  useEffect(() => { refresh(); }, []);
   if (!ctx) return <Muted>Loading…</Muted>;
+
+  const canUpload = !!ctx.partner?.id;
+  const doUpload = async () => {
+    setUpErr(null);
+    if (!file) { setUpErr("Choose a file to upload."); return; }
+    setUpBusy(true);
+    try {
+      const { ok, error, simulated } = await uploadOwnDocument(ctx.partner.id, { file, title: upTitle, category: upCategory });
+      if (!ok) { setUpErr(error || "Upload failed."); return; }
+      if (simulated) { setUpErr("Preview only — not uploaded."); return; }
+      setFile(null); setUpTitle(""); setUpOpen(false); refresh();
+    } finally { setUpBusy(false); }
+  };
 
   const docs = ctx.documents || [];
   const propName = (pid) => (pid ? ctx.properties.find((p) => p.id === pid)?.name || "Property" : "Portfolio-wide");
@@ -38,8 +59,34 @@ export default function PartnerDocuments() {
   return (
     <div>
       <Eyebrow>Data room</Eyebrow>
-      <H size={30} as="h1" style={{ margin: "8px 0 6px" }}>Reports &amp; documents</H>
-      <Muted style={{ marginBottom: 20 }}>Your agreements, BER certs, valuations and reports, also available on each property.</Muted>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap", margin: "8px 0 6px" }}>
+        <H size={30} as="h1">Reports &amp; documents</H>
+        {canUpload && <Button variant="primary" size="sm" onClick={() => { setUpOpen((o) => !o); setUpErr(null); }}>{upOpen ? "Cancel" : "Upload document"}</Button>}
+      </div>
+      <Muted style={{ marginBottom: 20 }}>Your agreements, BER certs, valuations and reports — uploaded by you or shared by the Homely team, and also available on each property.</Muted>
+
+      {upOpen && (
+        <Card style={{ marginBottom: 18 }}>
+          <Eyebrow color={P.muted}>Upload a document</Eyebrow>
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "flex-end", marginTop: 12 }}>
+            <label style={{ flex: 2, minWidth: 180 }}>
+              <span style={upLbl}>Title</span>
+              <input style={upInp} value={upTitle} onChange={(e) => setUpTitle(e.target.value)} placeholder="e.g. Bank loan offer" />
+            </label>
+            <label style={{ flex: 1, minWidth: 160 }}>
+              <span style={upLbl}>Category</span>
+              <select style={upInp} value={upCategory} onChange={(e) => setUpCategory(e.target.value)}>
+                {DOC_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+              </select>
+            </label>
+          </div>
+          <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 12, flexWrap: "wrap" }}>
+            <input type="file" onChange={(e) => { setFile(e.target.files?.[0] || null); if (!upTitle && e.target.files?.[0]) setUpTitle(e.target.files[0].name.replace(/\.[^.]+$/, "")); }} style={{ fontSize: 12.5, fontFamily: PFONT }} />
+            <Button variant="primary" size="sm" onClick={doUpload} disabled={upBusy}>{upBusy ? "Uploading…" : "Upload"}</Button>
+          </div>
+          {upErr && <p style={{ color: "#B04A3F", fontSize: 12.5, marginTop: 10, marginBottom: 0 }}>{upErr}</p>}
+        </Card>
+      )}
 
       {/* Search */}
       <div style={{ marginBottom: 16, display: "flex", gap: 10, alignItems: "center", background: P.surface, border: `1px solid ${P.line}`, borderRadius: 2, padding: "6px 14px", maxWidth: 440 }}>
@@ -110,3 +157,6 @@ function IconSearch() {
     </svg>
   );
 }
+
+const upLbl = { fontSize: 11, fontWeight: 600, color: P.muted, marginBottom: 5, display: "block" };
+const upInp = { width: "100%", padding: "9px 11px", borderRadius: 2, border: `1px solid ${P.line}`, fontSize: 13.5, fontFamily: PFONT, color: P.ink, background: P.surface, boxSizing: "border-box" };
