@@ -31,7 +31,7 @@ const BLANK = {
 
 const BLANK_TYPE = {
   name: "", beds: "", propertyType: "", sizeSqm: "", status: "available",
-  rent: "", option: "", remaining: "", availableCount: "", image: "", gallery: [], spec: "", note: "",
+  rent: "", option: "", currentValue: "", projectedValue: "", remaining: "", availableCount: "", image: "", gallery: [], spec: "", note: "",
 };
 
 const slugify = (s) => s.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -192,6 +192,12 @@ export default function AdminPropertyEditor() {
                   <input style={inpSm} value={t.occupier || ""} onChange={(e) => updateType(h, set, i, { occupier: e.target.value })} placeholder="Occupier, e.g. Mark & Galina Nathan" />
                   <input style={inpSm} value={t.remaining || ""} onChange={(e) => updateType(h, set, i, { remaining: e.target.value })} placeholder="Badge override (optional)" />
                 </div>
+                {/* Confidential per-unit valuations — feed the development total and
+                    each partner's portfolio value. Never shown on the public site. */}
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
+                  <input style={inpSm} type="number" value={t.currentValue ?? ""} onChange={(e) => updateType(h, set, i, { currentValue: e.target.value })} placeholder="Current value (€)" />
+                  <input style={inpSm} type="number" value={t.projectedValue ?? ""} onChange={(e) => updateType(h, set, i, { projectedValue: e.target.value })} placeholder="Projected value (€)" />
+                </div>
                 <div>
                   <div style={{ fontSize: 11.5, color: "#8A8A90", marginBottom: 6 }}>Unit photos — these are the only images shown on this unit&apos;s page. The cover is shown first; use <strong>Set cover</strong> to choose which.</div>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
@@ -310,7 +316,11 @@ export default function AdminPropertyEditor() {
 
       {isNew
         ? <div style={{ background: "#F4F5F6", border: "1px dashed #D6D7DA", borderRadius: RADIUS.md, padding: "14px 16px", fontSize: 13, color: "#6B6B72", marginBottom: 14 }}>Save the property first, then assign a partner and applicant to it.</div>
-        : <><ProgrammeAssignment homeId={id} /><PropertyDocuments homeId={id} /></>}
+        : <><ProgrammeAssignment homeId={id} isDev={isDev}
+              unitCurrent={(h.types || []).reduce((a, t) => a + (Number(t.currentValue) || 0), 0)}
+              unitProjected={(h.types || []).reduce((a, t) => a + (Number(t.projectedValue) || 0), 0)}
+              unitRent={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.rent) || 0), 0)}
+              unitOption={(h.types || []).filter((t) => t.occupier).reduce((a, t) => a + (Number(t.option) || 0), 0)} /><PropertyDocuments homeId={id} /></>}
 
       {error && <p style={{ color: "#B04A3F", fontSize: 13, background: "#FCE7E4", border: "1px solid #F0C3BC", borderRadius: 2, padding: "9px 12px" }}>{error}</p>}
 
@@ -351,6 +361,8 @@ const inp = { width: "100%", padding: "9px 11px", borderRadius: 2, border: "1px 
 const inpSm = { ...inp, padding: "7px 9px", fontSize: 12.5 };
 const btnPrimary = { background: C.green, color: "#fff", border: "none", fontSize: 14, fontWeight: 500, padding: "11px 24px", borderRadius: 2, fontFamily: FONT, cursor: "pointer" };
 const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DADADE", fontSize: 13, fontWeight: 500, padding: "9px 20px", borderRadius: 2, fontFamily: FONT, cursor: "pointer" };
+// Read-only figure (e.g. a value summed from units, not directly editable).
+const roBox = { ...inpSm, background: "#F4F5F6", color: "#4A4A52", fontWeight: 600, display: "flex", alignItems: "center" };
 
 // ── Programme assignment ─────────────────────────────────────────────────────
 // Link a development to an investor/development partner (with capital terms) and
@@ -358,7 +370,7 @@ const btnGhost = { background: "#fff", color: "#4A4A50", border: "1px solid #DAD
 // → the existing customer_lifecycle.assigned_home_id, so it feeds both the
 // applicant's account and the partner portal. Persists once migration 0009 is
 // applied; before that (or when Supabase is off) it confirms without saving.
-function ProgrammeAssignment({ homeId }) {
+function ProgrammeAssignment({ homeId, isDev = false, unitCurrent = 0, unitProjected = 0, unitRent = 0, unitOption = 0 }) {
   const [partners, setPartners] = useState([]);
   const [customers, setCustomers] = useState([]);
   const [current, setCurrent] = useState(null);
@@ -458,13 +470,31 @@ function ProgrammeAssignment({ homeId }) {
           </div>
         )}
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 10 }}>
-          <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
-          <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>
+          {isDev ? (
+            <>
+              <Mini label="Monthly rent (occupied units)"><div style={roBox}>{unitRent ? `€${Math.round(unitRent).toLocaleString("en-IE")}` : "—"}</div></Mini>
+              <Mini label="Monthly option (occupied units)"><div style={roBox}>{unitOption ? `€${Math.round(unitOption).toLocaleString("en-IE")}` : "—"}</div></Mini>
+            </>
+          ) : (
+            <>
+              <Mini label="Monthly rent (€)"><input style={inpSm} type="number" value={terms.monthlyRent} onChange={(e) => setT({ monthlyRent: e.target.value })} placeholder="1850" /></Mini>
+              <Mini label="Monthly option (€)"><input style={inpSm} type="number" value={terms.monthlyOptionFee} onChange={(e) => setT({ monthlyOptionFee: e.target.value })} placeholder="350" /></Mini>
+            </>
+          )}
           <Mini label="Upfront (€)"><input style={inpSm} type="number" value={terms.upfrontPayment} onChange={(e) => setT({ upfrontPayment: e.target.value })} placeholder="12000" /></Mini>
           <Mini label="Income to date (€)"><input style={inpSm} type="number" value={terms.incomeToDate} onChange={(e) => setT({ incomeToDate: e.target.value })} placeholder="34200" /></Mini>
           <Mini label="Expected income (€)"><input style={inpSm} type="number" value={terms.expectedIncome} onChange={(e) => setT({ expectedIncome: e.target.value })} placeholder="117600" /></Mini>
-          <Mini label="Current value (€)"><input style={inpSm} type="number" value={terms.currentValue} onChange={(e) => setT({ currentValue: e.target.value })} placeholder="312000" /></Mini>
-          <Mini label="Projected value (€)"><input style={inpSm} type="number" value={terms.projectedValue} onChange={(e) => setT({ projectedValue: e.target.value })} placeholder="360000" /></Mini>
+          {isDev ? (
+            <>
+              <Mini label="Current value (from units)"><div style={roBox}>{unitCurrent ? `€${Math.round(unitCurrent).toLocaleString("en-IE")}` : "—"}</div></Mini>
+              <Mini label="Projected value (from units)"><div style={roBox}>{unitProjected ? `€${Math.round(unitProjected).toLocaleString("en-IE")}` : "—"}</div></Mini>
+            </>
+          ) : (
+            <>
+              <Mini label="Current value (€)"><input style={inpSm} type="number" value={terms.currentValue} onChange={(e) => setT({ currentValue: e.target.value })} placeholder="312000" /></Mini>
+              <Mini label="Projected value (€)"><input style={inpSm} type="number" value={terms.projectedValue} onChange={(e) => setT({ projectedValue: e.target.value })} placeholder="360000" /></Mini>
+            </>
+          )}
           <Mini label="Yield (%)"><input style={inpSm} type="number" value={terms.yieldPct} onChange={(e) => setT({ yieldPct: e.target.value })} placeholder="7.4" /></Mini>
           <Mini label="Loan amount (€)"><input style={inpSm} type="number" value={terms.loanAmount} onChange={(e) => setT({ loanAmount: e.target.value })} placeholder="195000" /></Mini>
           <Mini label="Term (months)"><input style={inpSm} type="number" value={terms.termMonths} onChange={(e) => setT({ termMonths: e.target.value })} placeholder="48" /></Mini>
